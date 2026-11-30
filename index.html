@@ -167,10 +167,11 @@ const S={
   energy:{label:'Energy',desc:['Exhausted','Tired, running on low','Moderate, enough to get by','Energetic','Very energised']},
   stress:{label:'Stress / anxiety',desc:['Calm','Mild, in the background','Noticeable, on my mind','High, hard to switch off','Overwhelming'],inverse:true},
   social:{label:'Social connection',desc:['Isolated or disconnected','Little meaningful contact','Some ordinary contact','Felt connected to people','Close, warm connection']},
-  fulfil:{label:'Fulfilment',desc:['Empty, or felt wasted','A little satisfaction','Ordinary','Satisfying','Deeply worthwhile']}
+  fulfil:{label:'Fulfilment',desc:['Empty, or felt wasted','A little satisfaction','Ordinary','Satisfying','Deeply worthwhile']},
+  clarity:{label:'Clarity / focus',desc:['Foggy — hard to think or focus','Sluggish, slow to get going','Okay','Clear-headed','Sharp — focused and quick']}
 };
-const METRICS=['mood','energy','stress','social','fulfil'];
-const TEXTQ=[['best','Best part of today'],['hard','What was difficult or disappointing'],['why','What contributed most to how I felt'],['tomorrow','Anything to do differently tomorrow']];
+const METRICS=['mood','energy','stress','social','fulfil','clarity'];
+const TEXTQ=[['best','Best part of today'],['hard','What was difficult or disappointing'],['why','What contributed most to how I felt'],['mind','On my mind (park it here so it’s out of your head)'],['tomorrow','Anything to do differently tomorrow']];
 const F=(group,arr)=>arr.map(([id,label])=>({id,label,group}));
 const DEFAULT_FACTORS=[
  ...F('Social',[['friends','Time with friends'],['housemates','Time with housemates'],['workpeople','Good work interaction'],['newpeople','Met someone new'],['event','Social event'],['included','Felt included'],['excluded','Felt left out'],['drained','Draining interaction'],['alonechoice','Alone (by choice)'],['alonenot','Alone (not by choice)'],['opened','Expressed myself openly']]),
@@ -181,6 +182,8 @@ const DEFAULT_FACTORS=[
 const NEW_FACTORS=[...F('Physical',[['junk','Mostly junk / skipped meals'],['unwell','Unwell / ill']]),...F('Work',[['longday','Long or heavy workday']]),...F('Private',[['sex','Sex'],['mast','Masturbated']])];
 const NEW_FACTORS_4=F('Private',[['porn','Watched porn']]);
 NEW_FACTORS.push(...NEW_FACTORS_4);
+const NEW_FACTORS_6=[...F('Physical',[['nobreakfast','Skipped breakfast'],['dehydrated','Didn’t drink much water']]),...F('Personal',[['untidy','Space was untidy']])];
+NEW_FACTORS.push(...NEW_FACTORS_6);
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);
 DEFAULT_FACTORS.push(...NEW_FACTORS);
 const EVENING=[['social','Out / social'],['training','Training / climbing'],['hobby','Reading or hobby'],['tv','TV / film'],['gaming','Gaming'],['scroll','Mostly scrolling'],['work','Working / studying'],['chores','Chores / admin'],['rest','Quiet rest']];
@@ -277,12 +280,13 @@ function migrate(s){
     s.stamps=s.stamps||{};s.deleted=s.deleted||{};s.convo.focus=0;s.convo.mission=s.convo.mission||null;s.version=4;
   }
   if(s.version<5){s.identity=s.identity||DEFAULT_IDENTITY();s.work=s.work||DEFAULT_WORK();s.version=5}
+  if(s.version<6){const ids=new Set(s.factorDefs.map(f=>f.id));NEW_FACTORS_6.forEach(f=>{if(!ids.has(f.id)) s.factorDefs.push({...f})});s.version=6}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
  adventures:[['Climbing trip (Peak District or Fontainebleau)','Trip'],['Walking & photography trip','Trip'],['Try surfing (a lesson in Cornwall or Wales)','Try something new'],['Climbing club social night','Club / class'],['Improv taster class','Club / class'],['Tennis club (spring)','Club / class'],['Spanish conversation exchange','Club / class']].map(([t,ty])=>({id:'a-'+slug(t),title:t,type:ty,status:'Idea',date:'',notes:''}))});
 const DEFAULT_WORK=()=>({direction:'',line:'',quarter:'',avoid:[],log:[]});
-function defaults(){return{version:5,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults(){return{version:6,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:DEFAULT_FACTORS,habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -422,15 +426,17 @@ function importJSON(file){
 const activeHabits=()=>state.habits.filter(h=>h.active);
 const hstate=(d,id)=>(state.habitLog[d]||{})[id]||'';
 function weekCount(ws,id){let n=0;for(let i=0;i<7;i++) if(hstate(addDays(ws,i),id)==='done') n++;return n}
-function presence(d){const c=state.checkins[d];const s=new Set(c?.factors||[]);const hl=state.habitLog[d]||{};state.habits.forEach(h=>{if(hl[h.id]==='done') s.add('h:'+h.id)});
-  if(c?.evening) s.add('ev:'+c.evening);const wd=parse(d).getDay();if(wd===0||wd===6) s.add('auto:weekend');return s}
+function presence(d,withSleep=true){const c=state.checkins[d];const s=new Set(c?.factors||[]);const hl=state.habitLog[d]||{};state.habits.forEach(h=>{if(hl[h.id]==='done') s.add('h:'+h.id)});
+  if(c?.evening) s.add('ev:'+c.evening);const wd=parse(d).getDay();if(wd===0||wd===6) s.add('auto:weekend');
+  if(withSleep){const sl=state.sleep[d];if(sl){(sl.tags||[]).forEach(t=>s.add('s:'+t));const du=sleepDur(sl);if(du!=null&&du<390) s.add('auto:short');if(sl.q>=4) s.add('auto:goodnight');if(sl.q&&sl.q<=2) s.add('auto:poornight');if(racing(sl)) s.add('auto:racing')}}
+  return s}
 function entriesBetween(a,b,metric){return Object.keys(state.checkins).filter(d=>d>=a&&d<=b&&(metric?state.checkins[d][metric]!=null:true)).sort()}
 function avgBetween(a,b,m){return mean(entriesBetween(a,b,m).map(d=>state.checkins[d][m]))}
 /* lag 0: tag and score on the same day · lag 1: tag on the day before the score (does it carry over?)
    lag -1: tag on the day after the score (does a low day lead to it, i.e. a response rather than a cause?) */
 function associations(metric,from,lag=0){
   const days=entriesBetween(from,'9999',metric);const pres=Object.fromEntries(days.map(d=>[d,presence(addDays(d,-lag))]));
-  const items=[...state.factorDefs.map(f=>({id:f.id,label:f.label})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (habit log)'})),...extraItems(false)];
+  const items=[...state.factorDefs.map(f=>({id:f.id,label:f.label})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (habit log)'})),...extraItems(false),{id:'auto:short',label:'Last night: under 6½ hours'},{id:'auto:goodnight',label:'Last night: good sleep (4–5)'},{id:'auto:poornight',label:'Last night: poor sleep (1–2)'},{id:'auto:racing',label:'Woke with mind racing / stressed'},...SLEEP_TAGS.map(([id,l])=>({id:'s:'+id,label:'Last night: '+l}))];
   const out=[];
   for(const it of items){const w=[],wo=[];days.forEach(d=>(pres[d].has(it.id)?w:wo).push(state.checkins[d][metric]));
     if(w.length>=4&&wo.length>=4) out.push({...it,diff:mean(w)-mean(wo),nW:w.length,nWo:wo.length,mW:mean(w),mWo:mean(wo)})}
@@ -512,7 +518,7 @@ function sleepCard(){
 function sleepAssoc(from){
   const days=Object.keys(state.sleep).filter(d=>d>=from&&state.sleep[d].q).sort();
   const items=[...SLEEP_TAGS.map(([id,l])=>({id:'s:'+id,label:l})),...state.factorDefs.map(f=>({id:f.id,label:f.label+' (day before)'})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (day before)'})),...extraItems(true)];
-  const pres=Object.fromEntries(days.map(d=>{const set=presence(addDays(d,-1));(state.sleep[d].tags||[]).forEach(t=>set.add('s:'+t));return [d,set]}));
+  const pres=Object.fromEntries(days.map(d=>{const set=presence(addDays(d,-1),false);(state.sleep[d].tags||[]).forEach(t=>set.add('s:'+t));return [d,set]}));
   const out=[];
   for(const it of items){const w=[],wo=[];days.forEach(d=>(pres[d].has(it.id)?w:wo).push(state.sleep[d]));
     if(w.length>=4&&wo.length>=4){const rr=a=>{const f=a.filter(s=>s.feel);return f.length>=3?f.filter(racing).length/f.length:null};
@@ -581,7 +587,7 @@ function daysBetween(a,b){const out=[];for(let d=a;d<=b;d=addDays(d,1)) out.push
 function expCompare(e){
   const end=e.end&&e.end<today()?e.end:today();if(e.start>end) return null;
   const len=Math.min(28,Math.max(7,daysBetween(e.start,end).length));const before=daysBetween(addDays(e.start,-len),addDays(e.start,-1)),during=daysBetween(e.start,end);
-  const rows=[['Mood',d=>state.checkins[d]?.mood],['Energy',d=>state.checkins[d]?.energy],['Stress',d=>state.checkins[d]?.stress],['Sleep quality',d=>state.sleep[d]?.q],['Calm mornings %',d=>state.sleep[d]?.feel?(state.sleep[d].feel==='calm'?100:0):null]];
+  const rows=[['Mood',d=>state.checkins[d]?.mood],['Energy',d=>state.checkins[d]?.energy],['Stress',d=>state.checkins[d]?.stress],['Clarity',d=>state.checkins[d]?.clarity],['Sleep quality',d=>state.sleep[d]?.q],['Calm mornings %',d=>state.sleep[d]?.feel?(state.sleep[d].feel==='calm'?100:0):null]];
   return rows.map(([l,f])=>{const b=before.map(f).filter(v=>v!=null),w=during.map(f).filter(v=>v!=null);return {l,b:b.length>=5?mean(b):null,w:w.length>=5?mean(w):null,nb:b.length,nw:w.length}});
 }
 function experimentsCard(){
@@ -637,7 +643,9 @@ const MISSIONS=[
  ['m21','Bold','Tell a senior colleague what you’d like to do next in your career.'],
  ['m22','Bold','Talk to someone you find attractive exactly as you would anyone else: curious, honest, no script.'],
  ['m23','Bold','Give your one-sentence point of view in a meeting before anyone asks for it.'],
- ['m24','Bold','Spend an evening at an event alone and leave with one name.']
+ ['m24','Bold','Spend an evening at an event alone and leave with one name.'],
+ ['m25','Medium','If someone teases or challenges you, acknowledge it in one relaxed line ("fair") and carry on as normal.'],
+ ['m26','Easy','Own a small mistake out loud with a smile, then move on without explaining.']
 ];
 const WHO=['Stranger','New acquaintance','Someone I’m interested in','Work / professional','Group'];
 const LEN=[['brief','A few exchanges'],['few','A couple of minutes'],['five','5–15 minutes'],['long','15+ minutes']];
@@ -681,6 +689,7 @@ function convoView(){
   <ul class="list">
   <li><b>Mild hostility ("who even are you?")</b><br><small>Answer it plainly and warmly: "Ha, fair. I’m [name], I was chatting to [person] earlier." That makes the rudeness theirs, not yours. Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night." Then move on. Ignoring them is fine too.</small></li>
   <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit." Defending is what turns a tease into a status contest.</small></li>
+  <li><b>When you got it slightly wrong</b><br><small>"Fair, that was a bad joke." Smile, move on. Owning a small misstep costs nothing and comes across as more confident than either ignoring it or defending it.</small></li>
   <li><b>"So what do you do?"</b><br><small>Your stranger line from the Work tab, then Share first: "…what about you?"</small></li>
   <li><b>A silence</b><br><small>Thread back: "Going back to what you said about…" Or Say the thought.</small></li>
   <li><b>Leaving</b><br><small>"I’m going to grab a drink. Really good to meet you, [name]."</small></li>

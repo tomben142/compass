@@ -281,12 +281,26 @@ function migrate(s){
   }
   if(s.version<5){s.identity=s.identity||DEFAULT_IDENTITY();s.work=s.work||DEFAULT_WORK();s.version=5}
   if(s.version<6){const ids=new Set(s.factorDefs.map(f=>f.id));NEW_FACTORS_6.forEach(f=>{if(!ids.has(f.id)) s.factorDefs.push({...f})});s.version=6}
+  if(s.version<7){applyReadingOrder(s);s.version=7}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
  adventures:[['Climbing trip (Peak District or Fontainebleau)','Trip'],['Walking & photography trip','Trip'],['Try surfing (a lesson in Cornwall or Wales)','Try something new'],['Climbing club social night','Club / class'],['Improv taster class','Club / class'],['Tennis club (spring)','Club / class'],['Spanish conversation exchange','Club / class']].map(([t,ty])=>({id:'a-'+slug(t),title:t,type:ty,status:'Idea',date:'',notes:''}))});
 const DEFAULT_WORK=()=>({direction:'',line:'',quarter:'',avoid:[],log:[]});
-function defaults(){return{version:6,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+const READING_ORDER=[
+ ['Supercommunicators','Charles Duhigg','Communication'],['The Places in Between','Rory Stewart','Travel'],['How to Know a Person','David Brooks','Communication'],
+ ['Chip War','Chris Miller','Technology'],['Influence Without Authority','Allan Cohen & David Bradford','Work'],['The Trading Game','Gary Stevenson','Finance / memoir'],
+ ['The Like Switch','Jack Schafer & Marvin Karlins','Communication'],['The Ascent of Money','Niall Ferguson','Finance / history'],['Models','Mark Manson','Relationships'],
+ ['Influence','Robert Cialdini','Work'],['The Man Who Solved the Market','Gregory Zuckerman','Finance'],['The Charisma Myth','Olivia Fox Cabane','Communication'],
+ ['The Lessons of History','Will & Ariel Durant','History'],['The Land Trap','Mike Bird','Economics'],['The Everything War','Dana Mattioli','Business / technology'],
+ ['The Bank That Lived a Little','Philip Augar','Finance'],['The Innocents Abroad','Mark Twain','Travel']];
+function applyReadingOrder(s){
+  READING_ORDER.forEach(([t,a,c],i)=>{let b=s.books.find(x=>x.title.toLowerCase()===t.toLowerCase());
+    if(!b){b={id:'b-'+slug(t),title:t,author:a,category:c,status:'Planned',position:'',notes:'',recommend:''};s.books.push(b)}
+    if(b.priority==null) b.priority=i+1});
+}
+function defaults(){const d=defaults0();applyReadingOrder(d);return d}
+function defaults0(){return{version:7,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:DEFAULT_FACTORS,habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -428,7 +442,9 @@ const hstate=(d,id)=>(state.habitLog[d]||{})[id]||'';
 function weekCount(ws,id){let n=0;for(let i=0;i<7;i++) if(hstate(addDays(ws,i),id)==='done') n++;return n}
 function presence(d,withSleep=true){const c=state.checkins[d];const s=new Set(c?.factors||[]);const hl=state.habitLog[d]||{};state.habits.forEach(h=>{if(hl[h.id]==='done') s.add('h:'+h.id)});
   if(c?.evening) s.add('ev:'+c.evening);const wd=parse(d).getDay();if(wd===0||wd===6) s.add('auto:weekend');
-  if(withSleep){const sl=state.sleep[d];if(sl){(sl.tags||[]).forEach(t=>s.add('s:'+t));const du=sleepDur(sl);if(du!=null&&du<390) s.add('auto:short');if(sl.q>=4) s.add('auto:goodnight');if(sl.q&&sl.q<=2) s.add('auto:poornight');if(racing(sl)) s.add('auto:racing')}}
+  if(withSleep){const sl=state.sleep[d];if(sl){(sl.tags||[]).forEach(t=>s.add('s:'+t));const du=sleepDur(sl);if(du!=null&&du<390) s.add('auto:short');if(sl.q>=4) s.add('auto:goodnight');if(sl.q&&sl.q<=2) s.add('auto:poornight');if(racing(sl)) s.add('auto:racing')}
+    const prev=sleepDur(state.sleep[addDays(d,-1)]);if(prev!=null&&prev<390) s.add('auto:short2');
+    const ds=[0,1,2].map(k=>sleepDur(state.sleep[addDays(d,-k)])).filter(x=>x!=null);if(ds.length>=2&&mean(ds)<390) s.add('auto:short3');}
   return s}
 function entriesBetween(a,b,metric){return Object.keys(state.checkins).filter(d=>d>=a&&d<=b&&(metric?state.checkins[d][metric]!=null:true)).sort()}
 function avgBetween(a,b,m){return mean(entriesBetween(a,b,m).map(d=>state.checkins[d][m]))}
@@ -436,7 +452,7 @@ function avgBetween(a,b,m){return mean(entriesBetween(a,b,m).map(d=>state.checki
    lag -1: tag on the day after the score (does a low day lead to it, i.e. a response rather than a cause?) */
 function associations(metric,from,lag=0){
   const days=entriesBetween(from,'9999',metric);const pres=Object.fromEntries(days.map(d=>[d,presence(addDays(d,-lag))]));
-  const items=[...state.factorDefs.map(f=>({id:f.id,label:f.label})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (habit log)'})),...extraItems(false),{id:'auto:short',label:'Last night: under 6½ hours'},{id:'auto:goodnight',label:'Last night: good sleep (4–5)'},{id:'auto:poornight',label:'Last night: poor sleep (1–2)'},{id:'auto:racing',label:'Woke with mind racing / stressed'},...SLEEP_TAGS.map(([id,l])=>({id:'s:'+id,label:'Last night: '+l}))];
+  const items=[...state.factorDefs.map(f=>({id:f.id,label:f.label})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (habit log)'})),...extraItems(false),{id:'auto:short',label:'Last night: under 6½ hours'},{id:'auto:goodnight',label:'Last night: good sleep (4–5)'},{id:'auto:poornight',label:'Last night: poor sleep (1–2)'},{id:'auto:racing',label:'Woke with mind racing / stressed'},{id:'auto:short2',label:'Short night the night before last'},{id:'auto:short3',label:'Last 3 nights averaged under 6½ hours'},...SLEEP_TAGS.map(([id,l])=>({id:'s:'+id,label:'Last night: '+l}))];
   const out=[];
   for(const it of items){const w=[],wo=[];days.forEach(d=>(pres[d].has(it.id)?w:wo).push(state.checkins[d][metric]));
     if(w.length>=4&&wo.length>=4) out.push({...it,diff:mean(w)-mean(wo),nW:w.length,nWo:wo.length,mW:mean(w),mWo:mean(wo)})}
@@ -534,6 +550,16 @@ const SLEEP_TIPS=`<ol class="steps">
 <li><b>Mornings:</b> spend the first 10 minutes without your phone, then get daylight. Early-morning anxiety is common and usually fades within an hour. Your first thoughts of the day aren’t a verdict on how things are.</li>
 <li><b>Alcohol</b> fragments the second half of the night, where most dreaming happens, and makes snoring worse. Look for it in the patterns below.</li>
 <li><b>Nose:</b> saline spray before bed, nasal strips, sleep on your side, keep radiator-dried air from getting too dry, and wash bedding at 60°C (dust mites, especially in a new house). Caffeine stops at 2pm.</li></ol>`;
+/* how long does a short night (< 6.5 h) show up? scores on the day after it, two days after, three days after, vs all other days */
+function carryoverHTML(){
+  const nights=Object.keys(state.sleep).filter(d=>{const du=sleepDur(state.sleep[d]);return du!=null&&du<390});
+  if(nights.length<4) return '';
+  const rows=['mood','energy','clarity'].map(m=>{const all=mean(Object.values(state.checkins).map(c=>c[m]).filter(v=>v!=null));
+    const at=k=>{const v=nights.map(d=>state.checkins[addDays(d,k)]?.[m]).filter(v=>v!=null);return v.length>=3?mean(v):null};
+    return `<tr><td><small>${S[m].label}</small></td>${[0,1,2].map(k=>`<td><small>${r1(at(k))}</small></td>`).join('')}<td><small class="muted">${r1(all)}</small></td></tr>`}).join('');
+  return `<h4>How long a short night lasts</h4><p class="muted"><small>Average scores after the ${nights.length} nights under 6½ hours. Short nights often come in runs, so "day 3" partly reflects the nights in between. Read it as a hint, not proof.</small></p>
+  <table><thead><tr><th></th><th>Day after</th><th>Day 2</th><th>Day 3</th><th>All days</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
 function sleepView(){
   const t=today(),f14=addDays(t,-13);const rec=Object.keys(state.sleep).filter(d=>d>=f14).map(d=>state.sleep[d]);
   const durs=rec.map(sleepDur).filter(x=>x!=null),qs=rec.map(s=>s.q).filter(Boolean),fe=rec.filter(s=>s.feel);
@@ -556,6 +582,7 @@ function sleepView(){
   <span class="muted"><small>${a.diff>=0?'+':''}${r1(a.diff)} quality${a.rW!=null&&a.rWo!=null?` · racing ${Math.round(a.rW*100)}% vs ${Math.round(a.rWo*100)}%`:''}</small></span>`}).join('')}</div>
   <div class="legend" style="margin-top:8px"><span><i style="width:12px;height:10px;border-radius:3px;background:var(--pos)"></i>Better nights</span><span><i style="width:12px;height:10px;border-radius:3px;background:var(--neg)"></i>Worse nights</span></div>`
   :'<p class="muted">Patterns appear once a factor has at least 4 rated nights with it and 4 without. Give it two or three weeks.</p>'}
+  ${carryoverHTML()}
   ${nd?`<p style="margin-top:10px"><small>Next-day mood averaged <b>${r1(nd.g)}</b> after good nights (${nd.ng}) and <b>${r1(nd.p)}</b> after poor ones (${nd.np}).</small></p>`:''}</div>
   <div class="card"><h3>What helps most when you wake up thinking</h3>${SLEEP_TIPS}
   <p class="muted"><small><b>See your GP</b> if snoring, mouth breathing or a blocked nose carry on despite the basics, or if you often wake unrefreshed after enough hours. Sleep apnoea and rhinitis are common, treatable, and happen to fit people too. A few nights of a snore-recording app makes a useful thing to show them. If sleep is still a struggle after 4–6 weeks of the basics, CBT for insomnia is the recommended treatment. A digital version (Sleepio) is available free on the NHS in many areas.</small></p></div></div>
@@ -662,7 +689,7 @@ function convoView(){
   const one=mo.filter(l=>l.balance);const bal=one.length?Math.round(one.filter(l=>l.balance!=='asked').length/one.length*100)+'%':'–';
   const t=TECH[cv.focus%TECH.length];const tn=Object.fromEntries(TECH.map(x=>[x.id,x.name]));const ln=Object.fromEntries(LEN),bn=Object.fromEntries(BAL);
   const log=cv.log.slice().sort((a,b)=>a.date<b.date?1:-1);
-  const recs=[['Supercommunicators','Charles Duhigg','How good conversations work: matching, deep questions, looping. Start here.'],['The Like Switch','Jack Schafer & Marvin Karlins','Friend signals, the friendship formula, empathic statements. Practical and game-like.'],['Models','Mark Manson','Attraction through honesty and openness. The anti-pickup book.'],['The Charisma Myth','Olivia Fox Cabane','Charisma as presence, warmth and power: learnable, not innate.'],['Influence','Robert Cialdini','The seven principles behind why people say yes. Read it as a lens, not a bag of tricks.'],['Influence Without Authority','Allan Cohen & David Bradford','How to get things done at work without a title. Very relevant to a grad scheme.'],['Never Split the Difference','Chris Voss','Labelling and mirroring. Useful for negotiation and tense meetings.'],['How to Win Friends and Influence People','Dale Carnegie','Old but still right about interest in others.'],['Improv Wisdom','Patricia Ryan Madson','Spontaneity, saying yes, not over-preparing.']];
+  const recs=[['Supercommunicators','Charles Duhigg','How good conversations work: matching, deep questions, looping. Start here.'],['How to Know a Person','David Brooks','Written by someone who was emotionally reserved himself. About seeing people and being seen.'],['The Like Switch','Jack Schafer & Marvin Karlins','Friend signals, the friendship formula, empathic statements. Practical and game-like.'],['Models','Mark Manson','Attraction through honesty and openness. The anti-pickup book.'],['The Charisma Myth','Olivia Fox Cabane','Charisma as presence, warmth and power: learnable, not innate.'],['Influence','Robert Cialdini','The seven principles behind why people say yes. Read it as a lens, not a bag of tricks.'],['Influence Without Authority','Allan Cohen & David Bradford','How to get things done at work without a title. Very relevant to a grad scheme.'],['Never Split the Difference','Chris Voss','Labelling and mirroring. Useful for negotiation and tense meetings.'],['How to Win Friends and Influence People','Dale Carnegie','Old but still right about interest in others.'],['Improv Wisdom','Patricia Ryan Madson','Spontaneity, saying yes, not over-preparing.']];
   const have=new Set(state.books.map(b=>b.title.toLowerCase()));
   return `<h2>Conversation</h2>
   <div class="card"><p><b>Your pattern:</b> in groups you’re funny and ask good questions, and others fill the gaps. In a 1:1 you ask a lot and give little back, so it fades. The fix isn’t better questions. It’s <b>giving more of yourself</b>, which is why the first six techniques are about sharing, not asking. Treat strangers as people you’ll know in ten minutes. Every logged conversation is a rep, and a rep counts whether or not it went well.</p>
@@ -842,8 +869,9 @@ const ADV_STATUS=['Idea','Planned','Booked','Done'];
 function quarterStart(d){const p=parse(d);return iso(new Date(p.getFullYear(),Math.floor(p.getMonth()/3)*3,1))}
 VIEWS.development=()=>{
   const id=state.identity,t=today(),qs=quarterStart(t),ms=t.slice(0,7)+'-01';
-  const order={Reading:0,Planned:1,Finished:2,Paused:3};
-  const books=state.books.slice().sort((a,b)=>(order[a.status]??9)-(order[b.status]??9));
+  const order={Reading:0,Planned:1,Paused:2,Finished:3};
+  const books=state.books.slice().sort((a,b)=>((order[a.status]??9)-(order[b.status]??9))||((a.priority??999)-(b.priority??999)));
+  let rank=0;
   const so={Booked:0,Planned:1,Idea:2,Done:3};
   const adv=id.adventures.slice().sort((a,b)=>(so[a.status]-so[b.status])||(a.date||'9').localeCompare(b.date||'9'));
   const doneQ=id.adventures.filter(a=>a.status==='Done'&&(a.date||'')>=qs),newM=id.adventures.filter(a=>a.status==='Done'&&a.type!=='Trip'&&(a.date||'')>=ms);
@@ -867,8 +895,8 @@ VIEWS.development=()=>{
   <div>${filmsCard().replace('style="margin-top:14px"','')}</div></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Reading</h3><button class="btn small" data-act="addBook">+ Book</button></div>
   <table><thead><tr><th>Book</th><th>Status</th><th>Where I am</th><th>Notes</th></tr></thead><tbody>
-  ${books.map(b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small></td><td><span class="pill">${esc(b.status)}</span>${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`).join('')}</tbody></table>
-  <p class="muted" style="margin-top:8px"><small>No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>`;
+  ${books.map(b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small></td><td><span class="pill">${esc(b.status)}</span>${b.status==='Planned'?`<br><small class="muted">#${++rank} up next</small>`:''}${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`).join('')}</tbody></table>
+  <p class="muted" style="margin-top:8px"><small><b>Two at a time:</b> one for growth and one purely for enjoyment, taking the next of each kind from the top of the list. Drop a book that drags; that’s allowed. No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>`;
 };
 const WTYPES=[['win','Win / did something well'],['spoke','Spoke up with a view'],['advice','Asked for advice / had a coffee'],['update','Sent my weekly update'],['feedback','Asked for feedback'],['helped','Helped someone / shared something useful'],['owned','Took ownership of something'],['avoided','Noticed I was avoiding something']];
 VIEWS.work=()=>{
@@ -1118,7 +1146,7 @@ function filmsCard(){
 }
 function filmForm(f){formModal({title:f?f.title:'Watched something',values:f||{date:today(),type:'Film'},fields:[{k:'title',label:'Title',req:1},{k:'type',label:'Type',type:'select',options:['Film','Series','Documentary','Other']},{k:'date',label:'Date watched',type:'date'},{k:'rating',label:'How much did I enjoy it?',type:'select',options:[['','–'],['1','★ Not for me'],['2','★★ Meh'],['3','★★★ Decent'],['4','★★★★ Really enjoyed'],['5','★★★★★ Loved it']]},{k:'with',label:'Watched with',ph:'alone, housemates, a friend, cinema…'},{k:'notes',label:'Thoughts (optional)',type:'textarea',rows:2}],
   onSave(v){if(f) Object.assign(f,v);else state.films.push({id:uid(),...v})},onDelete:f?()=>{state.films=state.films.filter(x=>x.id!==f.id)}:null})}
-function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Planned'},fields:[{k:'title',label:'Title',req:1},{k:'author',label:'Author'},{k:'category',label:'Category'},{k:'status',label:'Status',type:'select',options:['Planned','Reading','Finished','Paused']},{k:'position',label:'Where I am',ph:'e.g. ch. 6, or "the 2008 bit"'},{k:'notes',label:'Ideas worth remembering',type:'textarea',rows:4},{k:'recommend',label:'Would I recommend it?',type:'select',options:['','Yes','Maybe','No']}],
+function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Planned'},fields:[{k:'title',label:'Title',req:1},{k:'author',label:'Author'},{k:'category',label:'Category'},{k:'status',label:'Status',type:'select',options:['Planned','Reading','Finished','Paused']},{k:'priority',label:'Priority (1 = read next)',type:'number',min:1,num:1},{k:'position',label:'Where I am',ph:'e.g. ch. 6, or "the 2008 bit"'},{k:'notes',label:'Ideas worth remembering',type:'textarea',rows:4},{k:'recommend',label:'Would I recommend it?',type:'select',options:['','Yes','Maybe','No']}],
   onSave(v){const was=b?.status;if(v.status==='Finished'&&was!=='Finished') v.finished=today();if(b) Object.assign(b,v);else state.books.push({id:uid(),...v})},onDelete:b?()=>{state.books=state.books.filter(x=>x.id!==b.id)}:null})}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled) return;const fn=ACT[el.dataset.act];if(fn){e.preventDefault();fn(el,e)}});

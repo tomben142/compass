@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compass — personal development</title>
+<meta name="theme-color" content="#191919">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compass">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232370cd'/%3E%3Cpath d='M32 12l8 20-8 20-8-20z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f6f4; --surface:#ffffff; --surface-2:#f0f0ed; --line:#e3e3df;
+  --text:#191919; --muted:#666666; --accent:#2370cd; --accent-soft:#e8f1fc;
+  --pos:#257de0; --neg:#ec4647; --warm:#fff6e6; --warm-line:#f2d9a6;
+  --avg:#257de0; --dot:#9c9c9c;
+  --heat-0:#ecece8; --h1:#cce3fd; --h2:#9dc8f7; --h3:#519ced; --h4:#2370cd; --h5:#0f4a96;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#121212; --surface:#191919; --surface-2:#232323; --line:#303030;
+    --text:#efefef; --muted:#9c9c9c; --accent:#519ced; --accent-soft:#16263a;
+    --pos:#338ced; --neg:#eb6263; --warm:#272114; --warm-line:#5a4a25;
+    --avg:#338ced; --dot:#777777;
+    --heat-0:#262626; --h1:#0e3d7e; --h2:#1757ac; --h3:#2370cd; --h4:#519ced; --h5:#9dc8f7;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1040px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px}
+.brand{font-weight:650;letter-spacing:.2px}
+.savestate{margin-left:auto;font-size:12px;color:var(--muted)}
+nav{max-width:1040px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+nav a{padding:10px 10px 9px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+nav a.on{color:var(--text);border-color:var(--accent)}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 80px}
+h2{font-size:20px;margin:6px 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+h4{font-size:14px;margin:14px 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)} small{font-size:12.5px}
+.grid{display:grid;gap:14px;align-content:start}
+@media(min-width:820px){.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:3fr 2fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card.warm{background:var(--warm);border-color:var(--warm-line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}.grow{flex:1}
+.btn{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn.danger{color:var(--neg)}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;font-size:13.5px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.scale{margin-bottom:12px}
+.scale-h{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.scale-h .sdesc{font-size:12.5px;text-align:right}
+details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.ghead{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:6px}
+textarea,input,select{font:inherit;font-size:14px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+textarea{resize:vertical}
+.field{display:block;margin-bottom:10px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.ci-date{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ci-date strong{flex:1}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px}
+.hgrid td.c,.hgrid th.c{text-align:center;width:42px;padding:4px 2px}
+.cell{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font:inherit;color:var(--text)}
+.cell.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.cell.skip{background:transparent;border-style:dashed;color:var(--muted)}
+.cell.today{outline:2px solid var(--accent);outline-offset:1px}
+.pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:8px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.steps{margin:6px 0 4px;padding-left:20px}.steps li{margin-bottom:4px}
+.banner{padding:10px 14px;border-radius:10px;border:1px solid var(--warm-line);background:var(--warm);margin-bottom:14px;font-size:14px}
+.chartbox{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:3}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin:4px 0 6px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat div{border-radius:3px;background:var(--heat-0)}
+.assoc{display:grid;grid-template-columns:minmax(110px,190px) 1fr 140px;gap:6px 10px;align-items:center;font-size:13.5px}
+.track{position:relative;height:16px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.bar{position:absolute;top:2px;height:12px;border-radius:4px}
+.ladder-level{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.challenge{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.challenge .grow{font-size:14px}
+#modal[hidden]{display:none}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+.dialog{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{flex:1;min-width:110px;background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:18px}
+.kpi span{font-size:12px;color:var(--muted)}
+.qa{margin-bottom:12px}
+.qa label{font-size:14px;display:block;margin-bottom:3px}
+.prio{padding:10px 0;border-bottom:1px solid var(--line)}
+.prio:last-child{border-bottom:0}
+.walkcard h3{font-size:15px}
+.grid>*,.card{min-width:0}
+@media(max-width:560px){.assoc{grid-template-columns:1fr 90px}.assoc .track{grid-column:1/3;order:3}
+  main{padding:12px 10px 60px}.card{padding:12px}
+  .cell{width:30px;height:30px}.hgrid td.c,.hgrid th.c{width:32px;padding:3px 1px}
+  .hgrid .min{display:none}.savestate{max-width:55%;text-align:right}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header>
+  <div class="hwrap"><span class="brand">Compass</span><span class="savestate" id="savestate"></span></div>
+  <nav id="nav">
+    <a href="#dashboard" data-tab="dashboard">Today</a>
+    <a href="#mood" data-tab="mood">Mood</a>
+    <a href="#sleep" data-tab="sleep">Sleep</a>
+    <a href="#habits" data-tab="habits">Habits</a>
+    <a href="#confidence" data-tab="confidence">Confidence</a>
+    <a href="#conversation" data-tab="conversation">Conversation</a>
+    <a href="#work" data-tab="work">Work</a>
+    <a href="#development" data-tab="development">Interests</a>
+    <a href="#reviews" data-tab="reviews">Reviews</a>
+    <a href="#data" data-tab="data">Data &amp; backup</a>
+  </nav>
+</header>
+<main id="view"></main>
+<div id="modal" hidden></div>
+<script>
+'use strict';
+/* ---------- utilities ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='compass-pdp-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+function iso(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
+function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+function weekStart(s){const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
+const today=()=>iso(new Date());
+const fmtDate=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fmtShort=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const r1=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1);
+function pearson(xs,ys){const n=xs.length;if(n<3)return null;const mx=mean(xs),my=mean(ys);let a=0,b=0,c=0;for(let i=0;i<n;i++){a+=(xs[i]-mx)*(ys[i]-my);b+=(xs[i]-mx)**2;c+=(ys[i]-my)**2}return b&&c?a/Math.sqrt(b*c):null}
+function setPath(o,path,v){const ks=path.split('.');let t=o;ks.slice(0,-1).forEach(k=>{if(t[k]==null||typeof t[k]!=='object')t[k]={};t=t[k]});t[ks[ks.length-1]]=v}
+function getPath(o,path){return path.split('.').reduce((t,k)=>t==null?undefined:t[k],o)}
+
+/* ---------- scales & defaults ---------- */
+const S={
+  mood:{label:'Mood',desc:['Very low — heavy, hard to enjoy anything','Low — flat or down for much of the day','Okay — neutral or mixed','Good — generally content','Very good — genuinely happy, light']},
+  energy:{label:'Energy',desc:['Exhausted','Tired, running on low','Moderate, enough to get by','Energetic','Very energised']},
+  stress:{label:'Stress / anxiety',desc:['Calm','Mild, in the background','Noticeable, on my mind','High, hard to switch off','Overwhelming'],inverse:true},
+  social:{label:'Social connection',desc:['Isolated or disconnected','Little meaningful contact','Some ordinary contact','Felt connected to people','Close, warm connection']},
+  fulfil:{label:'Fulfilment',desc:['Empty, or felt wasted','A little satisfaction','Ordinary','Satisfying','Deeply worthwhile']}
+};
+const METRICS=['mood','energy','stress','social','fulfil'];
+const TEXTQ=[['best','Best part of today'],['hard','What was difficult or disappointing'],['why','What contributed most to how I felt'],['tomorrow','Anything to do differently tomorrow']];
+const F=(group,arr)=>arr.map(([id,label])=>({id,label,group}));
+const DEFAULT_FACTORS=[
+ ...F('Social',[['friends','Time with friends'],['housemates','Time with housemates'],['workpeople','Good work interaction'],['newpeople','Met someone new'],['event','Social event'],['included','Felt included'],['excluded','Felt left out'],['drained','Draining interaction'],['alonechoice','Alone (by choice)'],['alonenot','Alone (not by choice)'],['opened','Expressed myself openly']]),
+ ...F('Physical',[['gym','Gym / calisthenics'],['climb','Climbing'],['run','Run'],['walk','Walk'],['outdoors','Time outdoors / daylight'],['sleepgood','Slept well'],['sleepbad','Slept badly'],['atewell','Ate well'],['alcohol','Alcohol']]),
+ ...F('Work',[['productive','Productive work'],['frustrating','Frustrating work'],['learned','Learned something'],['valued','Felt useful / appreciated'],['nodirection','Lacked direction']]),
+ ...F('Personal',[['reading','Reading'],['spanish','Spanish'],['hobby','Hobby / creative'],['explore','Explored somewhere new'],['relaxed','Proper relaxation'],['scrolling','Lots of scrolling / social media'],['followed','Followed through on something'],['lookforward','Had something to look forward to'],['compared','Compared myself to others'],['overthought','Overthought something']])
+];
+const NEW_FACTORS=[...F('Physical',[['junk','Mostly junk / skipped meals'],['unwell','Unwell / ill']]),...F('Work',[['longday','Long or heavy workday']]),...F('Private',[['sex','Sex'],['mast','Masturbated']])];
+const NEW_FACTORS_4=F('Private',[['porn','Watched porn']]);
+NEW_FACTORS.push(...NEW_FACTORS_4);
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);
+DEFAULT_FACTORS.push(...NEW_FACTORS);
+const EVENING=[['social','Out / social'],['training','Training / climbing'],['hobby','Reading or hobby'],['tv','TV / film'],['gaming','Gaming'],['scroll','Mostly scrolling'],['work','Working / studying'],['chores','Chores / admin'],['rest','Quiet rest']];
+function extraItems(forSleep){return [...EVENING.map(([id,l])=>({id:'ev:'+id,label:(forSleep?'Evening before: ':'Evening: ')+l})),{id:'auto:weekend',label:forSleep?'Weekend (day before)':'Weekend'}]}
+const H=(name,group,target,minimum,active=true)=>({id:'h-'+slug(name),name,group,target,minimum,active});
+const DEFAULT_HABITS=()=>[
+ H('Walk or time outside (daylight)','Foundation',5,'5 minutes outside, ideally in the morning'),
+ H('Mindfulness','Foundation',4,'One minute of slow breathing, or a body scan in bed'),
+ H('Hydration','Foundation',5,'A full glass on waking and with every meal'),
+ H('Evening worry list (before dinner)','Foundation',4,'2 minutes: what’s on my mind + one next step, or "not tonight"'),
+ H('Wind down — in bed by my agreed time','Foundation',5,'Phone charging outside the bedroom'),
+ H('Gym (strength)','Active',2,'30 min: main lifts, 2 sets each, 2 reps in reserve'),
+ H('Calisthenics skill practice','Active',2,'10 min handstand / L-sit drills while fresh — can open a gym session'),
+ H('Climbing','Active',1,'Any session, any length'),
+ H('Initiate something social','Active',1,'Send one message suggesting a specific plan'),
+ H('Career learning block','Active',1,'30 min on rotation prep (networking, IEC 62443, SQL)'),
+ H('Reading','Sustain',4,'Two pages'),
+ H('Spanish','Sustain',3,'One 5-minute lesson or a podcast episode'),
+ H('Skin & teeth routine','Maintain',7,'Brush + floss, cleanse, SPF',false),
+ H('Run','Optional',1,'2 km easy',false),
+ H('Video speaking reflection','Optional',1,'2-minute video talking about something you read or did',false)
+];
+const GROUPS=['Foundation','Active','Sustain','Maintain','Optional'];
+const L=(level,cat,text)=>({id:'l-'+slug(text),level,cat,text});
+const DEFAULT_LADDER=()=>[
+ L(1,'social','Ask a housemate or colleague a follow-up question about something they mentioned earlier'),
+ L(1,'expression','Give a genuine opinion in a low-stakes chat ("I’d actually go for…")'),
+ L(1,'social','Use someone’s name when you greet them, then note one detail about them afterwards'),
+ L(1,'expression','Share one small thing about your day without being asked'),
+ L(1,'work','Ask one question in a meeting'),
+ L(2,'social','Suggest a specific plan (time + place) to an existing friend'),
+ L(2,'social','Invite a housemate to something you’re already doing — cooking, a walk, the pub'),
+ L(2,'social','Message someone you’ve lost touch with, with no agenda'),
+ L(2,'expression','Tell someone you enjoyed something they did or said'),
+ L(2,'work','Volunteer to give a short update, and keep preparation to 15 minutes'),
+ L(3,'social','Go to a climbing session alone and talk to one person there'),
+ L(3,'social','Attend an event alone for 45 minutes, with permission to leave after that'),
+ L(3,'expression','Answer "how are you?" honestly when it isn’t great ("bit flat today, actually")'),
+ L(3,'expression','Politely disagree with an opinion in conversation'),
+ L(3,'work','Ask a senior colleague for 20 minutes on how they got where they are'),
+ L(4,'social','Socialise on a low-mood day — go for one hour, then decide'),
+ L(4,'social','Suggest a second meeting with a new acquaintance'),
+ L(4,'expression','Share something you’re finding hard with a friend, without asking them to fix it'),
+ L(4,'social','Host something small at the house'),
+ L(4,'work','Ask your manager for specific feedback on one piece of work'),
+ L(5,'social','Organise a group activity'),
+ L(5,'social','Join a club and take on a small role'),
+ L(5,'expression','Say no, or set a boundary, kindly and without over-explaining'),
+ L(5,'expression','Tell someone close that something they did bothered you'),
+ L(5,'work','Present a technical idea to a mixed audience and take questions')
+];
+const LEVELNAMES={1:'Small openings',2:'Initiating',3:'Showing up',4:'Deepening',5:'Independence'};
+const CATS={social:'Social',expression:'Expression',work:'At work'};
+const B=(title,author,category)=>({id:'b-'+slug(title),title,author,category,status:'Planned',position:'',notes:'',recommend:''});
+const DEFAULT_BOOKS=()=>[
+ B('The Lessons of History','Will & Ariel Durant','History'),B('The Land Trap','Mike Bird','Economics'),
+ B('Chip War','Chris Miller','Technology'),B('The Everything War','Dana Mattioli','Business / technology'),
+ B('The Bank That Lived a Little','Philip Augar','Finance'),B('The Ascent of Money','Niall Ferguson','Finance / history'),
+ B('The Trading Game','Gary Stevenson','Finance / memoir'),B('The Man Who Solved the Market','Gregory Zuckerman','Finance'),
+ B('The Places in Between','Rory Stewart','Travel'),B('The Innocents Abroad','Mark Twain','Travel')
+];
+const P=(title,type,why,progress,focus)=>({id:'p-'+slug(title),title,type,why,progress,focus});
+const DEFAULT_PRIORITIES=()=>[
+ P('Social connection & self-expression','Active — top priority','You put this first, and it is the area where doing things, not analysing them, changes the outcome. Connection is also one of the strongest correlates of wellbeing.','You suggest plans most weeks without agonising over it. There is a regular place where people know your name. You say what you think and feel in ordinary conversations. A bad interaction no longer colours the whole week.','Months 1–3: one initiated contact a week, a weekly climbing night, and ladder levels 1–3.'),
+ P('Emotional steadiness','Foundation','Rumination, comparison and self-criticism undercut everything else. The aim is not fewer feelings. It is recovering faster and acting anyway.','Walking before analysing becomes automatic. You notice "I’m overthinking this" sooner. Low days still happen, but they don’t stop you showing up.','The walk rule, morning daylight, a sleep window, mindfulness a few times a week and the 1-minute check-in.'),
+ P('Physical capability — train smarter','Active','Training is already a strength and a reliable mood lever. What needs to change is progression, not effort.','Steady strength gains without irritation, regular skill practice (handstand, L-sit) and climbing once or twice a week.','Two gym sessions with 10–15 min of skill work, finishing 1–3 reps short of failure, plus one climbing session. Lighter week every 5–6 weeks.'),
+ P('Professional confidence & the next rotation','Active','The career plan already exists. What’s missing is confidence in the room (asking, presenting, owning work) and the groundwork for Automation/OT Cyber.','You ask a question or give a view in most meetings, ask for feedback once a month, and have a working grasp of industrial networking and IEC 62443 before the rotation.','One focused learning block a week, plus the "At work" items on the confidence ladder.'),
+ P('Curiosity: reading & Spanish','Sustain','These are for your own interest, and they also give you natural things to talk about. Keep them light so they stay enjoyable.','A book on the go most of the time, a few notes per book, and Spanish three times a week at a pace you can keep up.','Alternate a demanding book with an enjoyable one. 15 minutes of Spanish, 3 times a week.')
+];
+const SLEEP_Q=['Very poor — barely slept or very broken','Poor — restless, not refreshed','Okay — some broken patches','Good — mostly solid','Very good — deep, woke refreshed'];
+const SLEEP_FEEL=[['calm','Calm & rested'],['groggy','Groggy / tired'],['thinking','Mind already racing'],['stressed','Stressed or anxious']];
+const SLEEP_TAGS=[['wokenight','Woke in the night'],['dreams','Remembered dreams'],['nose','Blocked nose / mouth breathing'],['drymouth','Dry mouth or throat'],['alcohol','Alcohol last night'],['caffeine','Caffeine after 2pm'],['screens','Phone in bed'],['latework','Worked / studied late'],['lateeat','Ate late'],['latetrain','Trained late evening'],['winddown','Proper wind-down'],['bodyscan','Body scan / meditation in bed'],['alarm','Woken by alarm']];
+const racing=s=>s.feel==='thinking'||s.feel==='stressed';
+function tmin(t){if(!t) return null;const [h,m]=t.split(':').map(Number);return h*60+m}
+function sleepDur(s){const b=tmin(s?.bed),w=tmin(s?.wake);if(b==null||w==null) return null;let d=w-b;if(d<=0) d+=1440;return d>16*60?null:d}
+const bedRel=t=>{const b=tmin(t);return b==null?null:(b<12*60?b+1440:b)};
+const fmtDur=m=>m==null?'–':Math.floor(m/60)+'h '+String(Math.round(m%60)).padStart(2,'0');
+const fmtClock=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const sdev=a=>{if(a.length<3) return null;const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+function migrate(s){
+  if((s.version||1)<2){
+    const names=new Set(s.habits.map(h=>h.name));
+    DEFAULT_HABITS().filter(h=>/^(Hydration|Evening worry list)/.test(h.name)&&!names.has(h.name)).forEach(h=>s.habits.push(h));
+    const mf=s.habits.find(h=>h.name==='Mindfulness'&&h.minimum==='One minute of slow breathing');if(mf) mf.minimum='One minute of slow breathing, or a body scan in bed';
+    s.sleep=s.sleep||{};s.films=s.films||[];s.version=2;
+  }
+  if(s.version<3){
+    const ids=new Set(s.factorDefs.map(f=>f.id));NEW_FACTORS.forEach(f=>{if(!ids.has(f.id)) s.factorDefs.push({...f})});
+    const sc=s.factorDefs.find(f=>f.id==='scrolling'&&f.label==='Lots of scrolling');if(sc) sc.label='Lots of scrolling / social media';
+    s.experiments=s.experiments||[];s.convo=s.convo||{focus:0,target:3,log:[],stories:[]};s.version=3;
+  }
+  if(s.version<4){
+    const ids=new Set(s.factorDefs.map(f=>f.id));NEW_FACTORS_4.forEach(f=>{if(!ids.has(f.id)) s.factorDefs.push({...f})});
+    s.stamps=s.stamps||{};s.deleted=s.deleted||{};s.convo.focus=0;s.convo.mission=s.convo.mission||null;s.version=4;
+  }
+  if(s.version<5){s.identity=s.identity||DEFAULT_IDENTITY();s.work=s.work||DEFAULT_WORK();s.version=5}
+  return s;
+}
+const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
+ adventures:[['Climbing trip (Peak District or Fontainebleau)','Trip'],['Walking & photography trip','Trip'],['Try surfing (a lesson in Cornwall or Wales)','Try something new'],['Climbing club social night','Club / class'],['Improv taster class','Club / class'],['Tennis club (spring)','Club / class'],['Spanish conversation exchange','Club / class']].map(([t,ty])=>({id:'a-'+slug(t),title:t,type:ty,status:'Idea',date:'',notes:''}))});
+const DEFAULT_WORK=()=>({direction:'',line:'',quarter:'',avoid:[],log:[]});
+function defaults(){return{version:5,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+ priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
+ factorDefs:DEFAULT_FACTORS,habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
+ career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
+
+/* ---------- persistence ---------- */
+let state=load();
+function load(){
+  const raw=localStorage.getItem(KEY);
+  if(!raw) return defaults();
+  try{const s=JSON.parse(raw),d=defaults();for(const k in d) if(s[k]===undefined) s[k]=d[k];s.meta={...d.meta,...s.meta};return migrate(s)}
+  catch(e){localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);alert('Saved data could not be read, so a copy has been set aside and Compass is starting fresh. Restore from your backup file on the Data tab.');return defaults()}
+}
+let saveTimer=null,fileHandle=null,fileStatus='none';
+function save(){
+  state.meta.savedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(state));setSaved('Saved on this device')}
+  catch(e){setSaved('NOT SAVED — storage full or blocked. Export a backup now.');}
+  if(fileHandle) writeFileSoon();
+}
+function saveSoon(){clearTimeout(saveTimer);setSaved('Saving…');saveTimer=setTimeout(save,400)}
+function setSaved(t){const el=$('#savestate');if(el) el.textContent=t+(fileStatus==='linked'?' · auto-backup on':fileStatus==='paused'?' · auto-backup paused':'')}
+/* IndexedDB just to remember the backup file handle */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('compass-pdp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch{return null}}
+async function idbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+const FS_OK='showSaveFilePicker' in window;
+let fileTimer=null;
+function writeFileSoon(){clearTimeout(fileTimer);fileTimer=setTimeout(writeFile,1500)}
+async function writeFile(){
+  if(!fileHandle) return;
+  try{state.meta.lastFileWrite=Date.now();const w=await fileHandle.createWritable();await w.write(JSON.stringify(state,null,1));await w.close();localStorage.setItem(KEY,JSON.stringify(state));fileStatus='linked'}
+  catch(e){fileStatus='paused';console.warn(e)}
+  setSaved('Saved on this device');
+}
+async function linkFile(){
+  try{
+    const h=await window.showSaveFilePicker({suggestedName:'compass-data.json',types:[{description:'Compass data',accept:{'application/json':['.json']}}]});
+    fileHandle=h;await idbSet('handle',h);fileStatus='linked';await writeFile();render();
+  }catch(e){if(e.name!=='AbortError') alert('Could not link file: '+e.message)}
+}
+async function reconnectFile(){
+  const h=await idbGet('handle');if(!h) return;
+  try{
+    if(await h.requestPermission({mode:'readwrite'})!=='granted') return;
+    const f=await h.getFile();const txt=await f.text();
+    if(txt.trim()){const other=JSON.parse(txt);
+      if((other.meta?.savedAt||0)>(state.meta.savedAt||0)+1000 && confirm('Your backup file has newer data than this browser ('+new Date(other.meta.savedAt).toLocaleString('en-GB')+'). Load it?')){snapshot('before-file-load');const d=defaults();for(const k in d) if(other[k]===undefined) other[k]=d[k];state=migrate(other);localStorage.setItem(KEY,JSON.stringify(state))}}
+    fileHandle=h;fileStatus='linked';await writeFile();render();
+  }catch(e){alert('Could not reconnect: '+e.message)}
+}
+async function initFile(){
+  if(!FS_OK) return;
+  const h=await idbGet('handle');if(!h) return;
+  try{if((await h.queryPermission({mode:'readwrite'}))==='granted'){fileHandle=h;fileStatus='linked'}else fileStatus='paused'}catch{fileStatus='paused'}
+  setSaved('Saved on this device');if(tab==='dashboard'||tab==='data') render();
+}
+function snapshot(label){try{localStorage.setItem(KEY+'-snapshot',JSON.stringify({label,at:Date.now(),state}))}catch{}}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportJSON(){state.meta.lastExport=Date.now();save();download('compass-backup-'+today()+'.json',JSON.stringify(state,null,1),'application/json');render()}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCSV(){
+  const fl=Object.fromEntries(state.factorDefs.map(f=>[f.id,f.label]));
+  const sl=Object.fromEntries(SLEEP_TAGS),sf=Object.fromEntries(SLEEP_FEEL);
+  const rows=[['date',...METRICS,'factors',...TEXTQ.map(q=>q[0]),'habits_done','evening','sleep_bed','sleep_wake','sleep_hours','sleep_quality','woke_feeling','sleep_tags']];
+  const dates=new Set([...Object.keys(state.checkins),...Object.keys(state.habitLog),...Object.keys(state.sleep)]);
+  [...dates].sort().forEach(d=>{const c=state.checkins[d]||{};const hl=state.habitLog[d]||{};const s=state.sleep[d]||{};const du=sleepDur(s);
+    rows.push([d,...METRICS.map(m=>c[m]??''),(c.factors||[]).map(f=>fl[f]||f).join('; '),...TEXTQ.map(q=>c[q[0]]||''),state.habits.filter(h=>hl[h.id]==='done').map(h=>h.name).join('; '),(EVENING.find(e=>e[0]===c.evening)||['',''])[1],
+      s.bed||'',s.wake||'',du==null?'':(du/60).toFixed(2),s.q??'',sf[s.feel]||'',(s.tags||[]).map(t=>sl[t]||t).join('; ')])});
+  download('compass-daily-'+today()+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv');
+}
+/* ---------- merge (phone ⇄ laptop) ----------
+   Per-day records: newest edit wins (stamps); untimed records are combined field by field, keeping local values.
+   Lists: matched by id, or by name/title for defaults created separately on each device; newer edit wins.
+   Deletions are remembered (deleted ids) so merged items don't come back. */
+function mergeState(L,I){
+  const d0=defaults();for(const k in d0) if(I[k]===undefined) I[k]=d0[k];I=migrate(I);
+  const out=JSON.parse(JSON.stringify(L));out.stamps=out.stamps||{};
+  const dead={...(L.deleted||{}),...(I.deleted||{})};out.deleted=dead;
+  const ls=L.stamps||{},is=I.stamps||{};const n={days:0,nights:0,items:0};
+  const lc=s=>String(s||'').trim().toLowerCase();
+  function mergeArr(a,b,key,map){const res=(a||[]).filter(x=>!dead[x.id]);(b||[]).forEach(x=>{if(dead[x.id]) return;
+    const m=res.find(y=>y.id===x.id)||(key&&res.find(y=>key(y)&&key(y)===key(x)));
+    if(!m){res.push(x);n.items++;if(map) map[x.id]=x.id}else{if(map) map[x.id]=m.id;if((x.u||0)>(m.u||0)) Object.assign(m,{...x,id:m.id})}});return res}
+  const hmap={},lmap={};
+  out.habits=mergeArr(out.habits,I.habits,h=>lc(h.name),hmap);
+  out.ladder=mergeArr(out.ladder,I.ladder,x=>lc(x.text),lmap);
+  out.priorities=mergeArr(out.priorities,I.priorities,x=>lc(x.title)).slice(0,5);
+  out.factorDefs=mergeArr(out.factorDefs,I.factorDefs,x=>lc(x.label));
+  out.books=mergeArr(out.books,I.books,x=>lc(x.title));
+  out.films=mergeArr(out.films,I.films,x=>lc(x.title)+'|'+x.date);
+  out.people=mergeArr(out.people,I.people,x=>lc(x.name));
+  out.walks=mergeArr(out.walks,I.walks);
+  out.lookingForward=mergeArr(out.lookingForward,I.lookingForward,x=>lc(x.text)+'|'+(x.date||''));
+  out.experiments=mergeArr(out.experiments,I.experiments,x=>lc(x.name)+'|'+x.start);
+  out.career.items=mergeArr(out.career.items,I.career?.items,x=>lc(x.title));
+  out.challengeLog=mergeArr(out.challengeLog,(I.challengeLog||[]).map(c=>({...c,challengeId:lmap[c.challengeId]||c.challengeId})));
+  out.identity.threads=mergeArr(out.identity.threads,I.identity?.threads,x=>lc(x.name));out.identity.adventures=mergeArr(out.identity.adventures,I.identity?.adventures,x=>lc(x.title));
+  out.work.avoid=mergeArr(out.work.avoid,I.work?.avoid,x=>lc(x.text));out.work.log=mergeArr(out.work.log,I.work?.log);
+  ['direction','line','quarter'].forEach(k=>{if(!out.work[k]) out.work[k]=I.work?.[k]||''});
+  out.convo.log=mergeArr(out.convo.log,I.convo?.log);out.convo.stories=mergeArr(out.convo.stories,I.convo?.stories,x=>lc(x.title));
+  const remapHabits=rec=>{const r={};for(const k in rec) r[hmap[k]||k]=rec[k];return r};
+  const days=(key,p,fix,counter)=>{const A=out[key],B=I[key]||{};for(const d in B){const rec=fix?fix(B[d]):B[d];const sa=ls[p+d]||0,sb=is[p+d]||0;
+    if(!A[d]){A[d]=rec;if(counter) n[counter]++}else if(sb>sa) A[d]=rec;else if(!sa&&!sb){for(const k in rec) if(A[d][k]==null||A[d][k]===''||(Array.isArray(A[d][k])&&!A[d][k].length)) A[d][k]=rec[k]}
+    if(sa||sb) out.stamps[p+d]=Math.max(sa,sb)}};
+  days('checkins','c:',null,'days');days('sleep','s:',null,'nights');days('habitLog','h:',remapHabits);
+  for(const k in I.reviews||{}){out.reviews[k]=out.reviews[k]||{};for(const q in I.reviews[k]) if(!out.reviews[k][q]) out.reviews[k][q]=I.reviews[k][q]}
+  ['objectives','skills'].forEach(k=>{if(!out.career[k]) out.career[k]=I.career?.[k]||''});
+  for(const k in I.spanish||{}) if(k!=='log'&&!out.spanish[k]) out.spanish[k]=I.spanish[k];
+  return {state:out,n};
+}
+function mergeJSON(file){
+  const rd=new FileReader();
+  rd.onload=()=>{try{const inc=JSON.parse(rd.result);if(!inc||inc.version==null||!inc.checkins) throw new Error('This does not look like a Compass backup.');
+    snapshot('before-merge');const {state:m,n}=mergeState(state,inc);state=m;save();render();
+    alert(`Merged. New: ${n.days} check-in days, ${n.nights} nights, ${n.items} other items. Edited days were updated where the other device had the newer edit.`);
+  }catch(e){alert('Merge failed: '+e.message)}};
+  rd.readAsText(file);
+}
+async function shareBackup(){
+  state.meta.lastExport=Date.now();save();
+  const name='compass-'+(/Mobi|Android|iPhone/i.test(navigator.userAgent)?'phone':'laptop')+'-'+today()+'.json';
+  const file=new File([JSON.stringify(state)],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Compass backup'});return}catch(e){if(e.name==='AbortError') return}}
+  download(name,JSON.stringify(state),'application/json');
+}
+function importJSON(file){
+  const rd=new FileReader();
+  rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s||s.version==null||!s.checkins) throw new Error('This does not look like a Compass backup.');
+    const n=Object.keys(s.checkins).length;
+    if(!confirm('Replace the data in this browser with the backup ('+n+' check-ins, saved '+(s.meta?.savedAt?new Date(s.meta.savedAt).toLocaleString('en-GB'):'unknown')+')? Your current data is kept as a snapshot first.')) return;
+    snapshot('before-import');const d=defaults();for(const k in d) if(s[k]===undefined) s[k]=d[k];state=migrate(s);save();render();alert('Restored.');
+  }catch(e){alert('Import failed: '+e.message)}};
+  rd.readAsText(file);
+}
+
+/* ---------- derived data ---------- */
+const activeHabits=()=>state.habits.filter(h=>h.active);
+const hstate=(d,id)=>(state.habitLog[d]||{})[id]||'';
+function weekCount(ws,id){let n=0;for(let i=0;i<7;i++) if(hstate(addDays(ws,i),id)==='done') n++;return n}
+function presence(d){const c=state.checkins[d];const s=new Set(c?.factors||[]);const hl=state.habitLog[d]||{};state.habits.forEach(h=>{if(hl[h.id]==='done') s.add('h:'+h.id)});
+  if(c?.evening) s.add('ev:'+c.evening);const wd=parse(d).getDay();if(wd===0||wd===6) s.add('auto:weekend');return s}
+function entriesBetween(a,b,metric){return Object.keys(state.checkins).filter(d=>d>=a&&d<=b&&(metric?state.checkins[d][metric]!=null:true)).sort()}
+function avgBetween(a,b,m){return mean(entriesBetween(a,b,m).map(d=>state.checkins[d][m]))}
+/* lag 0: tag and score on the same day · lag 1: tag on the day before the score (does it carry over?)
+   lag -1: tag on the day after the score (does a low day lead to it, i.e. a response rather than a cause?) */
+function associations(metric,from,lag=0){
+  const days=entriesBetween(from,'9999',metric);const pres=Object.fromEntries(days.map(d=>[d,presence(addDays(d,-lag))]));
+  const items=[...state.factorDefs.map(f=>({id:f.id,label:f.label})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (habit log)'})),...extraItems(false)];
+  const out=[];
+  for(const it of items){const w=[],wo=[];days.forEach(d=>(pres[d].has(it.id)?w:wo).push(state.checkins[d][metric]));
+    if(w.length>=4&&wo.length>=4) out.push({...it,diff:mean(w)-mean(wo),nW:w.length,nWo:wo.length,mW:mean(w),mWo:mean(wo)})}
+  return out.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+}
+function metricCorr(a,b,from){const ds=entriesBetween(from,'9999').filter(d=>state.checkins[d][a]!=null&&state.checkins[d][b]!=null);return {r:pearson(ds.map(d=>state.checkins[d][a]),ds.map(d=>state.checkins[d][b])),n:ds.length}}
+function observations(from){
+  const out=[];const as=associations('mood',from);
+  const pos=as.filter(a=>a.diff>=0.4).slice(0,2),neg=as.filter(a=>a.diff<=-0.4).slice(0,2);
+  pos.forEach(a=>out.push(`On days tagged <b>${esc(a.label)}</b> (${a.nW} days), average mood was ${r1(a.mW)}, compared with ${r1(a.mWo)} on other days. Does that match your experience, or do you tend to do this on days that are already going well?`));
+  neg.forEach(a=>out.push(`Days tagged <b>${esc(a.label)}</b> (${a.nW} days) averaged ${r1(a.mW)} for mood, compared with ${r1(a.mWo)} otherwise. Is it the cause, a symptom, or something else that happens alongside it?`));
+  const sc=metricCorr('social','mood',from);
+  if(sc.r!=null&&sc.n>=10) out.push(`Social connection and mood ${Math.abs(sc.r)<0.2?'show little relationship':sc.r>0?'tend to rise and fall together':'tend to move in opposite directions'} so far (r = ${sc.r.toFixed(2)}, ${sc.n} days). Moving together is not proof that one drives the other.`);
+  const sl=as.find(a=>a.id==='sleepbad');const en=associations('energy',from).find(a=>a.id==='sleepbad');
+  if(en&&en.diff<=-0.4) out.push(`After tagging <b>slept badly</b>, energy averaged ${r1(en.mW)}, compared with ${r1(en.mWo)} on other days.`);
+  const wk=state.walks.filter(w=>w.before!=null&&w.after!=null&&w.date>=from);
+  if(wk.length>=3){const ch=mean(wk.map(w=>w.after-w.before));out.push(`Across ${wk.length} logged walks, your mood changed by ${ch>=0?'+':''}${r1(ch)} on average from before to after.`)}
+  return out;
+}
+function suggestions(){
+  const out=[];const ws=weekStart(today());
+  activeHabits().forEach(h=>{
+    const past=[1,2,3,4].map(i=>weekCount(addDays(ws,-7*i),h.id)/h.target);
+    const tracked=[1,2,3].every(i=>Object.keys(state.habitLog).some(d=>d>=addDays(ws,-7*i)&&d<addDays(ws,-7*i+7)));
+    if(tracked&&past.slice(0,3).every(x=>x<0.34)) out.push(`<b>${esc(h.name)}</b> has been well under target for three weeks. You could lower the target, make the minimum smaller, or pause it. Any of those is fine.`);
+    else if(past.every(x=>x>=1)) out.push(`<b>${esc(h.name)}</b> has hit its target four weeks running. It may be established now, so consider moving it to Maintain or no longer tracking it.`);
+  });
+  const lastCh=state.challengeLog.map(c=>c.date).sort().pop();
+  if(Object.keys(state.checkins).length>=7&&(!lastCh||lastCh<addDays(today(),-14))) out.push(`No confidence challenges logged in the last two weeks. Choose one small one from level ${state.confLevel}.`);
+  const soc=avgBetween(addDays(today(),-13),today(),'social');
+  if(soc!=null&&entriesBetween(addDays(today(),-13),today(),'social').length>=5&&soc<2.5) out.push(`Social connection has averaged ${r1(soc)} over the last fortnight. One small plan, even a short one, is worth more than more thinking about it.`);
+  const a1=avgBetween(addDays(today(),-13),today(),'mood'),a0=avgBetween(addDays(today(),-27),addDays(today(),-14),'mood');
+  if(a1!=null&&a0!=null&&a0-a1>=0.7) out.push(`Mood has been lower this fortnight (${r1(a1)}, compared with ${r1(a0)} before). That isn’t failure. Look at the basics first (sleep, daylight, people, movement) before reading anything bigger into it.`);
+  const n7=entriesBetween(addDays(today(),-6),today()).length;
+  if(Object.keys(state.checkins).length>10&&n7<3) out.push('Only a few check-ins this week. That’s fine. If the check-in has started to feel like a chore, just tap the Mood score.');
+  return out;
+}
+
+/* ---------- shared UI pieces ---------- */
+let ciDate=today();
+const WALK_RULE=`<div class="card warm walkcard"><h3>Sad, anxious, frustrated or stuck in your head?</h3>
+<p>Go for a <b>10–20 minute walk</b> before you analyse it any further. This is a response for difficult moments, not a habit to keep score of.</p>
+<div class="row"><button class="btn primary" data-act="logWalk">I went for a walk</button><button class="btn ghost" data-act="protocol">Difficult-moment steps</button></div></div>`;
+const PROTOCOL=`<ol class="steps">
+<li><b>Go outside for 10–20 minutes.</b> Walk anywhere, and leave the phone in your pocket.</li>
+<li><b>Stop replaying it for now.</b> The situation will still be there in half an hour, and you’ll see it more clearly.</li>
+<li><b>Ask what you actually need:</b> rest, company, movement, food, or to deal with one specific problem?</li>
+<li><b>Choose one small, constructive thing.</b> Make tea, send one message, take a shower, read ten pages, or go to bed early.</li>
+<li><b>No big decisions tonight</b> about relationships or your future. Write the thought down and look at it again in a couple of days.</li></ol>
+<p class="muted"><small>Low days are normal and they tell you something. They are not a failure. If low mood lasts more than a couple of weeks or starts to feel unmanageable, talk to your GP, or call Samaritans on 116 123 (free, any time).</small></p>`;
+function scaleRow(m,c){return `<div class="scale"><div class="scale-h"><span>${S[m].label}</span><span class="muted sdesc" id="sd-${m}">${c[m]?esc(S[m].desc[c[m]-1]):''}</span></div>
+<div class="seg" role="group" aria-label="${S[m].label}">${[1,2,3,4,5].map(v=>`<button data-act="setScale" data-m="${m}" data-v="${v}" class="${c[m]===v?'on':''}" title="${v}: ${esc(S[m].desc[v-1])}" aria-pressed="${c[m]===v}">${v}</button>`).join('')}</div></div>`}
+function needsProtocol(c){return !c.protoHidden&&((c.mood&&c.mood<=2)||(c.stress&&c.stress>=4))}
+function checkinCard(){
+  const d=ciDate,c=state.checkins[d]||{};const groups=[...new Set(state.factorDefs.map(f=>f.group))];
+  const hasText=TEXTQ.some(q=>c[q[0]]);
+  return `<div class="card"><div class="ci-date"><button class="btn small" data-act="ciPrev" aria-label="Previous day">‹</button><strong>${d===today()?'Today · ':''}${fmtDate(d)}</strong><button class="btn small" data-act="ciNext" ${d>=today()?'disabled':''} aria-label="Next day">›</button></div>
+  ${METRICS.map(m=>scaleRow(m,c)).join('')}
+  <p class="muted"><small>Tap whichever ones you want. Tap again to clear. Partial entries are fine.</small></p>
+  <div id="protoBox">${needsProtocol(c)?protoCard():''}</div>
+  <div class="ghead">This evening was mostly</div><div class="chips">${EVENING.map(([id,l])=>`<button class="chip ${c.evening===id?'on':''}" data-act="setEvening" data-v="${id}" aria-pressed="${c.evening===id}">${l}</button>`).join('')}</div>
+  <details ${c.factors?.length?'open':''}><summary>What was part of today? (optional)${c.factors?.length?' · '+c.factors.length+' tagged':''}</summary>
+  ${groups.map(g=>`<div class="ghead">${esc(g)}</div><div class="chips">${state.factorDefs.filter(f=>f.group===g).map(f=>`<button class="chip ${c.factors?.includes(f.id)?'on':''}" data-act="toggleFactor" data-f="${f.id}" aria-pressed="${!!c.factors?.includes(f.id)}">${esc(f.label)}</button>`).join('')}</div>`).join('')}
+  </details>
+  <details ${hasText?'open':''}><summary>A few words (optional)</summary>
+  ${TEXTQ.map(([k,l])=>`<label class="field"><span>${l}</span><textarea rows="2" data-ci="${k}">${esc(c[k]||'')}</textarea></label>`).join('')}
+  </details></div>`;
+}
+function sleepCard(){
+  const d=ciDate,s=state.sleep[d]||{};
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Sleep · night into ${fmtShort(d)}</h3><span class="muted"><small id="sdur">${sleepDur(s)!=null?fmtDur(sleepDur(s)):''}</small></span></div>
+  <p class="muted" style="margin:2px 0 8px"><small>Best filled in when you get up. Takes 20 seconds.</small></p>
+  <div class="row" style="flex-wrap:nowrap"><label class="field grow"><span>Lights out</span><input type="time" data-sleep="bed" value="${esc(s.bed||'')}"></label><label class="field grow"><span>Woke up</span><input type="time" data-sleep="wake" value="${esc(s.wake||'')}"></label></div>
+  <div class="scale"><div class="scale-h"><span>Sleep quality</span><span class="muted sdesc" id="sq-desc">${s.q?esc(SLEEP_Q[s.q-1]):''}</span></div>
+  <div class="seg">${[1,2,3,4,5].map(v=>`<button data-act="setSleepQ" data-v="${v}" class="${s.q===v?'on':''}" title="${v}: ${esc(SLEEP_Q[v-1])}" aria-pressed="${s.q===v}">${v}</button>`).join('')}</div></div>
+  <div class="ghead">Woke up feeling</div><div class="chips">${SLEEP_FEEL.map(([id,l])=>`<button class="chip ${s.feel===id?'on':''}" data-act="setFeel" data-v="${id}" aria-pressed="${s.feel===id}">${l}</button>`).join('')}</div>
+  <details ${s.tags?.length?'open':''}><summary>Details (optional)${s.tags?.length?' · '+s.tags.length:''}</summary><div class="chips">${SLEEP_TAGS.map(([id,l])=>`<button class="chip ${s.tags?.includes(id)?'on':''}" data-act="toggleSleepTag" data-v="${id}" aria-pressed="${!!s.tags?.includes(id)}">${l}</button>`).join('')}</div></details></div>`;
+}
+function sleepAssoc(from){
+  const days=Object.keys(state.sleep).filter(d=>d>=from&&state.sleep[d].q).sort();
+  const items=[...SLEEP_TAGS.map(([id,l])=>({id:'s:'+id,label:l})),...state.factorDefs.map(f=>({id:f.id,label:f.label+' (day before)'})),...state.habits.map(h=>({id:'h:'+h.id,label:h.name+' (day before)'})),...extraItems(true)];
+  const pres=Object.fromEntries(days.map(d=>{const set=presence(addDays(d,-1));(state.sleep[d].tags||[]).forEach(t=>set.add('s:'+t));return [d,set]}));
+  const out=[];
+  for(const it of items){const w=[],wo=[];days.forEach(d=>(pres[d].has(it.id)?w:wo).push(state.sleep[d]));
+    if(w.length>=4&&wo.length>=4){const rr=a=>{const f=a.filter(s=>s.feel);return f.length>=3?f.filter(racing).length/f.length:null};
+      out.push({...it,diff:mean(w.map(s=>s.q))-mean(wo.map(s=>s.q)),nW:w.length,nWo:wo.length,mW:mean(w.map(s=>s.q)),mWo:mean(wo.map(s=>s.q)),rW:rr(w),rWo:rr(wo)})}}
+  return out.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+}
+function nextDayMood(from){const good=[],poor=[];Object.keys(state.sleep).filter(d=>d>=from).forEach(d=>{const q=state.sleep[d].q,m=state.checkins[d]?.mood;if(q&&m){if(q>=4) good.push(m);else if(q<=2) poor.push(m)}});return good.length>=4&&poor.length>=4?{g:mean(good),p:mean(poor),ng:good.length,np:poor.length}:null}
+const SLEEP_TIPS=`<ol class="steps">
+<li><b>Get up at the same time every day, weekends included (within about 30 min).</b> A steady wake time is the strongest single lever on sleep quality. A steady bedtime follows from it.</li>
+<li><b>Worry list before dinner, not in bed.</b> Spend 10 minutes writing down each thing on your mind, with one next step or "not mine to solve tonight". Your brain is less likely to bring them up at 3am or 7am.</li>
+<li><b>A 30–45 minute buffer with no work, no phone and low light.</b> Read a paper book. Leave the phone charging outside the bedroom.</li>
+<li><b>If you wake up thinking,</b> don’t check the time or your phone. Label it ("planning again"), then breathe out slowly, longer than you breathe in (4 in, 6–8 out), or do a body scan. If you’re still wired after about 20 minutes, get up and read in dim light until you’re sleepy.</li>
+<li><b>Mornings:</b> spend the first 10 minutes without your phone, then get daylight. Early-morning anxiety is common and usually fades within an hour. Your first thoughts of the day aren’t a verdict on how things are.</li>
+<li><b>Alcohol</b> fragments the second half of the night, where most dreaming happens, and makes snoring worse. Look for it in the patterns below.</li>
+<li><b>Nose:</b> saline spray before bed, nasal strips, sleep on your side, keep radiator-dried air from getting too dry, and wash bedding at 60°C (dust mites, especially in a new house). Caffeine stops at 2pm.</li></ol>`;
+function sleepView(){
+  const t=today(),f14=addDays(t,-13);const rec=Object.keys(state.sleep).filter(d=>d>=f14).map(d=>state.sleep[d]);
+  const durs=rec.map(sleepDur).filter(x=>x!=null),qs=rec.map(s=>s.q).filter(Boolean),fe=rec.filter(s=>s.feel);
+  const wsd=sdev(rec.map(s=>tmin(s.wake)).filter(x=>x!=null)),bsd=sdev(rec.map(s=>bedRel(s.bed)).filter(x=>x!=null));
+  const as=sleepAssoc(addDays(t,-89));const maxA=Math.max(1,...as.map(a=>Math.abs(a.diff)));const nd=nextDayMood(addDays(t,-89));
+  const hist=Object.keys(state.sleep).sort().reverse().slice(0,21);const fl=Object.fromEntries(SLEEP_FEEL),tl=Object.fromEntries(SLEEP_TAGS);
+  return `<h2>Sleep</h2>
+  <div class="card"><p>This is a <b>sleep diary</b>, the same tool sleep clinicians start with. Log it each morning on the Today tab. The useful questions are whether your timing is consistent, how you wake up feeling, and what tends to come before the calmer mornings.</p>
+  <div class="kpis"><div class="kpi"><b>${fmtDur(mean(durs))}</b><span>avg sleep (14 days)</span></div><div class="kpi"><b>${r1(mean(qs))}</b><span>avg quality</span></div>
+  <div class="kpi"><b>${fe.length?Math.round(fe.filter(s=>s.feel==='calm').length/fe.length*100)+'%':'–'}</b><span>mornings calm & rested</span></div>
+  <div class="kpi"><b>${fe.length?Math.round(fe.filter(racing).length/fe.length*100)+'%':'–'}</b><span>woke racing / stressed</span></div>
+  <div class="kpi"><b>${wsd!=null?'±'+Math.round(wsd)+' min':'–'}</b><span>wake-time spread</span></div><div class="kpi"><b>${bsd!=null?'±'+Math.round(bsd)+' min':'–'}</b><span>bedtime spread</span></div></div>
+  <p class="muted" style="margin-top:8px"><small>Spread is the typical variation night to night. Under about ±30 minutes is good, and it matters more than the exact times.</small></p></div>
+  <div class="card" style="margin-top:14px"><h3>Last 30 nights</h3>
+  <div class="legend"><span>Bar = lights out → woke · colour = quality:</span>${[1,2,3,4,5].map(v=>`<span><i style="width:11px;height:11px;border-radius:3px;background:var(--h${v})"></i>${v}</span>`).join('')}<span><i style="width:11px;height:11px;border-radius:3px;background:var(--dot)"></i>not rated</span></div>
+  <div class="chartbox" id="sleepchart"></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>What tends to come with better or worse sleep</h3>
+  <p class="muted"><small>Compares nights with and without each factor: tags from that night, plus your check-in tags and habits from the day before. These are co-occurrences, not causes. The right-hand column shows how often you woke with your mind racing or stressed.</small></p>
+  ${as.length?`<div class="assoc">${as.slice(0,14).map(a=>{const w=Math.abs(a.diff)/maxA*50;return `<span>${esc(a.label)}</span><div class="track" title="${esc(a.label)}: quality ${r1(a.mW)} on ${a.nW} nights with, ${r1(a.mWo)} on ${a.nWo} without"><div class="bar" style="background:${a.diff>0?'var(--pos)':'var(--neg)'};${a.diff>=0?'left:50%':'right:50%'};width:${w}%"></div></div>
+  <span class="muted"><small>${a.diff>=0?'+':''}${r1(a.diff)} quality${a.rW!=null&&a.rWo!=null?` · racing ${Math.round(a.rW*100)}% vs ${Math.round(a.rWo*100)}%`:''}</small></span>`}).join('')}</div>
+  <div class="legend" style="margin-top:8px"><span><i style="width:12px;height:10px;border-radius:3px;background:var(--pos)"></i>Better nights</span><span><i style="width:12px;height:10px;border-radius:3px;background:var(--neg)"></i>Worse nights</span></div>`
+  :'<p class="muted">Patterns appear once a factor has at least 4 rated nights with it and 4 without. Give it two or three weeks.</p>'}
+  ${nd?`<p style="margin-top:10px"><small>Next-day mood averaged <b>${r1(nd.g)}</b> after good nights (${nd.ng}) and <b>${r1(nd.p)}</b> after poor ones (${nd.np}).</small></p>`:''}</div>
+  <div class="card"><h3>What helps most when you wake up thinking</h3>${SLEEP_TIPS}
+  <p class="muted"><small><b>See your GP</b> if snoring, mouth breathing or a blocked nose carry on despite the basics, or if you often wake unrefreshed after enough hours. Sleep apnoea and rhinitis are common, treatable, and happen to fit people too. A few nights of a snore-recording app makes a useful thing to show them. If sleep is still a struggle after 4–6 weeks of the basics, CBT for insomnia is the recommended treatment. A digital version (Sleepio) is available free on the NHS in many areas.</small></p></div></div>
+  <div class="card" style="margin-top:14px"><h3>Recent nights</h3>${hist.length?`<table><thead><tr><th>Morning</th><th>Window</th><th>Sleep</th><th>Quality</th><th>Woke</th><th>Details</th></tr></thead><tbody>
+  ${hist.map(d=>{const s=state.sleep[d];return `<tr><td><button class="link" data-act="editDay" data-d="${d}">${fmtDate(d)}</button></td><td><small>${esc(s.bed||'?')}–${esc(s.wake||'?')}</small></td><td><small>${fmtDur(sleepDur(s))}</small></td><td>${s.q||''}</td><td><small>${esc(fl[s.feel]||'')}</small></td><td><small class="muted">${esc((s.tags||[]).map(x=>tl[x]).filter(Boolean).join(', '))}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No nights logged yet.</p>'}</div>`;
+};
+function drawSleep(){
+  const el=$('#sleepchart');if(!el) return;const t=today();const days=[...Array(30)].map((_,i)=>addDays(t,i-29));
+  const W=Math.max(300,el.clientWidth),Hh=260,pl=42,pr=8,pt=8,pb=22,n=days.length,slot=(W-pl-pr)/n,bw=Math.max(4,Math.min(14,slot*.6));
+  const y=min=>{let m=((min-21*60)%1440+1440)%1440;m=Math.min(14*60,m);return pt+m/(14*60)*(Hh-pt-pb)};const cx=i=>pl+slot*(i+.5);
+  const fl=Object.fromEntries(SLEEP_FEEL);
+  let g='';for(let h=22;h<=34;h+=2){const yy=y((h%24)*60);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)">${String(h%24).padStart(2,'0')}:00</text>`}
+  const step=Math.ceil(n/6);let xl='';for(let i=n-1;i>=0;i-=step) xl+=`<text x="${cx(i)}" y="${Hh-5}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmtShort(days[i])}</text>`;
+  let bars='';days.forEach((d,i)=>{const s=state.sleep[d];const b=tmin(s?.bed),w=tmin(s?.wake);if(b==null||w==null||sleepDur(s)==null) return;const y1=y(b),y2=y(w);if(y2<=y1) return;
+    bars+=`<rect x="${cx(i)-bw/2}" y="${y1}" width="${bw}" height="${y2-y1}" rx="4" fill="${s.q?`var(--h${s.q})`:'var(--dot)'}"/>`});
+  el.innerHTML=`<svg width="${W}" height="${Hh}" role="img" aria-label="Sleep window per night, last 30 nights">${g}${xl}${bars}<line id="sxh" y1="${pt}" y2="${Hh-pb}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><rect id="shit" x="${pl}" y="0" width="${W-pl-pr}" height="${Hh}" fill="transparent"/></svg><div class="tip" id="stip"></div>`;
+  const hit=$('#shit',el),tip=$('#stip',el),xh=$('#sxh',el);
+  const move=e=>{const r=el.getBoundingClientRect();const i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left-pl)/slot)));const s=state.sleep[days[i]]||{};
+    xh.setAttribute('x1',cx(i));xh.setAttribute('x2',cx(i));xh.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>Night into ${fmtDate(days[i])}</b><br>${s.bed||s.wake?`${esc(s.bed||'?')} → ${esc(s.wake||'?')} · ${fmtDur(sleepDur(s))}`:'not logged'}${s.q?`<br>Quality ${s.q}: ${esc(SLEEP_Q[s.q-1])}`:''}${s.feel?`<br>Woke: ${esc(fl[s.feel])}`:''}`;
+    tip.style.display='block';const tx=cx(i)+12;tip.style.left=(tx+tip.offsetWidth>W?cx(i)-tip.offsetWidth-12:tx)+'px';tip.style.top='10px'};
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);hit.addEventListener('pointerleave',()=>{xh.setAttribute('visibility','hidden');tip.style.display='none'});
+}
+function protoCard(){return `<div class="card warm" style="margin:8px 0"><div class="row"><h3 class="grow" style="margin:0">A harder day. Some things that help:</h3><button class="link" data-act="hideProto">Hide</button></div>${PROTOCOL}</div>`}
+
+/* ---------- views ---------- */
+/* experiments: before vs during comparison for changes that happen every day (creatine, phone out of bedroom…) */
+function daysBetween(a,b){const out=[];for(let d=a;d<=b;d=addDays(d,1)) out.push(d);return out}
+function expCompare(e){
+  const end=e.end&&e.end<today()?e.end:today();if(e.start>end) return null;
+  const len=Math.min(28,Math.max(7,daysBetween(e.start,end).length));const before=daysBetween(addDays(e.start,-len),addDays(e.start,-1)),during=daysBetween(e.start,end);
+  const rows=[['Mood',d=>state.checkins[d]?.mood],['Energy',d=>state.checkins[d]?.energy],['Stress',d=>state.checkins[d]?.stress],['Sleep quality',d=>state.sleep[d]?.q],['Calm mornings %',d=>state.sleep[d]?.feel?(state.sleep[d].feel==='calm'?100:0):null]];
+  return rows.map(([l,f])=>{const b=before.map(f).filter(v=>v!=null),w=during.map(f).filter(v=>v!=null);return {l,b:b.length>=5?mean(b):null,w:w.length>=5?mean(w):null,nb:b.length,nw:w.length}});
+}
+function experimentsCard(){
+  const ex=state.experiments.slice().sort((a,b)=>a.start<b.start?1:-1);
+  return `<div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Experiments</h3><button class="btn small" data-act="addExp">+ Experiment</button></div>
+  <p class="muted"><small>For changes you make <i>every</i> day, such as starting creatine, keeping the phone out of the bedroom, or an earlier caffeine cutoff. Daily tags can’t test these, because there are no "without" days to compare against. This compares up to 4 weeks before the start with the period since. Change one thing at a time and give it 3–4 weeks. Before-and-after comparisons are easily skewed by season, workload and expectation.</small></p>
+  ${ex.length?ex.map(e=>{const c=expCompare(e);return `<div class="prio"><div class="row"><b class="grow">${esc(e.name)}</b><span class="muted"><small>${fmtShort(e.start)} → ${e.end?fmtShort(e.end):'ongoing'}</small></span><button class="link" data-act="editExp" data-id="${e.id}">edit</button></div>
+  ${e.notes?`<small class="muted">${esc(e.notes)}</small>`:''}
+  ${c?`<table style="margin-top:6px"><thead><tr><th></th><th>Before</th><th>During</th></tr></thead><tbody>${c.map(r=>`<tr><td><small>${r.l}</small></td><td><small>${r.b==null?'–':r.l.endsWith('%')?Math.round(r.b)+'%':r1(r.b)} <span class="muted">(${r.nb})</span></small></td><td><small>${r.w==null?'–':r.l.endsWith('%')?Math.round(r.w)+'%':r1(r.w)} <span class="muted">(${r.nw})</span></small></td></tr>`).join('')}</tbody></table>`:'<p class="muted"><small>Starts in the future.</small></p>'}</div>`}).join(''):''}</div>`;
+}
+function expForm(e){formModal({title:e?e.name:'New experiment',values:e||{start:today()},fields:[{k:'name',label:'What I’m changing',req:1,ph:'e.g. Creatine 5 g daily'},{k:'start',label:'Start date',type:'date',req:1},{k:'end',label:'End date (optional)',type:'date'},{k:'notes',label:'What I expect / notes',type:'textarea',rows:2}],
+  onSave(v){if(e) Object.assign(e,v);else state.experiments.push({id:uid(),...v})},onDelete:e?()=>{state.experiments=state.experiments.filter(x=>x.id!==e.id)}:null})}
+
+/* conversation skills */
+const TECH=[
+ {id:'answerplus',name:'Answer +1',idea:'Conversations die when both people give minimal answers. Whenever you’re asked something, give the answer <b>plus one extra</b>: a detail, an opinion or a mini-story. That gives the other person threads to pick up, so the work is shared rather than all on them.',practise:'Every time someone asks you something this week, add one extra sentence.',example:'"Where are you from?" → "Near Leeds, though after two years here I’ve fully converted to cycling everywhere, which my dad finds hilarious."',work:'"How’s the project going?" → the status, plus one thing you found interesting or tricky.'},
+ {id:'sharefirst',name:'Share first',idea:'Your pattern is lots of questions and little back. <b>Flip the order: say your bit first, then ask.</b> Sharing first turns the question into an invitation rather than an interview, and it gives the other person something to respond to, so it feels less like you’re putting them on the spot.',practise:'Before every question this week, give your own answer to it first.',example:'Instead of "Do anything at the weekend?" → "I finally tried that Thai place on Mill Road. Very good, very spicy. Did you get up to anything?"',work:'"I’ve been reading about OT network segmentation. Have you had to deal with that here?"'},
+ {id:'saythought',name:'Say the thought',idea:'In a 1:1 you probably have plenty of reactions you keep to yourself: "that sounds brutal", "I’d love that", "that’s the opposite of me". <b>Say them.</b> These small reactions make you feel present and open. They don’t need to be clever, and they’re what people mean when they say someone is "easy to talk to".',practise:'In each 1:1, say out loud three reactions you’d normally only think.',example:'"Honestly that sounds terrifying. I’d have bailed." / "Ha, that’s exactly what I’d do."',work:'"That’s a good point. I hadn’t thought about the vendor side."'},
+ {id:'tworule',name:'The two-question rule',idea:'A simple balance check: <b>never ask more than two questions in a row without giving something back</b>, whether a story, an opinion or a feeling. In groups other people fill the gaps, which is why you do fine there. A 1:1 exposes the imbalance, so this rule is built for exactly that situation.',practise:'Count questions in your head, and at two, share something. Log the balance after each 1:1.',example:'"What do you do?" … "Do you like it?" → "That’s more than I can say for my last placement. I spent three months…"',work:'In 1:1s with your manager, after two questions, offer your own view.'},
+ {id:'statements',name:'Statements, not interviews',idea:'A string of questions feels like an interview. Mixing in <b>observations and opinions</b> ("that sounds stressful", "I think X is underrated") makes you a participant and shows who you are. Aim for about two statements for every question.',practise:'Before asking your next question, make a statement or share a view.',example:'Instead of "Do you climb often?": "You make that overhang look easy. I’ve fallen off it four times tonight."',work:'In meetings, say "I think…" before the clarifying question.'},
+ {id:'disclosure',name:'Escalating openness',idea:'Closeness comes from <b>gradual, two-way self-disclosure</b> (Aron’s "36 questions" research): facts → opinions → experiences → feelings → hopes and worries. You don’t jump to the deep end. You go one level further than the conversation currently is, and the other person usually matches you. This is what "be radically open" looks like day to day.',practise:'Once per 1:1 this week, share something one level more personal than you normally would.',example:'Fact: "I’m on a grad scheme." → Opinion: "I like it, but rotations make it hard to feel settled." → Feeling: "Honestly I’m still working out what I want, which is a bit unnerving."',work:'A real view on a project ("I’m a bit worried about the timeline") builds more trust with seniors than constant reassurance.'},
+ {id:'threading',name:'Threading',idea:'Every answer contains several <b>threads</b>: places, people, opinions, feelings. Notice them and pick one. When a topic dries up, go back to a thread you didn’t use instead of reaching for a new generic question.',practise:'Silently note three threads in what someone says (practise on podcasts too).',example:'"Just got back from Lisbon with my sister, the weather was awful." Threads: Lisbon/travel, the sister, bad-trip stories, what they do when plans go wrong.',work:'"You mentioned the shutdown last week. How did it go?"'},
+ {id:'followup',name:'Second-level follow-ups',idea:'People who ask more <b>follow-up</b> questions are rated as more likeable (Huang et al., 2017). After an answer, go one level deeper (why, how, what was that like) rather than switching topic. Pair it with Share first, so each follow-up comes with something from you.',practise:'Ask two follow-ups on the same topic, with one thing of your own in between.',example:'"I work in pharma." → "Which side?" → "I nearly went into that, actually. What drew you to it?"',work:'In 1:1s: "What’s the hardest part of that at the moment?"'},
+ {id:'situational',name:'Situational openers',idea:'The easiest opener with a stranger is about the <b>shared situation</b>: what you’re both looking at, waiting for or doing. No line is needed, and ordinary is fine. An opener just gives permission to talk. The conversation itself happens afterwards.',practise:'Three stranger reps this week: a comment or small question in a queue, shop, at the wall or in the pub.',example:'At the wall: "Did you work out the start on the yellow one?" In a tea shop: "Have you tried this one? I can’t decide."',work:'Arrive a few minutes early to meetings and training, and talk to whoever’s there.'},
+ {id:'signals',name:'Friend signals (The Like Switch)',idea:'Ex-FBI agent Jack Schafer argues people decide "friend or threat" before a word is said, from three signals: the <b>eyebrow flash</b> (a quick raise when you see someone), a slight <b>head tilt</b>, and a <b>genuine smile</b>. His friendship formula is Proximity + Frequency + Duration + Intensity: being near people often, for longer, with real engagement. That’s why a fixed climbing night and time in the house kitchen matter more than any line.',practise:'Eyebrow flash and smile at people you greet or pass, and notice how many return it.',example:'A housemate walks into the kitchen: eyebrow flash, smile, "Alright? How was today?"',work:'Corridors, the start of meetings, site walks. It costs nothing.'},
+ {id:'empathic',name:'Empathic statements & looping',idea:'Reflect what you heard as a <b>statement</b> rather than a question: "Sounds like…", "So you’re…". Schafer calls these empathic statements, and Duhigg calls it looping. It keeps attention on them without interrogating, which also helps your question-heavy pattern.',practise:'Replace one question per conversation with an empathic statement.',example:'Instead of "Was that hard?" → "Sounds like that was a rough few months."',work:'In disagreements, reflect their point first, then give yours. It calms things down and seniors notice.'},
+ {id:'playful',name:'Lightness, playfulness & compliments',idea:'You’re already funny in groups. Bring it to a 1:1. <b>Exaggerate, point out absurdities, tease the situation</b> (not the person), and laugh at your own mishaps. A Like Switch extra: the <b>third-party compliment</b>. Passing on something good someone else said about them lands without any awkwardness.',practise:'Once per conversation, say the slightly playful version of what you’d normally say.',example:'"How’s your week?" → "Three coffees in and I’m still not sure what day it is." / "Sam was saying you’re the best climber here."',work:'Gentle humour about the situation (the site weather, the printer) builds rapport upwards as well as sideways.'},
+ {id:'stories',name:'Stories',idea:'People remember stories, not facts. Build a bank of <b>6–10 short stories</b> (under 2 minutes): something funny, a travel mishap, a climbing fail, a work moment, something you learned. Shape: setting → problem → what happened → how it felt or what it meant. For delivery (pace, pauses, vocal variety), Vinh Giang’s material is very good.',practise:'Write two in the Story bank. Tell one on video. Use one for real.',example:'Use the story bank below.',work:'The same shape works for presenting: situation → problem → what we did → result → so what.'},
+ {id:'exits',name:'Names, exits & next steps',idea:'Knowing how to leave makes starting easier. <b>End while it’s going well</b>, use their name, and leave a door open. If you’d like to see them again, say so simply. That’s how acquaintances become friends.',practise:'Get a name and reuse it. End two conversations on purpose. Suggest one specific follow-up.',example:'"Good to meet you, Sam. I’m usually here Tuesdays." / "I’ve enjoyed this. Fancy a drink after climbing next week?"',work:'Close 1:1s with a next step: "I’ll send that over. Could I check in with you in a couple of weeks?"'},
+ {id:'pov',name:'Having a point of view',idea:'Influence comes from <b>clear views stated simply</b>: "I’d recommend X because Y. The main risk is Z." Prepare that sentence before a meeting, listen first, then say it. Socially it’s the same: having opinions about what you read and do makes you easy to talk to, and it’s the opposite of only asking questions.',practise:'Before two meetings, write your one-sentence view, then actually say it.',example:'"I’d push the firewall change to after the shutdown. The rollback risk is lower then."',work:'See "Influence at work" below.'}
+];
+const MISSIONS=[
+ ['m1','Easy','Eyebrow flash and smile at three people today. Count how many return it.'],
+ ['m2','Easy','Tell a barista or cashier one real thing about your day.'],
+ ['m3','Easy','Answer "how are you?" with something specific and true, not "fine".'],
+ ['m4','Easy','In one conversation, share an opinion before you ask any question.'],
+ ['m5','Easy','Ask a shop worker for their personal pick, then say which you’ll go for and why.'],
+ ['m6','Easy','Use someone’s name twice in one conversation.'],
+ ['m7','Easy','Pass on a third-party compliment: tell someone something good another person said about them.'],
+ ['m8','Easy','Say out loud three reactions you’d normally keep in your head.'],
+ ['m9','Medium','Have a 1:1 where you talk at least half the time. Notice what you shared.'],
+ ['m10','Medium','Ask someone at climbing for beta, then tell them about your own fail on that problem.'],
+ ['m11','Medium','Tell someone about an idea from your current book, and what you think of it.'],
+ ['m12','Medium','Share something mildly embarrassing that happened to you this week.'],
+ ['m13','Medium','Playfully disagree with someone’s take.'],
+ ['m14','Medium','Tell someone what you’re looking forward to and why it matters to you.'],
+ ['m15','Medium','Introduce yourself to someone at work you haven’t properly met.'],
+ ['m16','Medium','Use a story from your bank with someone who hasn’t heard it.'],
+ ['m17','Bold','Start a conversation with a stranger and keep it going for 5 minutes.'],
+ ['m18','Bold','Tell a friend something you’ve genuinely been finding hard.'],
+ ['m19','Bold','Tell someone you’d like to hang out again, and suggest when.'],
+ ['m20','Bold','Join a group conversation that’s already going.'],
+ ['m21','Bold','Tell a senior colleague what you’d like to do next in your career.'],
+ ['m22','Bold','Talk to someone you find attractive exactly as you would anyone else: curious, honest, no script.'],
+ ['m23','Bold','Give your one-sentence point of view in a meeting before anyone asks for it.'],
+ ['m24','Bold','Spend an evening at an event alone and leave with one name.']
+];
+const WHO=['Stranger','New acquaintance','Someone I’m interested in','Work / professional','Group'];
+const LEN=[['brief','A few exchanges'],['few','A couple of minutes'],['five','5–15 minutes'],['long','15+ minutes']];
+const BAL=[['','–'],['asked','I mostly asked'],['balanced','Balanced'],['shared','I shared more']];
+function missionCard(){
+  const cv=state.convo,m=MISSIONS.find(x=>x[0]===cv.mission),total=cv.log.filter(l=>l.mission).length;
+  return `<div class="card"><div class="row"><h3 class="grow">Side quest</h3><span class="muted"><small>${total} completed</small></span></div>
+  ${m?`<span class="pill">${m[1]}</span><p style="font-size:16px;margin:8px 0 10px">${esc(m[2])}</p><div class="row"><button class="btn primary small" data-act="missionDone">Done: log it</button><button class="btn small" data-act="drawMission" data-lv="${m[1]}">Swap</button><button class="link" data-act="dropMission">Drop</button></div>`
+  :`<p><small>Draw a random mission to make this more of a game. There’s no deadline, and you can swap it if it doesn’t fit your week.</small></p><div class="row">${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}</div>`;
+}
+function convoView(){
+  const cv=state.convo,ws=weekStart(today()),ms=today().slice(0,7);
+  const wk=cv.log.filter(l=>l.date>=ws),mo=cv.log.filter(l=>(l.date||'').startsWith(ms));
+  const one=mo.filter(l=>l.balance);const bal=one.length?Math.round(one.filter(l=>l.balance!=='asked').length/one.length*100)+'%':'–';
+  const t=TECH[cv.focus%TECH.length];const tn=Object.fromEntries(TECH.map(x=>[x.id,x.name]));const ln=Object.fromEntries(LEN),bn=Object.fromEntries(BAL);
+  const log=cv.log.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const recs=[['Supercommunicators','Charles Duhigg','How good conversations work: matching, deep questions, looping. Start here.'],['The Like Switch','Jack Schafer & Marvin Karlins','Friend signals, the friendship formula, empathic statements. Practical and game-like.'],['Models','Mark Manson','Attraction through honesty and openness. The anti-pickup book.'],['The Charisma Myth','Olivia Fox Cabane','Charisma as presence, warmth and power: learnable, not innate.'],['Influence','Robert Cialdini','The seven principles behind why people say yes. Read it as a lens, not a bag of tricks.'],['Influence Without Authority','Allan Cohen & David Bradford','How to get things done at work without a title. Very relevant to a grad scheme.'],['Never Split the Difference','Chris Voss','Labelling and mirroring. Useful for negotiation and tense meetings.'],['How to Win Friends and Influence People','Dale Carnegie','Old but still right about interest in others.'],['Improv Wisdom','Patricia Ryan Madson','Spontaneity, saying yes, not over-preparing.']];
+  const have=new Set(state.books.map(b=>b.title.toLowerCase()));
+  return `<h2>Conversation</h2>
+  <div class="card"><p><b>Your pattern:</b> in groups you’re funny and ask good questions, and others fill the gaps. In a 1:1 you ask a lot and give little back, so it fades. The fix isn’t better questions. It’s <b>giving more of yourself</b>, which is why the first six techniques are about sharing, not asking. Treat strangers as people you’ll know in ten minutes. Every logged conversation is a rep, and a rep counts whether or not it went well.</p>
+  <div class="kpis"><div class="kpi"><b>${wk.length}/${cv.target}</b><span>reps this week</span></div><div class="kpi"><b>${bal}</b><span>balanced or shared more (this month)</span></div><div class="kpi"><b>${wk.filter(l=>l.who==='Stranger').length}</b><span>with strangers this week</span></div><div class="kpi"><b>${mo.filter(l=>l.length==='five'||l.length==='long').length}</b><span>5+ min conversations this month</span></div><div class="kpi"><b>${cv.log.length}</b><span>total reps</span></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logConvo">Log a conversation</button><button class="link" data-act="convoTarget">Weekly target: ${cv.target}</button></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><button class="btn small" data-act="focusPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">This week’s focus: ${esc(t.name)}</h3><button class="btn small" data-act="focusNext">›</button></div>
+  <p class="muted" style="text-align:center"><small>Technique ${cv.focus%TECH.length+1} of ${TECH.length}. Move on weekly, or stay longer if it hasn’t clicked.</small></p>
+  <p>${t.idea}</p><p><b>Practise:</b> ${t.practise}</p><p><b>Example:</b> ${t.example}</p><p><b>At work:</b> ${t.work}</p></div>
+  <div class="grid">${missionCard()}<div class="card"><h3>Stranger practice ladder</h3>
+  <ol class="steps"><li><b>Micro-moments (daily):</b> eyebrow flash, smile and a "morning". One sentence beyond the transaction with a barista or cashier.</li>
+  <li><b>Small exchanges:</b> ask a stranger for a recommendation or opinion, or comment on the shared situation.</li>
+  <li><b>Real conversations:</b> keep a stranger conversation going for 5+ minutes using Share first and Answer +1.</li>
+  <li><b>Connection:</b> swap names and reintroduce yourself next time, join a group conversation, suggest a follow-up.</li></ol>
+  <p class="muted"><small><b>With someone you’re interested in:</b> it’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p></div>
+  <div class="card"><h3>After a conversation</h3><p><small>Log it in under 30 seconds: who, how long, the balance, one line. <b>Then stop.</b> No replaying what you should have said. If you catch yourself going over it again, that’s a walk-rule moment.</small></p></div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Recent conversations</h3>
+  ${log.length?`<ul class="list">${log.slice(0,12).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.who||'')}</b>${l.where?' · '+esc(l.where):''} <span class="muted">· ${l.date?fmtShort(l.date):''} · ${esc(ln[l.length]||'')}${l.balance?' · '+esc(bn[l.balance]):''}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
+  ${ms_?`<small class="muted">Side quest: ${esc(ms_[2])}</small><br>`:''}${l.tech?`<small class="muted">Tried: ${esc(tn[l.tech]||l.tech)}</small><br>`:''}${l.note?`<small>${esc(l.note)}</small>`:''}</li>`}).join('')}</ul>`:'<p class="muted">No reps yet. A "morning" to a stranger counts.</p>'}</div>
+  <div class="card"><div class="row"><h3 class="grow">Story &amp; opinion bank</h3><button class="btn small" data-act="addStory">+ Add</button></div>
+  <p class="muted"><small>This directly fixes "I never give enough back". Short stories you can tell, and views you actually hold (your reading notes are a good source). If you have something ready, sharing first is easy.</small></p>
+  ${cv.stories.length?`<ul class="list">${cv.stories.map(s=>`<li><button class="link" data-act="editStory" data-id="${s.id}"><b>${esc(s.title)}</b></button> <span class="pill">${esc(s.kind||'Story')}</span><br><small class="muted">${esc((s.body||'').slice(0,140))}</small></li>`).join('')}</ul>`:'<p class="muted"><small>Starter prompts: a travel mishap · your worst climbing fall · a teacher or boss who changed your mind · something you believe that most people don’t · the best tea you’ve had and where · a work moment that went wrong.</small></p>'}</div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Fallback lines</h3>
+  <p><small>Scripting whole conversations backfires. Having a few <b>prepared lines for awkward moments</b> doesn’t. It’s like having a way down planned before a climb: knowing you have one makes the whole thing less scary.</small></p>
+  <ul class="list">
+  <li><b>Mild hostility ("who even are you?")</b><br><small>Answer it plainly and warmly: "Ha, fair. I’m [name], I was chatting to [person] earlier." That makes the rudeness theirs, not yours. Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night." Then move on. Ignoring them is fine too.</small></li>
+  <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit." Defending is what turns a tease into a status contest.</small></li>
+  <li><b>"So what do you do?"</b><br><small>Your stranger line from the Work tab, then Share first: "…what about you?"</small></li>
+  <li><b>A silence</b><br><small>Thread back: "Going back to what you said about…" Or Say the thought.</small></li>
+  <li><b>Leaving</b><br><small>"I’m going to grab a drink. Really good to meet you, [name]."</small></li>
+  <li><b>Interrupted at work</b><br><small>"Let me just finish this point, then I’d like to hear yours."</small></li>
+  <li><b>Challenged in a meeting</b><br><small>"Good question. The short answer is X. I’ll check Y and come back to you by Friday."</small></li></ul></div>
+  <div class="card"><h3>Status, without playing games</h3>
+  <ol class="steps">
+  <li><b>Earn the right to tease.</b> Tease the situation or yourself first. Tease <i>people</i> only once there’s some warmth and you’ve shared something. Teasing someone’s friend before they know who you are reads as a status move, and tight groups (especially drinking ones) will push back.</li>
+  <li><b>Reveal before you joke.</b> A joke from someone people know a little about lands as warmth. The same joke from a stranger who has given nothing away can land as a challenge. This is the Share-first problem showing up in humour.</li>
+  <li><b>Calm beats clever.</b> In a status exchange, the winner is whoever looks least bothered, not whoever has the best comeback. A relaxed shrug is a complete answer.</li>
+  <li><b>Read the room early.</b> If people are performing for each other or getting in your face, give a friendly nod and spend your energy on someone else. That’s judgement, not losing.</li>
+  <li><b>Don’t replay it.</b> One line in the log, if any. Someone else’s rudeness at a bar isn’t information about you.</li></ol>
+  <p class="muted"><small>Status games are worth recognising so they don’t catch you out. They’re not worth playing. Every move you’d make in one is a step away from being open.</small></p></div></div>
+  <p class="muted" style="margin:14px 2px 0"><small>Influence at work now has its own <a class="link" href="#work">Work tab</a>.</small></p>
+  <div class="card" style="margin-top:14px"><h3>All techniques</h3>${TECH.map((x,i)=>`<details><summary style="color:var(--text)">${i+1}. ${esc(x.name)}</summary><p style="margin-top:6px">${x.idea}</p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p><button class="link" data-act="setFocus" data-i="${i}">Make this week’s focus</button></details>`).join('')}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Reading</h3><ul class="list">${recs.map(([ti,au,why])=>`<li class="row"><span class="grow"><b>${esc(ti)}</b> <span class="muted">· ${esc(au)}</span><br><small>${esc(why)}</small></span>${have.has(ti.toLowerCase())?'<span class="pill">on list</span>':`<button class="btn small" data-act="addRec" data-t="${esc(ti)}" data-a="${esc(au)}">+ List</button>`}</li>`).join('')}</ul>
+  <p class="muted" style="margin-top:8px"><small><b>On The Rules of the Game:</b> you’re right that there’s something real in it. Putting yourself out there repeatedly does change you, because identity follows repeated action, and anxiety drops with exposure. Keep that part. Leave the scripts, "negs" and status games, which are performative and work against being open.</small></p></div>
+  <div class="card"><h3>Faster than reading</h3><ul class="steps"><li><b>Vinh Giang</b> (YouTube, plus a paid course): voice, pace, pausing and storytelling delivery. Pair it with the paused "Video speaking reflection" habit and record one story from your bank each week.</li><li><b>An improv course.</b> It’s the best training for spontaneity and not over-preparing, and you meet people as a bonus. Several run in Cambridge.</li><li><b>Toastmasters</b>, for presenting at work.</li><li><b>Climbing.</b> Asking for beta is the most natural stranger opener there is.</li></ul></div></div>`;
+}
+function convoForm(l,preset){formModal({title:l?'Edit conversation':'Log a conversation',values:l||{date:today(),who:'Stranger',length:'brief',tech:TECH[state.convo.focus%TECH.length].id,...(preset||{})},
+  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Who',type:'select',options:WHO},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
+  onSave(v){if(l) Object.assign(l,v);else{state.convo.log.push({id:uid(),mission:preset?.mission||'',...v});if(preset?.mission) state.convo.mission=null}},onDelete:l?()=>{state.convo.log=state.convo.log.filter(x=>x.id!==l.id)}:null})}
+function storyForm(s){formModal({title:s?s.title:'Story or opinion',values:s||{kind:'Story'},fields:[{k:'title',label:'Short title',req:1},{k:'kind',label:'Type',type:'select',options:['Story','Opinion']},{k:'body',label:'The gist (setting → problem → what happened → so what)',type:'textarea',rows:4}],
+  onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
+const VIEWS={sleep:sleepView,conversation:convoView};
+VIEWS.dashboard=()=>{
+  const ws=weekStart(today());const t=today();
+  const open=activeHabits().map(h=>({h,n:weekCount(ws,h.id)})).filter(x=>x.n<x.h.target);
+  const reading=state.books.filter(b=>b.status==='Reading');
+  const lf=state.lookingForward.filter(x=>!x.date||x.date>=t).sort((a,b)=>(a.date||'9')>(b.date||'9')?1:-1);
+  const obs=observations(addDays(t,-60));
+  const backupDays=state.meta.lastExport?Math.floor((Date.now()-state.meta.lastExport)/864e5):null;
+  const needBackup=fileStatus!=='linked'&&Object.keys(state.checkins).length>=3&&(backupDays==null||backupDays>=7);
+  const lvl=state.confLevel;const lad=state.ladder.filter(x=>x.level===lvl);
+  const counts=id=>state.challengeLog.filter(c=>c.challengeId===id).length;
+  const sug=lad.slice().sort((a,b)=>counts(a.id)-counts(b.id))[parse(t).getDate()%Math.max(1,Math.min(2,lad.length))];
+  return `${fileStatus==='paused'?`<div class="banner">Auto-backup to your file is paused, because the browser needs permission again. <button class="link" data-act="reconnect">Reconnect</button></div>`:''}
+  ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="exportJSON">Download backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
+  <div class="grid g32"><div class="grid">${sleepCard()}${checkinCard()}</div>
+  <div class="grid">${WALK_RULE}
+  <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addLF">+ Add</button></div>
+  ${lf.length?`<ul class="list">${lf.map(x=>`<li class="row"><span class="grow">${esc(x.text)}${x.date?` <span class="muted">· ${fmtShort(x.date)}</span>`:''}</span><button class="link" data-act="delLF" data-id="${x.id}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:'<p class="muted">Nothing planned yet. Having one thing to look forward to each week is worth more than it sounds.</p>'}</div>
+  <div class="card"><div class="row"><h3 class="grow">This week</h3><a class="link" href="#habits">Habits →</a></div>
+  ${activeHabits().length?`<ul class="list">${activeHabits().map(h=>{const n=weekCount(ws,h.id),s=hstate(t,h.id);return `<li class="row"><button class="cell ${s}" data-act="cycle" data-d="${t}" data-h="${h.id}" title="Today: tap to mark done, again to skip, again to clear" aria-label="${esc(h.name)} today: ${s||'not marked'}">${s==='done'?'✓':s==='skip'?'–':''}</button><span class="grow">${esc(h.name)}</span><span class="muted">${n}/${h.target}</span></li>`}).join('')}</ul>`:'<p class="muted">No active habits.</p>'}
+  ${open.length?`<p class="muted" style="margin-top:8px"><small>Still open: ${open.map(x=>esc(x.h.name)+' ('+(x.h.target-x.n)+')').join(', ')}. Not doing them all is fine.</small></p>`:''}</div>
+  ${sug?`<div class="card"><div class="row"><h3 class="grow">One small challenge</h3><a class="link" href="#confidence">Ladder →</a></div><p>${esc(sug.text)}</p><button class="btn small" data-act="logChallenge" data-id="${sug.id}">I did this</button></div>`:''}
+  ${reading.length?`<div class="card"><h3>Reading</h3><ul class="list">${reading.map(b=>`<li><b>${esc(b.title)}</b> <span class="muted">· ${esc(b.position||'no position noted')}</span> <button class="link" data-act="editBook" data-id="${b.id}">update</button></li>`).join('')}</ul></div>`:''}
+  ${obs.length?`<div class="card"><h3>Something to notice</h3><p>${obs[0]}</p><a class="link" href="#mood">More patterns →</a></div>`:''}
+  </div></div>
+  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Current priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
+  ${state.priorities.map(p=>`<details class="prio"><summary style="color:var(--text)"><b>${esc(p.title)}</b> <span class="pill">${esc(p.type)}</span></summary>
+  <p style="margin-top:8px"><span class="muted">Why it matters:</span> ${esc(p.why)}</p><p><span class="muted">Progress looks like:</span> ${esc(p.progress)}</p><p><span class="muted">Next 3 months:</span> ${esc(p.focus)}</p><button class="link" data-act="editPrio" data-id="${p.id}">Edit</button></details>`).join('')}
+  <p class="muted" style="margin-top:10px"><small><b>Maintain, not develop:</b> ${esc(state.maintain)}<br><b>Optional / for enjoyment:</b> ${esc(state.optional)}</small> <button class="link" data-act="editMaint">Edit</button></p></div>`;
+};
+
+let moodMetric='mood',moodRange=30,moodLag=0;
+VIEWS.mood=()=>{
+  const t=today();const from=moodRange?addDays(t,-moodRange+1):(Object.keys(state.checkins).sort()[0]||addDays(t,-29));
+  const as=associations(moodMetric,from,moodLag);const inv=S[moodMetric].inverse;
+  const maxA=Math.max(1,...as.map(a=>Math.abs(a.diff)));
+  const obs=observations(from);const ents=Object.keys(state.checkins).sort().reverse();
+  const n=entriesBetween(from,t,moodMetric).length;
+  const wk=state.walks.slice().sort((a,b)=>a.date<b.date?1:-1);
+  return `<h2>Mood &amp; patterns</h2>
+  <div class="row" style="margin-bottom:12px"><select style="width:auto" data-act2="metric">${METRICS.map(m=>`<option value="${m}" ${m===moodMetric?'selected':''}>${S[m].label}</option>`).join('')}</select>
+  <select style="width:auto" data-act2="range">${[[30,'Last 30 days'],[90,'Last 90 days'],[365,'Last year'],[0,'All time']].map(([v,l])=>`<option value="${v}" ${v===moodRange?'selected':''}>${l}</option>`).join('')}</select>
+  <span class="muted"><small>${n} days with a score${inv?' · higher means more stressed':''}</small></span></div>
+  <div class="card"><h3>${S[moodMetric].label} over time</h3>
+  <div class="legend"><span><i style="width:9px;height:9px;border-radius:50%;background:var(--dot)"></i>Daily score</span><span><i style="width:18px;height:2px;background:var(--avg)"></i>7-day average</span></div>
+  <div class="chartbox" id="linechart" data-from="${from}" data-to="${t}"></div></div>
+  <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>What tends to come with higher or lower ${S[moodMetric].label.toLowerCase()}</h3>
+  <div class="row" style="margin-bottom:6px"><span class="muted"><small>Compare the tag with ${S[moodMetric].label.toLowerCase()} on:</small></span><select style="width:auto" data-act2="lag">${[[-1,'the day before'],[0,'the same day'],[1,'the next day']].map(([v,l])=>`<option value="${v}" ${v===moodLag?'selected':''}>${l}</option>`).join('')}</select></div>
+  <p class="muted"><small><b>Cause or response?</b> If a tag goes with a low score <i>the day before</i> but not <i>the next day</i>, it is more likely a response to a bad day than the cause of one. If it goes with a lower score the next day, it may be carrying over.</small></p>
+  <p class="muted"><small>Each row compares days tagged with a factor against days without it. These are <b>co-occurrences, not causes</b>: you may go climbing <i>because</i> you feel good. Untagged days count as "without". Rows appear once a factor has at least 4 days on each side. Treat anything under about 10 days lightly.</small></p>
+  ${as.length?`<div class="assoc">${as.slice(0,14).map(a=>{const better=inv?a.diff<0:a.diff>0;const w=Math.abs(a.diff)/maxA*50;
+    return `<span>${esc(a.label)}</span><div class="track" title="${esc(a.label)}: ${r1(a.mW)} on ${a.nW} days with, ${r1(a.mWo)} on ${a.nWo} days without"><div class="bar" style="background:${better?'var(--pos)':'var(--neg)'};${a.diff>=0?'left:50%':'right:50%'};width:${w}%"></div></div>
+    <span class="muted"><small>${a.diff>=0?'+':''}${r1(a.diff)} ${a.diff>=0?'higher':'lower'} · ${a.nW} vs ${a.nWo} days</small></span>`}).join('')}</div>
+    <div class="legend" style="margin-top:8px"><span><i style="width:12px;height:10px;border-radius:3px;background:var(--pos)"></i>Better-than-usual days</span><span><i style="width:12px;height:10px;border-radius:3px;background:var(--neg)"></i>Worse-than-usual days</span></div>`
+  :'<p class="muted">Not enough data yet. After two or three weeks of check-ins with a few context tags, patterns will start to show here.</p>'}</div>
+  <div class="grid"><div class="card"><h3>Observations &amp; questions</h3>${obs.length?`<ul class="list">${obs.map(o=>`<li>${o}</li>`).join('')}</ul>`:'<p class="muted">These will appear once there’s enough data. They’re prompts for thinking, not conclusions.</p>'}</div>
+  <div class="card"><h3>Last 18 weeks</h3><div id="heat"></div>
+  <div class="legend"><span>Mood: </span>${[1,2,3,4,5].map(v=>`<span><i style="width:11px;height:11px;border-radius:3px;background:var(--h${v})"></i>${v}</span>`).join('')}<span><i style="width:11px;height:11px;border-radius:3px;background:var(--heat-0)"></i>none</span></div></div>
+  <div class="card"><div class="row"><h3 class="grow">Walk log</h3><button class="btn small" data-act="logWalk">+ Walk</button></div>
+  ${wk.length?`<ul class="list">${wk.slice(0,8).map(w=>`<li>${fmtShort(w.date)} · ${w.before??'?'} → ${w.after??'?'} ${w.note?`<span class="muted">· ${esc(w.note)}</span>`:''}</li>`).join('')}</ul>`:'<p class="muted">Logging how you felt before and after a walk gives you your own evidence on whether walking helps.</p>'}</div></div></div>
+  ${experimentsCard()}
+  <div class="card" style="margin-top:14px"><h3>History</h3>
+  ${ents.length?`<table><thead><tr><th>Date</th>${METRICS.map(m=>`<th title="${S[m].label}">${S[m].label.split(' ')[0]}</th>`).join('')}<th>Notes</th></tr></thead><tbody>
+  ${ents.slice(0,histLimit).map(d=>{const c=state.checkins[d];const fl=(c.factors||[]).map(f=>state.factorDefs.find(x=>x.id===f)?.label).filter(Boolean);
+   return `<tr><td><button class="link" data-act="editDay" data-d="${d}">${fmtDate(d)}</button></td>${METRICS.map(m=>`<td>${c[m]??''}</td>`).join('')}<td><small>${c.best?'<b>Best:</b> '+esc(c.best)+' ':''}${c.hard?'<b>Hard:</b> '+esc(c.hard)+' ':''}${c.why?'<b>Why:</b> '+esc(c.why)+' ':''}${fl.length?'<span class="muted">'+esc(fl.join(', '))+'</span>':''}</small></td></tr>`}).join('')}</tbody></table>
+  ${ents.length>histLimit?`<button class="btn small" style="margin-top:8px" data-act="moreHist">Show more</button>`:''}`:'<p class="muted">No entries yet.</p>'}</div>`;
+};
+let histLimit=30;
+
+let habitWeek=weekStart(today());
+VIEWS.habits=()=>{
+  const ws=habitWeek,t=today();const days=[...Array(7)].map((_,i)=>addDays(ws,i));
+  const act=activeHabits();const inactive=state.habits.filter(h=>!h.active);
+  const weeks=[...Array(8)].map((_,i)=>addDays(weekStart(t),-7*(7-i)));
+  return `<h2>Habits</h2>
+  <div class="card"><div class="row" style="margin-bottom:8px"><button class="btn small" data-act="wkPrev">‹</button><b class="grow" style="text-align:center">Week of ${fmtShort(ws)}</b><button class="btn small" data-act="wkNext" ${ws>=weekStart(t)?'disabled':''}>›</button></div>
+  <p class="muted"><small>Tap a day once for done (✓), twice for a deliberate skip (–), and a third time to clear. Skipping is a choice, not a failure. Targets are per week.</small></p>
+  <div style="overflow-x:auto"><table class="hgrid"><thead><tr><th>Activity</th>${days.map(d=>`<th class="c">${parse(d).toLocaleDateString('en-GB',{weekday:'narrow'})}<br><small>${parse(d).getDate()}</small></th>`).join('')}<th class="c">Week</th></tr></thead><tbody>
+  ${GROUPS.map(g=>{const hs=act.filter(h=>h.group===g);if(!hs.length) return '';return `<tr><td colspan="9" class="ghead" style="border:0;padding-top:12px">${g}</td></tr>`+hs.map(h=>`<tr><td><button class="link" style="color:var(--text);text-align:left" data-act="editHabit" data-id="${h.id}">${esc(h.name)}</button><br><small class="muted min">Minimum: ${esc(h.minimum||'–')}</small></td>
+  ${days.map(d=>{const s=hstate(d,h.id);return `<td class="c"><button class="cell ${s} ${d===t?'today':''}" data-act="cycle" data-d="${d}" data-h="${h.id}" ${d>t?'disabled':''} aria-label="${esc(h.name)} ${d}: ${s||'not marked'}">${s==='done'?'✓':s==='skip'?'–':''}</button></td>`}).join('')}
+  <td class="c">${weekCount(ws,h.id)}/${h.target}</td></tr>`).join('')}).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:10px"><button class="btn small" data-act="addHabit">+ Add activity</button></div></div>
+  <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Last 8 weeks</h3><p class="muted"><small>Done per week compared with target. This is for spotting what fits your life, not for keeping score.</small></p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Activity</th>${weeks.map(w=>`<th class="c" style="text-align:center">${fmtShort(w)}</th>`).join('')}</tr></thead><tbody>
+  ${act.map(h=>`<tr><td><small>${esc(h.name)}</small></td>${weeks.map(w=>{const n=weekCount(w,h.id);return `<td style="text-align:center;${n>=h.target?'font-weight:600':''}" class="${n?'':'muted'}"><small>${n}</small></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>Paused / available</h3>${inactive.length?`<ul class="list">${inactive.map(h=>`<li class="row"><span class="grow">${esc(h.name)} <span class="pill">${esc(h.group)}</span></span><button class="btn small" data-act="toggleActive" data-id="${h.id}">Resume</button><button class="link" data-act="editHabit" data-id="${h.id}">edit</button></li>`).join('')}</ul>`:'<p class="muted">Nothing paused.</p>'}
+  <p class="muted"><small>Pausing keeps the history. Track as few things as you can. Once something happens without thinking about it, stop tracking it.</small></p></div></div>
+  <div class="card" style="margin-top:14px"><h3>The weekly shape</h3>
+  <div class="grid g2"><div><h4>An ideal week</h4><table><tbody>
+  <tr><td><b>Mon</b></td><td>Gym (strength) + 10–15 min skill work</td></tr>
+  <tr><td><b>Tue</b></td><td>Climbing on the same night every week, so you keep seeing the same faces</td></tr>
+  <tr><td><b>Wed</b></td><td><i>Unplanned</i>. Spanish 15 min if you feel like it</td></tr>
+  <tr><td><b>Thu</b></td><td>Gym + skills · career learning block (lunch or evening, 45 min)</td></tr>
+  <tr><td><b>Fri</b></td><td><i>Unplanned</i>. Social if something comes up, otherwise rest</td></tr>
+  <tr><td><b>Sat</b></td><td>Something enjoyable or new: explore, a long walk or easy run, a long reading session</td></tr>
+  <tr><td><b>Sun</b></td><td>Optional second climb or rest · 5-minute weekly review · plan one thing to look forward to</td></tr>
+  <tr><td><b>Daily</b></td><td>Morning: water, no phone for 10 min, daylight, 20-second sleep log · early evening: worry list · evening: 1-minute check-in · bed: paper book, phone outside the room</td></tr></tbody></table></div>
+  <div><h4>The minimum viable week</h4><ul class="steps"><li>Two training sessions of any kind</li><li>One social contact you started</li><li>Outside on most days</li><li>A check-in on four or more days (mood score only is fine)</li><li>The 5-minute weekly review</li></ul>
+  <p class="muted"><small>Hard week, busy week or low week? Aim for this and count it as a success. Everything beyond it is a bonus. Two evenings a week stay deliberately empty.</small></p></div></div></div>`;
+};
+
+VIEWS.confidence=()=>{
+  const log=state.challengeLog.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const scored=log.filter(l=>l.pred&&l.actual);const easier=scored.filter(l=>l.actual<l.pred).length,same=scored.filter(l=>l.actual===l.pred).length;
+  const cnt=id=>state.challengeLog.filter(c=>c.challengeId===id).length;
+  const people=state.people.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  return `<h2>Confidence</h2>
+  <div class="card"><p>Confidence comes from <b>evidence</b>, not pep talks. Before each challenge, guess how uncomfortable it will be. Afterwards, note how it actually felt. Over time you build a record of your predictions against what really happened.</p>
+  <div class="kpis"><div class="kpi"><b>${log.length}</b><span>challenges logged</span></div><div class="kpi"><b>${scored.length?Math.round(easier/scored.length*100)+'%':'–'}</b><span>easier than predicted</span></div><div class="kpi"><b>${scored.length?Math.round(same/scored.length*100)+'%':'–'}</b><span>about as predicted</span></div><div class="kpi"><b>${state.confLevel}</b><span>current level</span></div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">The ladder</h3><button class="btn small" data-act="addChallenge">+ Custom</button><button class="btn small primary" data-act="logChallenge">Log something</button></div>
+  <p class="muted"><small>Move up a level when the current one feels mostly ordinary, usually after doing a few of its items a few times each. Going back down on a hard week is fine. The aim is to take part naturally, not to perform.</small></p>
+  ${[1,2,3,4,5].map(lv=>`<div class="ladder-level"><div class="row"><b class="grow">Level ${lv}: ${LEVELNAMES[lv]}</b>${lv===state.confLevel?'<span class="pill">current</span>':`<button class="link" data-act="setLevel" data-lv="${lv}">make current</button>`}</div>
+  ${state.ladder.filter(x=>x.level===lv).map(x=>`<div class="challenge"><span class="pill">${CATS[x.cat]||x.cat}</span><span class="grow">${esc(x.text)}${cnt(x.id)?` <span class="muted">· done ${cnt(x.id)}×</span>`:''}</span><button class="btn small" data-act="logChallenge" data-id="${x.id}">Did it</button></div>`).join('')}</div>`).join('')}</div>
+  <div class="grid"><div class="card"><h3>Recent attempts</h3>${log.length?`<ul class="list">${log.slice(0,12).map(l=>`<li><div class="row"><span class="grow"><b>${esc(l.text)}</b> <span class="muted">· ${fmtShort(l.date)}</span></span><button class="link" data-act="editLog" data-id="${l.id}">edit</button></div>
+  ${l.pred?`<small class="muted">Expected discomfort ${l.pred}/5, actual ${l.actual||'?'}/5</small>`:''}${l.note?`<br><small>${esc(l.note)}</small>`:''}${l.learned?`<br><small><b>Learned:</b> ${esc(l.learned)}</small>`:''}</li>`).join('')}</ul>`:'<p class="muted">Nothing logged yet. Start with level 1. These are small on purpose.</p>'}</div>
+  <div class="card"><div class="row"><h3 class="grow">People</h3><button class="btn small" data-act="addPerson">+ Person</button></div>
+  <p class="muted"><small>A private memory aid. Jot down a name and one or two details after meeting someone, then glance at it before you see them again. Remembering details is a skill, and notes make it easier.</small></p>
+  ${people.length?`<ul class="list">${people.map(p=>`<li><button class="link" data-act="editPerson" data-id="${p.id}"><b>${esc(p.name)}</b></button> <span class="muted">· ${esc(p.where||'')}</span><br><small>${esc(p.details||'')}</small></li>`).join('')}</ul>`:''}</div></div></div>`;
+};
+
+const bindField=(path,label,rows=2,ph='')=>`<label class="field"><span>${label}</span><textarea rows="${rows}" data-bind="${path}" placeholder="${esc(ph)}">${esc(getPath(state,path)||'')}</textarea></label>`;
+const ADV_TYPES=['Trip','Club / class','Try something new','Event','Project'];
+const ADV_STATUS=['Idea','Planned','Booked','Done'];
+function quarterStart(d){const p=parse(d);return iso(new Date(p.getFullYear(),Math.floor(p.getMonth()/3)*3,1))}
+VIEWS.development=()=>{
+  const id=state.identity,t=today(),qs=quarterStart(t),ms=t.slice(0,7)+'-01';
+  const order={Reading:0,Planned:1,Finished:2,Paused:3};
+  const books=state.books.slice().sort((a,b)=>(order[a.status]??9)-(order[b.status]??9));
+  const so={Booked:0,Planned:1,Idea:2,Done:3};
+  const adv=id.adventures.slice().sort((a,b)=>(so[a.status]-so[b.status])||(a.date||'9').localeCompare(b.date||'9'));
+  const doneQ=id.adventures.filter(a=>a.status==='Done'&&(a.date||'')>=qs),newM=id.adventures.filter(a=>a.status==='Done'&&a.type!=='Trip'&&(a.date||'')>=ms);
+  return `<h2>Interests &amp; identity</h2>
+  <div class="card"><p>Your friend has three or four <b>threads</b> she always talks about. They’re about things she <i>does</i>, each has a direction, and each opens a door for the other person. That’s why she comes across as open and accomplished. You don’t need impressive parents or a finished career for this. You need threads with something <b>happening</b> in them. "I’m learning to surf, badly" is a better thread than any job title. A clear identity follows from doing things, so this page is about doing, not describing.</p>
+  <div class="kpis"><div class="kpi"><b>${doneQ.length}</b><span>adventures done this quarter</span></div><div class="kpi"><b>${id.adventures.filter(a=>a.status==='Booked').length}</b><span>booked</span></div><div class="kpi"><b>${newM.length}</b><span>new clubs / things tried this month</span></div></div>
+  <p class="muted" style="margin-top:8px"><small>A rhythm that’s enough: one new club, class or activity tried each month, and one bigger adventure each quarter. Choose things you’d enjoy even if you never told anyone. The stories come as a by-product.</small></p></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">My threads</h3><button class="btn small" data-act="addThread">+ Thread</button></div>
+  <p class="muted"><small>What you’d want someone to know about you after ten minutes. For each one: what’s happening now, and what’s next. If "now" is empty, that’s the thread to act on.</small></p>
+  <ul class="list">${id.threads.map(th=>`<li><button class="link" data-act="editThread" data-id="${th.id}"><b>${esc(th.name)}</b></button><br><small><span class="muted">Now:</span> ${th.now?esc(th.now):'<span class="muted">—</span>'}<br><span class="muted">Next:</span> ${th.next?esc(th.next):'<span class="muted">—</span>'}</small></li>`).join('')}</ul></div>
+  <div class="card"><div class="row"><h3 class="grow">Adventures &amp; things to try</h3><button class="btn small" data-act="addAdv">+ Add</button></div>
+  <p class="muted"><small>Move ideas to Planned, then Booked. Booking is the step that matters. When something’s done, turn it into a story for your conversation bank.</small></p>
+  <ul class="list">${adv.map(a=>`<li class="row"><span class="grow"><button class="link" data-act="editAdv" data-id="${a.id}"><b>${esc(a.title)}</b></button> <span class="pill">${esc(a.status)}</span><br><small class="muted">${esc(a.type)}${a.date?' · '+fmtShort(a.date):''}${a.notes?' · '+esc(a.notes.slice(0,80)):''}</small></span>${a.status==='Done'&&!a.storied?`<button class="btn small" data-act="advStory" data-id="${a.id}">→ Story</button>`:''}</li>`).join('')}</ul></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Spanish</h3>
+  ${bindField('spanish.level','Current level / stage',1,'e.g. A2 — can handle simple conversations')}
+  ${bindField('spanish.resources','Resources',2,'e.g. app for daily minimum; podcast for listening; one tutor session a fortnight later on')}
+  ${bindField('spanish.topics','Topics studied',2)}
+  ${bindField('spanish.progress','Progress',2)}
+  ${bindField('spanish.next','Next learning activity',1)}
+  <p class="muted"><small>Once past beginner level, try a conversation exchange in Cambridge. It’s Spanish, a social activity and a thread all at once.</small></p></div>
+  <div>${filmsCard().replace('style="margin-top:14px"','')}</div></div>
+  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Reading</h3><button class="btn small" data-act="addBook">+ Book</button></div>
+  <table><thead><tr><th>Book</th><th>Status</th><th>Where I am</th><th>Notes</th></tr></thead><tbody>
+  ${books.map(b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small></td><td><span class="pill">${esc(b.status)}</span>${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`).join('')}</tbody></table>
+  <p class="muted" style="margin-top:8px"><small>No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>`;
+};
+const WTYPES=[['win','Win / did something well'],['spoke','Spoke up with a view'],['advice','Asked for advice / had a coffee'],['update','Sent my weekly update'],['feedback','Asked for feedback'],['helped','Helped someone / shared something useful'],['owned','Took ownership of something'],['avoided','Noticed I was avoiding something']];
+VIEWS.work=()=>{
+  const w=state.work,c=state.career,ms=today().slice(0,7);const mo=w.log.filter(l=>(l.date||'').startsWith(ms));const cnt=t=>mo.filter(l=>l.type===t).length;
+  const tl=Object.fromEntries(WTYPES);const log=w.log.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const av=w.avoid.slice().sort((a,b)=>(a.status==='Done')-(b.status==='Done'));
+  return `<h2>Work</h2>
+  <div class="card"><p>Hiding away and being unsure of your direction feed each other: avoiding things keeps you unsure, and being unsure makes avoiding easier. The way out is <b>a stated direction plus small approach steps</b>. Becoming good at the job, and being seen to be, follows from that. Influence and confidence are mostly by-products of competence that people can see.</p>
+  <div class="kpis"><div class="kpi"><b>${cnt('win')}</b><span>wins this month</span></div><div class="kpi"><b>${cnt('spoke')}</b><span>times spoke up</span></div><div class="kpi"><b>${cnt('update')}</b><span>weekly updates sent</span></div><div class="kpi"><b>${cnt('advice')+cnt('feedback')}</b><span>advice / feedback asked</span></div><div class="kpi"><b>${w.avoid.filter(a=>a.status!=='Done').length}</b><span>things being avoided</span></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logWork">Log something</button></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Direction</h3>
+  ${bindField('work.direction','Where I’m heading (one line, provisional is fine)',2,'e.g. Into OT / industrial cyber security, starting with the Automation & OT Cyber rotation')}
+  ${bindField('work.line','How I’d say it to a stranger',2,'e.g. I’m an engineer at a chemical plant, moving into industrial cyber security. Basically stopping hackers switching off factories.')}
+  ${bindField('work.quarter','This quarter at work: three things',3,'1. … 2. … 3. …')}
+  <p class="muted"><small>The stranger line is your conversation thread. It replaces "I’m not really sure what I’m doing" with something true that has direction. Say the provisional version until it isn’t provisional.</small></p></div>
+  <div class="card"><div class="row"><h3 class="grow">Approach, don’t avoid</h3><button class="btn small" data-act="addAvoid">+ Add</button></div>
+  <p class="muted"><small>Avoidance gives short-term relief and long-term stuckness. For each thing you’re putting off, write the <b>smallest first step</b>, small enough to do today in under 15 minutes. Noticing avoidance is the skill. It isn’t a failure.</small></p>
+  ${av.length?`<ul class="list">${av.map(a=>`<li class="row"><span class="grow"><button class="link" data-act="editAvoid" data-id="${a.id}"><b>${esc(a.text)}</b></button> <span class="pill">${esc(a.status||'Avoiding')}</span><br><small><span class="muted">First step:</span> ${esc(a.step||'—')}</small></span></li>`).join('')}</ul>`:'<p class="muted"><small>Examples: asking for the rotation conversation · the NCR you’ve been sitting on · booking time with a senior engineer · volunteering to present.</small></p>'}</div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Influence at work</h3>
+  <ol class="steps">
+  <li><b>Say what you want, even provisionally.</b> People can only back what they know about.</li>
+  <li><b>Be visible weekly.</b> Send your manager three lines: done, next, one idea or risk.</li>
+  <li><b>Ask for advice, not favours.</b> People who ask for advice are seen as <i>more</i> competent (Brooks, Gino & Schweitzer, 2015). One coffee a month with someone senior or adjacent.</li>
+  <li><b>Give first.</b> Share a useful dashboard, fix or article. Influence without authority runs on favours traded.</li>
+  <li><b>Lead with the point.</b> Recommendation → reason → risk. Then stop talking.</li>
+  <li><b>Become "the person who knows X".</b> OT networking and cyber on site is a gap you could own.</li>
+  <li><b>Close loops in writing.</b> Summarise agreements after meetings.</li></ol>
+  <p class="muted"><small>Cialdini’s seven principles (reciprocity, commitment & consistency, social proof, authority, liking, scarcity, unity) explain why people say yes. Use them as a lens for being clearer and more generous, not as tricks. Relevant Conversation techniques: <i>Having a point of view</i>, <i>Empathic statements</i>, <i>Say the thought</i>.</small></p></div>
+  <div class="card"><h3>Wins &amp; work log</h3><p class="muted"><small>Your evidence file. It feeds your end-of-rotation review, CV and interview answers, and it gives you "what I’m working on" stories.</small></p>
+  ${log.length?`<ul class="list">${log.slice(0,15).map(l=>`<li class="row"><span class="grow"><span class="pill">${esc(tl[l.type]||l.type)}</span> <span class="muted"><small>${l.date?fmtShort(l.date):''}</small></span><br><small>${esc(l.text||'')}</small></span><button class="link" data-act="editWork" data-id="${l.id}">edit</button></li>`).join('')}</ul>`:'<p class="muted"><small>Nothing yet. Even "asked a question in the toolbox talk" counts.</small></p>'}</div></div>
+  <div class="card" style="margin-top:14px"><h3>Career (lightweight, since your full plan lives elsewhere)</h3>
+  <div class="grid g2"><div>${bindField('career.objectives','Current professional objectives',3,'e.g. Secure the Automation & OT Cyber rotation; lead one risk review end to end')}${bindField('career.skills','Skills I’m developing',2,'e.g. industrial networking, IEC 62443, SQL, presenting to seniors')}</div>
+  <div><div class="row"><h4 class="grow" style="margin-top:0">Courses, projects, experience, resources</h4><button class="btn small" data-act="addCareer">+ Add</button></div>
+  ${c.items.length?`<table><thead><tr><th>Item</th><th>Status</th><th>Next action</th></tr></thead><tbody>${c.items.map(i=>`<tr><td><button class="link" data-act="editCareer" data-id="${i.id}">${esc(i.title)}</button><br><small class="muted">${esc(i.type)}</small></td><td><small>${esc(i.status)}</small></td><td><small>${esc(i.next)}</small></td></tr>`).join('')}</tbody></table>`:'<p class="muted"><small>Starting ideas for the rotation: an industrial networking basics course, an IEC 62443 overview, a SQL refresher using real plant data, and a write-up of one site risk review.</small></p>'}</div></div></div>`;
+};
+function threadForm(th){formModal({title:th?th.name:'New thread',values:th,fields:[{k:'name',label:'Thread',req:1,ph:'e.g. Climbing'},{k:'now',label:'What’s happening now',ph:'e.g. Climbing Tuesdays, working on V4s'},{k:'next',label:'What’s next',ph:'e.g. Font trip in spring'}],
+  onSave(v){if(th) Object.assign(th,v);else state.identity.threads.push({id:uid(),...v})},onDelete:th?()=>{state.identity.threads=state.identity.threads.filter(x=>x.id!==th.id)}:null})}
+function advForm(a){formModal({title:a?a.title:'Adventure or thing to try',values:a||{type:'Try something new',status:'Idea'},fields:[{k:'title',label:'What',req:1},{k:'type',label:'Type',type:'select',options:ADV_TYPES},{k:'status',label:'Status',type:'select',options:ADV_STATUS},{k:'date',label:'Date (planned or done)',type:'date'},{k:'notes',label:'Notes',type:'textarea',rows:2}],
+  onSave(v){if(v.status==='Done'&&!v.date) v.date=today();if(a) Object.assign(a,v);else state.identity.adventures.push({id:uid(),...v})},onDelete:a?()=>{state.identity.adventures=state.identity.adventures.filter(x=>x.id!==a.id)}:null})}
+function avoidForm(a){formModal({title:a?'Edit':'Something I’m avoiding',values:a||{status:'Avoiding'},fields:[{k:'text',label:'What I’m avoiding',req:1},{k:'step',label:'Smallest first step (under 15 min)'},{k:'status',label:'Status',type:'select',options:['Avoiding','First step done','Done']}],
+  onSave(v){if(a) Object.assign(a,v);else state.work.avoid.push({id:uid(),...v})},onDelete:a?()=>{state.work.avoid=state.work.avoid.filter(x=>x.id!==a.id)}:null})}
+function workForm(l){formModal({title:l?'Edit entry':'Log something at work',values:l||{date:today(),type:'win'},fields:[{k:'date',label:'Date',type:'date'},{k:'type',label:'Type',type:'select',options:WTYPES},{k:'text',label:'What happened (one line)',type:'textarea',rows:2}],
+  onSave(v){if(l) Object.assign(l,v);else state.work.log.push({id:uid(),...v})},onDelete:l?()=>{state.work.log=state.work.log.filter(x=>x.id!==l.id)}:null})}
+const WQ=[['best','Best moments of the week'],['confident','When did I feel most confident and comfortable?'],['hard','What made me unhappy, anxious or frustrated?'],['pleased','What did I do that I’m pleased with?'],['social','Did I make an effort socially?'],['learned','What did I learn?'],['different','What would I like to do differently next week?'],['forward','What am I looking forward to?']];
+const MQ=[['mood','Mood: what do the trends suggest? (look at the Mood tab)'],['social','Social development: what has changed?'],['confidence','Confidence: what can I do now that felt harder a month ago?'],['physical','Physical progress'],['career','Career & learning progress'],['priorities','Do my current priorities still matter? Anything to swap?'],['stop','What should I stop doing?'],['continue','What should I keep doing?']];
+let revWeek=weekStart(addDays(today(),-3)),revMonth=today().slice(0,7);
+function sleepSummary(a,b,pa,pb){
+  const nights=(x,y)=>Object.keys(state.sleep).filter(d=>d>=x&&d<=y).map(d=>state.sleep[d]);const cur=nights(a,b),prev=nights(pa,pb);if(!cur.length) return '';
+  const q=n=>mean(n.map(s=>s.q).filter(Boolean)),du=n=>mean(n.map(sleepDur).filter(x=>x!=null)),calm=n=>{const f=n.filter(s=>s.feel);return f.length?Math.round(f.filter(s=>s.feel==='calm').length/f.length*100)+'%':'–'};
+  return `<h4>Sleep</h4><div class="kpis"><div class="kpi"><b>${r1(q(cur))}</b><span>quality${prev.length?' (prev '+r1(q(prev))+')':''}</span></div><div class="kpi"><b>${fmtDur(du(cur))}</b><span>avg sleep${prev.length?' (prev '+fmtDur(du(prev))+')':''}</span></div><div class="kpi"><b>${calm(cur)}</b><span>calm mornings${prev.length?' (prev '+calm(prev)+')':''}</span></div></div>`;
+}
+function weekSummaryHTML(ws){
+  const we=addDays(ws,6);const pw=addDays(ws,-7),pe=addDays(ws,-1);
+  const n=entriesBetween(ws,we).length;
+  const best=entriesBetween(ws,we).map(d=>[d,state.checkins[d].best]).filter(x=>x[1]);
+  const ch=state.challengeLog.filter(c=>c.date>=ws&&c.date<=we);
+  const walks=state.walks.filter(w=>w.date>=ws&&w.date<=we).length;
+  return `<div class="kpis">${['mood','social','stress'].map(m=>{const a=avgBetween(ws,we,m),b=avgBetween(pw,pe,m);return `<div class="kpi"><b>${r1(a)}</b><span>${S[m].label} avg${b!=null&&a!=null?` (prev ${r1(b)})`:''}</span></div>`}).join('')}<div class="kpi"><b>${n}/7</b><span>check-ins</span></div><div class="kpi"><b>${ch.length}</b><span>confidence challenges</span></div><div class="kpi"><b>${walks}</b><span>walks logged</span></div><div class="kpi"><b>${state.convo.log.filter(l=>l.date>=ws&&l.date<=we).length}</b><span>conversation reps</span></div><div class="kpi"><b>${state.work.log.filter(l=>l.date>=ws&&l.date<=we&&l.type!=='avoided').length}</b><span>work log entries</span></div><div class="kpi"><b>${state.identity.adventures.filter(a=>a.status==='Done'&&a.date>=ws&&a.date<=we).length}</b><span>adventures done</span></div></div>
+  ${sleepSummary(ws,we,pw,pe)}
+  <h4>Activities</h4><p><small>${activeHabits().map(h=>`${esc(h.name)} <b>${weekCount(ws,h.id)}/${h.target}</b>`).join(' · ')||'–'}</small></p>
+  ${best.length?`<h4>Good moments you wrote down</h4><ul class="list">${best.map(([d,t])=>`<li><small class="muted">${fmtDate(d)}</small> ${esc(t)}</li>`).join('')}</ul>`:''}
+  ${ch.length?`<h4>Things you did that took some nerve</h4><ul class="list">${ch.map(c=>`<li>${esc(c.text)}</li>`).join('')}</ul>`:''}`;
+}
+VIEWS.reviews=()=>{
+  const wk='w:'+revWeek,mk='m:'+revMonth;const ms=revMonth+'-01';const me=iso(new Date(parse(ms).getFullYear(),parse(ms).getMonth()+1,0));
+  const pms=iso(new Date(parse(ms).getFullYear(),parse(ms).getMonth()-1,1));const pme=addDays(ms,-1);
+  const sug=suggestions();const obs=observations(ms);
+  const finished=state.books.filter(b=>b.status==='Finished'&&b.finished&&b.finished>=ms&&b.finished<=me);
+  const mch=state.challengeLog.filter(c=>c.date>=ms&&c.date<=me);
+  const qa=(key,qs)=>qs.map(([k,l])=>`<div class="qa"><label>${l}</label><textarea rows="2" data-bind="reviews.${key}.${k}">${esc(state.reviews[key]?.[k]||'')}</textarea></div>`).join('');
+  return `<h2>Reviews</h2>
+  ${sug.length?`<div class="card warm" style="margin-bottom:14px"><h3>Suggested adjustments</h3><ul class="list">${sug.map(s=>`<li>${s}</li>`).join('')}</ul></div>`:''}
+  <div class="grid g2"><div class="card"><div class="row" style="margin-bottom:8px"><button class="btn small" data-act="rwPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">Week of ${fmtShort(revWeek)}</h3><button class="btn small" data-act="rwNext" ${revWeek>=weekStart(today())?'disabled':''}>›</button></div>
+  <p class="muted"><small>About five minutes. Short answers are fine, and so is skipping questions. Read the summary first. It’s there to show you progress you might otherwise miss.</small></p>
+  ${weekSummaryHTML(revWeek)}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${qa(wk,WQ)}</div>
+  <div class="card"><div class="row" style="margin-bottom:8px"><button class="btn small" data-act="rmPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">${parse(ms).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h3><button class="btn small" data-act="rmNext" ${revMonth>=today().slice(0,7)?'disabled':''}>›</button></div>
+  <div class="kpis">${METRICS.map(m=>{const a=avgBetween(ms,me,m),b=avgBetween(pms,pme,m);return `<div class="kpi"><b>${r1(a)}</b><span>${S[m].label}${b!=null?` (prev ${r1(b)})`:''}</span></div>`}).join('')}<div class="kpi"><b>${entriesBetween(ms,me).length}</b><span>check-ins</span></div><div class="kpi"><b>${mch.length}</b><span>challenges</span></div><div class="kpi"><b>${finished.length}</b><span>books finished</span></div><div class="kpi"><b>${state.films.filter(f=>f.date&&f.date>=ms&&f.date<=me).length}</b><span>films &amp; shows</span></div></div>
+  ${sleepSummary(ms,me,pms,pme)}
+  ${obs.length?`<h4>Patterns this month (questions, not conclusions)</h4><ul class="list">${obs.slice(0,4).map(o=>`<li><small>${o}</small></li>`).join('')}</ul>`:''}
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${qa(mk,MQ)}
+  <p class="muted"><small>If a priority no longer matters, change it on the Today tab. Five is the limit, so adding one means dropping one.</small></p></div></div>`;
+};
+
+VIEWS.data=()=>{
+  const n=Object.keys(state.checkins).length;
+  return `<h2>Data &amp; backup</h2>
+  <div class="card"><h3>Where your data lives</h3>
+  <p>Everything is stored <b>only in this browser on this device</b>, in its local storage. Nothing is sent anywhere: no accounts, no servers, no analytics. That keeps your journal private, but it also means:</p>
+  <ul class="steps"><li>Clearing browsing data or site data for this browser <b>deletes it</b>.</li><li>Another browser or your phone will <b>not</b> see it. Each one keeps its own separate copy.</li><li>Moving or renaming this HTML file can make some browsers treat it as a new, empty tracker. Your data isn’t lost, and moving the file back brings it back.</li></ul>
+  <p>So keep a backup file. ${FS_OK?'The most reliable option is <b>auto-backup</b>: pick a file (for example in your OneDrive folder) and Compass rewrites it every time you change something.':'This browser can’t write files directly, so download a backup each week (the Today tab reminds you).'}</p>
+  <div class="row">${FS_OK?(fileStatus==='linked'?'<span class="pill">Auto-backup on</span><button class="btn small" data-act="linkFile">Change file</button>':fileStatus==='paused'?'<button class="btn primary" data-act="reconnect">Reconnect auto-backup file</button>':'<button class="btn primary" data-act="linkFile">Turn on auto-backup to a file</button>'):''}
+  <button class="btn" data-act="exportJSON">Download backup (JSON)</button><button class="btn" data-act="exportCSV">Export daily data (CSV)</button>
+  <label class="btn" style="display:inline-block">Restore from backup…<input type="file" accept=".json,application/json" data-act2="import" hidden></label></div>
+  <h4>Phone ⇄ laptop</h4>
+  <p><small>No cable needed. On the device you logged on, tap <b>Send backup</b> and choose OneDrive, Google Drive, iCloud Drive or email. On the other device, tap <b>Merge in a backup</b> and pick that file. Merging <b>combines</b> the two: new days are added, and where both devices edited the same day, the newer edit wins. Nothing is overwritten wholesale, and a snapshot is taken first so a merge can be undone. Do it in both directions if you want both devices complete. The easiest habit is to log on the phone and merge into the laptop at your weekly review.</small></p>
+  <div class="row"><button class="btn primary" data-act="shareBackup">Send backup</button><label class="btn" style="display:inline-block">Merge in a backup…<input type="file" accept=".json,application/json" data-act2="merge" hidden></label></div>
+  <p class="muted" style="margin-top:10px"><small>${n} check-ins stored. Last saved ${state.meta.savedAt?new Date(state.meta.savedAt).toLocaleString('en-GB'):'never'}. Last download ${state.meta.lastExport?new Date(state.meta.lastExport).toLocaleString('en-GB'):'never'}.${state.meta.lastFileWrite?' Last auto-backup '+new Date(state.meta.lastFileWrite).toLocaleString('en-GB')+'.':''} <span id="persist"></span></small></p></div>
+  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Context tags</h3><button class="btn small" data-act="addFactor">+ Add tag</button></div>
+  <p class="muted"><small>Add tags for anything you want to test, including specific people, e.g. "Time with ___". Removing a tag hides it but keeps its history in the data.</small></p>
+  ${[...new Set(state.factorDefs.map(f=>f.group))].map(g=>`<div class="ghead">${esc(g)}</div><div class="chips">${state.factorDefs.filter(f=>f.group===g).map(f=>`<span class="chip">${esc(f.label)} <button class="link" data-act="delFactor" data-id="${f.id}" aria-label="Remove ${esc(f.label)}">✕</button></span>`).join('')}</div>`).join('')}</div>
+  <div class="card" style="margin-top:14px"><h3>Start over</h3><p class="muted"><small>Deletes everything in this browser. Download a backup first.</small></p><button class="btn danger" data-act="reset">Erase all data…</button>
+  ${localStorage.getItem(KEY+'-snapshot')?' <button class="btn" data-act="undoImport">Restore the snapshot taken before the last import</button>':''}</div>`;
+};
+
+/* ---------- charts ---------- */
+function drawLine(){
+  const el=$('#linechart');if(!el) return;
+  const from=el.dataset.from,to=el.dataset.to,m=moodMetric;
+  const days=[];for(let d=from;d<=to;d=addDays(d,1)) days.push(d);
+  const W=Math.max(300,el.clientWidth),Hh=220,pl=30,pr=10,pt=10,pb=24;
+  const n=days.length,x=i=>pl+(n<=1?0:i/(n-1)*(W-pl-pr)),y=v=>pt+(5-v)/4*(Hh-pt-pb);
+  const val=d=>state.checkins[d]?.[m]??null;
+  const avg=days.map(d=>{const vs=[];for(let k=0;k<7;k++){const v=val(addDays(d,-k));if(v!=null) vs.push(v)}return vs.length>=3?mean(vs):null});
+  let path='',pen=false;avg.forEach((a,i)=>{if(a==null){pen=false;return}path+=(pen?'L':'M')+x(i).toFixed(1)+','+y(a).toFixed(1);pen=true});
+  const ticks=[];const step=Math.max(1,Math.ceil(n/6));for(let i=0;i<n;i+=step) ticks.push(i);
+  el.innerHTML=`<svg width="${W}" height="${Hh}" role="img" aria-label="${S[m].label} over time">
+  ${[1,2,3,4,5].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('')}
+  ${ticks.map(i=>`<text x="${x(i)}" y="${Hh-6}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmtShort(days[i])}</text>`).join('')}
+  <path d="${path}" fill="none" stroke="var(--avg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  ${days.map((d,i)=>{const v=val(d);return v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--dot)" stroke="var(--surface)" stroke-width="2"/>`}).join('')}
+  <line id="xh" y1="${pt}" y2="${Hh-pb}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>
+  <rect x="${pl}" y="0" width="${W-pl-pr}" height="${Hh}" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>`;
+  const hit=$('#hit',el),xh=$('#xh',el),tip=$('#tip',el);
+  const move=e=>{const r=el.getBoundingClientRect();const mx=e.clientX-r.left;const i=Math.max(0,Math.min(n-1,Math.round((mx-pl)/(W-pl-pr)*(n-1))));
+    xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.setAttribute('visibility','visible');const v=val(days[i]);
+    tip.innerHTML=`<b>${fmtDate(days[i])}</b><br>Daily: ${v!=null?v+' · '+esc(S[m].desc[v-1]):'no entry'}<br>7-day average: ${r1(avg[i])}`;
+    tip.style.display='block';const tx=x(i)+12;tip.style.left=(tx+tip.offsetWidth>W?x(i)-tip.offsetWidth-12:tx)+'px';tip.style.top='10px'};
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',()=>{xh.setAttribute('visibility','hidden');tip.style.display='none'});
+}
+function drawHeat(){
+  const el=$('#heat');if(!el) return;const start=addDays(weekStart(today()),-7*17);let h='';
+  for(let i=0;i<18*7;i++){const d=addDays(start,i);const v=d>today()?null:state.checkins[d]?.mood;h+=`<div title="${fmtDate(d)}: ${v?v+' · '+S.mood.desc[v-1]:'no mood score'}" style="${v?`background:var(--h${v})`:''}${d>today()?';opacity:.3':''}"></div>`}
+  el.innerHTML=`<div class="heat">${h}</div>`;
+}
+
+/* ---------- modals ---------- */
+function fieldHTML(f,v){v=v??f.def??'';const id='f_'+f.k;let inp;
+  if(f.type==='textarea') inp=`<textarea id="${id}" name="${f.k}" rows="${f.rows||3}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
+  else if(f.type==='select') inp=`<select id="${id}" name="${f.k}">${f.options.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
+  else inp=`<input id="${id}" name="${f.k}" type="${f.type||'text'}" value="${esc(v)}" ${f.min!=null?`min="${f.min}"`:''} ${f.max!=null?`max="${f.max}"`:''} ${f.req?'required':''} placeholder="${esc(f.ph||'')}">`;
+  return `<label class="field" for="${id}"><span>${esc(f.label)}</span>${inp}${f.help?`<small class="muted">${esc(f.help)}</small>`:''}</label>`}
+function formModal({title,intro='',fields,values={},onSave,onDelete,extra}){
+  const m=$('#modal');
+  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><form class="dialog" id="mform"><h3>${esc(title)}</h3>${intro}${fields.map(f=>fieldHTML(f,values[f.k])).join('')}
+  <div class="row end">${onDelete?'<button type="button" class="btn danger" id="mdel">Delete</button><span class="grow"></span>':''}${extra||''}<button type="button" class="btn ghost" data-act="closeModal">Cancel</button><button class="btn primary">Save</button></div></form>`;
+  m.hidden=false;
+  $('#mform').onsubmit=e=>{e.preventDefault();const out={};fields.forEach(f=>{const el=$('#mform [name="'+f.k+'"]');let v=el.value.trim();if(f.num) v=v===''?null:Number(v);out[f.k]=v});if(values&&values.id) out.u=Date.now();onSave(out);closeModal();save();render()};
+  if(onDelete) $('#mdel').onclick=()=>{if(confirm('Delete this?')){tomb(values&&values.id);onDelete();closeModal();save();render()}};
+  setTimeout(()=>m.querySelector('input,textarea,select')?.focus(),0);
+}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
+const opts15=[['','–'],...[1,2,3,4,5].map(v=>[v,String(v)])];
+
+/* ---------- actions ---------- */
+function curSleep(){return state.sleep[ciDate]||(state.sleep[ciDate]={})}
+function stamp(p,d){(state.stamps||(state.stamps={}))[p+d]=Date.now()}
+function tomb(id){if(id) (state.deleted||(state.deleted={}))[id]=Date.now()}
+function cleanSleep(){stamp('s:',ciDate);const s=state.sleep[ciDate];if(s&&!Object.keys(s).length) delete state.sleep[ciDate]}
+function cur(){return state.checkins[ciDate]||(state.checkins[ciDate]={})}
+function cleanDay(d){stamp('c:',d);const c=state.checkins[d];if(c&&!METRICS.some(m=>c[m]!=null)&&!(c.factors||[]).length&&!c.evening&&!TEXTQ.some(q=>c[q[0]])) delete state.checkins[d]}
+const ACT={
+  setScale(el){const m=el.dataset.m,v=+el.dataset.v,c=cur();c[m]=c[m]===v?null:v;if(c[m]==null) delete c[m];
+    $$(`[data-act="setScale"][data-m="${m}"]`).forEach(b=>{const on=+b.dataset.v===c[m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    $('#sd-'+m).textContent=c[m]?S[m].desc[c[m]-1]:'';$('#protoBox').innerHTML=needsProtocol(c)?protoCard():'';cleanDay(ciDate);save()},
+  toggleFactor(el){const c=cur();c.factors=c.factors||[];const f=el.dataset.f;const i=c.factors.indexOf(f);i>=0?c.factors.splice(i,1):c.factors.push(f);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);cleanDay(ciDate);save()},
+  hideProto(){cur().protoHidden=true;$('#protoBox').innerHTML='';save()},
+  ciPrev(){ciDate=addDays(ciDate,-1);render()},ciNext(){if(ciDate<today()){ciDate=addDays(ciDate,1);render()}},
+  editDay(el){ciDate=el.dataset.d;location.hash='dashboard';if(tab==='dashboard') render()},
+  protocol(){const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="dialog"><h3>When things feel hard</h3>${PROTOCOL}<div class="row end"><button class="btn" data-act="logWalk">Log a walk</button><button class="btn primary" data-act="closeModal">Close</button></div></div>`;m.hidden=false},
+  logWalk(){const c=state.checkins[today()]||{};formModal({title:'Walk',intro:'<p class="muted"><small>Optional: rate your mood before and after. Over time this shows whether walks actually help <i>you</i>.</small></p>',
+    fields:[{k:'date',label:'Date',type:'date',def:today()},{k:'before',label:'Mood before (1–5)',type:'select',options:opts15,num:1},{k:'after',label:'Mood after (1–5)',type:'select',options:opts15,num:1},{k:'note',label:'Note',ph:'optional'}],
+    onSave(v){state.walks.push({id:uid(),...v});const d=v.date||today();stamp('c:',d);stamp('h:',d);const cc=state.checkins[d]||(state.checkins[d]={});cc.factors=cc.factors||[];if(!cc.factors.includes('walk')) cc.factors.push('walk');
+      const wh=state.habits.find(h=>h.active&&/walk/i.test(h.name));if(wh){state.habitLog[d]=state.habitLog[d]||{};state.habitLog[d][wh.id]='done'}}})},
+  cycle(el){const d=el.dataset.d,h=el.dataset.h;const l=state.habitLog[d]||(state.habitLog[d]={});const nx={'':'done',done:'skip',skip:''}[l[h]||''];if(nx) l[h]=nx;else delete l[h];if(!Object.keys(l).length) delete state.habitLog[d];stamp('h:',d);save();render()},
+  setSleepQ(el){const s=curSleep(),v=+el.dataset.v;s.q=s.q===v?null:v;if(!s.q) delete s.q;
+    $$('[data-act="setSleepQ"]').forEach(b=>{const on=+b.dataset.v===s.q;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#sq-desc').textContent=s.q?SLEEP_Q[s.q-1]:'';cleanSleep();save()},
+  setFeel(el){const s=curSleep();s.feel=s.feel===el.dataset.v?null:el.dataset.v;if(!s.feel) delete s.feel;
+    $$('[data-act="setFeel"]').forEach(b=>{const on=b.dataset.v===s.feel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});cleanSleep();save()},
+  toggleSleepTag(el){const s=curSleep();s.tags=s.tags||[];const i=s.tags.indexOf(el.dataset.v);i>=0?s.tags.splice(i,1):s.tags.push(el.dataset.v);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);if(!s.tags.length) delete s.tags;cleanSleep();save()},
+  setEvening(el){const c=cur();c.evening=c.evening===el.dataset.v?null:el.dataset.v;if(!c.evening) delete c.evening;
+    $$('[data-act="setEvening"]').forEach(b=>{const on=b.dataset.v===c.evening;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});cleanDay(ciDate);save()},
+  addExp(){expForm()},editExp(el){expForm(state.experiments.find(e=>e.id===el.dataset.id))},
+  logConvo(){convoForm()},
+  addThread(){threadForm()},editThread(el){threadForm(state.identity.threads.find(x=>x.id===el.dataset.id))},
+  addAdv(){advForm()},editAdv(el){advForm(state.identity.adventures.find(x=>x.id===el.dataset.id))},
+  advStory(el){const a=state.identity.adventures.find(x=>x.id===el.dataset.id);a.storied=true;storyForm();setTimeout(()=>{const f=$('#mform [name="title"]');if(f) f.value=a.title},0)},
+  addAvoid(){avoidForm()},editAvoid(el){avoidForm(state.work.avoid.find(x=>x.id===el.dataset.id))},
+  logWork(){workForm()},editWork(el){workForm(state.work.log.find(x=>x.id===el.dataset.id))},
+  drawMission(el){const cv=state.convo;const pool=MISSIONS.filter(m=>m[1]===el.dataset.lv&&m[0]!==cv.mission);cv.mission=pool[Math.floor(Math.random()*pool.length)][0];save();render()},
+  dropMission(){state.convo.mission=null;save();render()},
+  missionDone(){convoForm(null,{mission:state.convo.mission})},editConvo(el){convoForm(state.convo.log.find(l=>l.id===el.dataset.id))},
+  addStory(){storyForm()},editStory(el){storyForm(state.convo.stories.find(s=>s.id===el.dataset.id))},
+  focusPrev(){state.convo.focus=(state.convo.focus+TECH.length-1)%TECH.length;save();render()},focusNext(){state.convo.focus=(state.convo.focus+1)%TECH.length;save();render()},
+  setFocus(el){state.convo.focus=+el.dataset.i;save();render();scrollTo(0,0)},
+  convoTarget(){formModal({title:'Weekly conversation target',values:{target:state.convo.target},fields:[{k:'target',label:'Reps per week',type:'number',min:1,max:30,num:1,req:1}],onSave(v){state.convo.target=v.target}})},
+  addRec(el){state.books.push({id:uid(),title:el.dataset.t,author:el.dataset.a,category:'Communication',status:'Planned',position:'',notes:'',recommend:''});save();render()},
+  addFilm(){filmForm()},editFilm(el){filmForm(state.films.find(f=>f.id===el.dataset.id))},
+  wkPrev(){habitWeek=addDays(habitWeek,-7);render()},wkNext(){habitWeek=addDays(habitWeek,7);render()},
+  addHabit(){habitForm()},editHabit(el){habitForm(state.habits.find(h=>h.id===el.dataset.id))},
+  toggleActive(el){const h=state.habits.find(h=>h.id===el.dataset.id);h.active=!h.active;save();render()},
+  addLF(){formModal({title:'Something to look forward to',fields:[{k:'text',label:'What',req:1},{k:'date',label:'When (optional)',type:'date'}],onSave(v){state.lookingForward.push({id:uid(),...v})}})},
+  delLF(el){tomb(el.dataset.id);state.lookingForward=state.lookingForward.filter(x=>x.id!==el.dataset.id);save();render()},
+  addPrio(){if(state.priorities.length>=5) return alert('Five is the limit. Drop or merge one first.');prioForm()},editPrio(el){prioForm(state.priorities.find(p=>p.id===el.dataset.id))},
+  editMaint(){formModal({title:'Maintain & optional',fields:[{k:'maintain',label:'Maintain (keep ticking over, not actively developing)',type:'textarea'},{k:'optional',label:'Optional / for enjoyment',type:'textarea'}],values:state,onSave(v){state.maintain=v.maintain;state.optional=v.optional}})},
+  logChallenge(el){const x=state.ladder.find(l=>l.id===el.dataset.id);challengeForm({challengeId:x?.id||'',text:x?.text||'',date:today()})},
+  editLog(el){challengeForm(state.challengeLog.find(l=>l.id===el.dataset.id))},
+  addChallenge(){formModal({title:'Custom challenge',fields:[{k:'text',label:'Challenge',req:1},{k:'level',label:'Level',type:'select',options:[1,2,3,4,5].map(v=>[v,v+' · '+LEVELNAMES[v]]),num:1,def:state.confLevel},{k:'cat',label:'Type',type:'select',options:Object.entries(CATS)}],onSave(v){state.ladder.push({id:uid(),...v})}})},
+  setLevel(el){state.confLevel=+el.dataset.lv;save();render()},
+  addPerson(){personForm()},editPerson(el){personForm(state.people.find(p=>p.id===el.dataset.id))},
+  addCareer(){careerForm()},editCareer(el){careerForm(state.career.items.find(i=>i.id===el.dataset.id))},
+  addBook(){bookForm()},editBook(el){bookForm(state.books.find(b=>b.id===el.dataset.id))},
+  rwPrev(){revWeek=addDays(revWeek,-7);render()},rwNext(){revWeek=addDays(revWeek,7);render()},
+  rmPrev(){const d=parse(revMonth+'-01');d.setMonth(d.getMonth()-1);revMonth=iso(d).slice(0,7);render()},
+  rmNext(){const d=parse(revMonth+'-01');d.setMonth(d.getMonth()+1);revMonth=iso(d).slice(0,7);render()},
+  moreHist(){histLimit+=60;render()},moreFilms(){filmLimit+=30;render()},
+  exportJSON,exportCSV,linkFile,shareBackup,reconnect:reconnectFile,closeModal,
+  addFactor(){formModal({title:'New context tag',fields:[{k:'label',label:'Label',req:1,ph:'e.g. Time with Sam'},{k:'group',label:'Group',type:'select',options:[...new Set([...state.factorDefs.map(f=>f.group),'Social','Physical','Work','Personal','People'])]}],onSave(v){state.factorDefs.push({id:'c'+uid(),...v})}})},
+  delFactor(el){if(!confirm('Remove this tag from the list? Past entries keep it in the data.')) return;tomb(el.dataset.id);state.factorDefs=state.factorDefs.filter(f=>f.id!==el.dataset.id);save();render()},
+  reset(){if(prompt('This erases everything in this browser. Type ERASE to confirm.')!=='ERASE') return;snapshot('before-reset');state=defaults();save();render()},
+  undoImport(){const s=JSON.parse(localStorage.getItem(KEY+'-snapshot'));if(confirm('Restore the snapshot "'+s.label+'" from '+new Date(s.at).toLocaleString('en-GB')+'? The current data will be replaced.')){state=s.state;save();render()}}
+};
+function habitForm(h){formModal({title:h?'Edit activity':'New activity',values:h||{target:2,group:'Active'},
+  fields:[{k:'name',label:'Activity',req:1},{k:'group',label:'Type',type:'select',options:GROUPS},{k:'target',label:'Target per week',type:'number',min:1,max:7,num:1,req:1},{k:'minimum',label:'Minimum version (what counts on a bad day)'},{k:'active',label:'Status',type:'select',options:[['1','Active'],['0','Paused']]}],
+  onSave(v){v.active=v.active!=='0';if(h) Object.assign(h,v);else state.habits.push({id:uid(),...v})},
+  onDelete:h?()=>{state.habits=state.habits.filter(x=>x.id!==h.id)}:null});
+  if(h) $('#mform [name="active"]').value=h.active?'1':'0';}
+function prioForm(p){formModal({title:p?'Edit priority':'New priority',values:p,fields:[{k:'title',label:'Priority',req:1},{k:'type',label:'Type',type:'select',options:['Active — top priority','Active','Foundation','Sustain']},{k:'why',label:'Why it matters',type:'textarea'},{k:'progress',label:'What meaningful progress looks like',type:'textarea'},{k:'focus',label:'Focus for the next 3 months',type:'textarea'}],
+  onSave(v){if(p) Object.assign(p,v);else state.priorities.push({id:uid(),...v})},onDelete:p?()=>{state.priorities=state.priorities.filter(x=>x.id!==p.id)}:null})}
+function challengeForm(l){const isNew=!l.id;formModal({title:isNew?'Log a challenge':'Edit entry',values:l,
+  intro:'<p class="muted"><small>Discomfort scale: 1 = easy, 3 = noticeably uncomfortable, 5 = very hard.</small></p>',
+  fields:[{k:'text',label:'What I did',req:1},{k:'date',label:'Date',type:'date'},{k:'pred',label:'Expected discomfort (1–5)',type:'select',options:opts15,num:1},{k:'actual',label:'Actual discomfort (1–5)',type:'select',options:opts15,num:1},{k:'note',label:'How it went',type:'textarea',rows:2},{k:'learned',label:'One thing I learned (optional)'}],
+  onSave(v){if(isNew) state.challengeLog.push({id:uid(),challengeId:l.challengeId||'',...v});else Object.assign(l,v)},
+  onDelete:isNew?null:()=>{state.challengeLog=state.challengeLog.filter(x=>x.id!==l.id)}})}
+function personForm(p){formModal({title:p?p.name:'New person',values:p,fields:[{k:'name',label:'Name',req:1},{k:'where',label:'Where / how we met',ph:'e.g. climbing, Tuesday nights'},{k:'details',label:'Details to remember',type:'textarea',ph:'job, interests, what they mentioned last time…'}],
+  onSave(v){if(p) Object.assign(p,v);else state.people.push({id:uid(),...v})},onDelete:p?()=>{state.people=state.people.filter(x=>x.id!==p.id)}:null})}
+function careerForm(i){formModal({title:i?'Edit item':'New career item',values:i||{status:'Planned'},fields:[{k:'title',label:'Title',req:1},{k:'type',label:'Type',type:'select',options:['Skill','Course / qualification','Technical project','Work experience','Book / resource']},{k:'status',label:'Status',type:'select',options:['Planned','In progress','Done','Paused']},{k:'next',label:'Next action'},{k:'notes',label:'Notes / progress',type:'textarea'}],
+  onSave(v){if(i) Object.assign(i,v);else state.career.items.push({id:uid(),...v})},onDelete:i?()=>{state.career.items=state.career.items.filter(x=>x.id!==i.id)}:null})}
+let filmLimit=10;
+function filmsCard(){
+  const fs=state.films.slice().sort((a,b)=>(b.date||'')>(a.date||'')?1:-1);const yr=today().slice(0,4);
+  const thisYear=fs.filter(f=>(f.date||'').startsWith(yr));const loved=fs.filter(f=>+f.rating>=4).length;
+  return `<div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Films &amp; TV</h3><button class="btn small" data-act="addFilm">+ Watched</button></div>
+  <p class="muted"><small>${thisYear.length} logged this year · ${loved} rated 4+. The point isn’t a complete record. It’s noticing what you really enjoy, and who you enjoy watching with.</small></p>
+  ${fs.length?`<table><thead><tr><th>Title</th><th>Watched</th><th>Rating</th><th>With</th></tr></thead><tbody>${fs.slice(0,filmLimit).map(f=>`<tr><td><button class="link" data-act="editFilm" data-id="${f.id}"><b>${esc(f.title)}</b></button><br><small class="muted">${esc(f.type||'')}${f.notes?' · '+esc(f.notes.slice(0,90)):''}</small></td><td><small>${f.date?fmtShort(f.date):''}</small></td><td>${f.rating?'★'.repeat(+f.rating):''}</td><td><small>${esc(f.with||'')}</small></td></tr>`).join('')}</tbody></table>
+  ${fs.length>filmLimit?'<button class="btn small" style="margin-top:8px" data-act="moreFilms">Show more</button>':''}`:''}</div>`;
+}
+function filmForm(f){formModal({title:f?f.title:'Watched something',values:f||{date:today(),type:'Film'},fields:[{k:'title',label:'Title',req:1},{k:'type',label:'Type',type:'select',options:['Film','Series','Documentary','Other']},{k:'date',label:'Date watched',type:'date'},{k:'rating',label:'How much did I enjoy it?',type:'select',options:[['','–'],['1','★ Not for me'],['2','★★ Meh'],['3','★★★ Decent'],['4','★★★★ Really enjoyed'],['5','★★★★★ Loved it']]},{k:'with',label:'Watched with',ph:'alone, housemates, a friend, cinema…'},{k:'notes',label:'Thoughts (optional)',type:'textarea',rows:2}],
+  onSave(v){if(f) Object.assign(f,v);else state.films.push({id:uid(),...v})},onDelete:f?()=>{state.films=state.films.filter(x=>x.id!==f.id)}:null})}
+function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Planned'},fields:[{k:'title',label:'Title',req:1},{k:'author',label:'Author'},{k:'category',label:'Category'},{k:'status',label:'Status',type:'select',options:['Planned','Reading','Finished','Paused']},{k:'position',label:'Where I am',ph:'e.g. ch. 6, or "the 2008 bit"'},{k:'notes',label:'Ideas worth remembering',type:'textarea',rows:4},{k:'recommend',label:'Would I recommend it?',type:'select',options:['','Yes','Maybe','No']}],
+  onSave(v){const was=b?.status;if(v.status==='Finished'&&was!=='Finished') v.finished=today();if(b) Object.assign(b,v);else state.books.push({id:uid(),...v})},onDelete:b?()=>{state.books=state.books.filter(x=>x.id!==b.id)}:null})}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled) return;const fn=ACT[el.dataset.act];if(fn){e.preventDefault();fn(el,e)}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.sleep){const s=curSleep();s[t.dataset.sleep]=t.value;if(!t.value) delete s[t.dataset.sleep];const du=sleepDur(s);$('#sdur').textContent=du!=null?fmtDur(du):'';cleanSleep();saveSoon()}
+  else if(t.dataset.ci){const c=cur();c[t.dataset.ci]=t.value;if(!t.value) delete c[t.dataset.ci];cleanDay(ciDate);saveSoon()}
+  else if(t.dataset.bind){setPath(state,t.dataset.bind,t.value);saveSoon()}});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act2;
+  if(a==='metric'){moodMetric=t.value;render()}else if(a==='range'){moodRange=+t.value;render()}else if(a==='import'&&t.files[0]){importJSON(t.files[0]);t.value=''}
+  else if(a==='merge'&&t.files[0]){mergeJSON(t.files[0]);t.value=''}
+  else if(a==='lag'){moodLag=+t.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden) closeModal()});
+window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);save()}});
+
+/* ---------- render ---------- */
+let tab=(location.hash.slice(1)||'dashboard');if(!VIEWS[tab]) tab='dashboard';
+function render(){
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+  $('#view').innerHTML=VIEWS[tab]();drawLine();drawHeat();drawSleep();
+  const p=$('#persist');if(p&&navigator.storage?.persisted) navigator.storage.persisted().then(ok=>p.textContent=ok?'Browser storage marked persistent.':'Browser storage not marked persistent, so the browser could evict it under storage pressure. Keep backups.');
+}
+window.addEventListener('hashchange',()=>{tab=location.hash.slice(1)||'dashboard';if(!VIEWS[tab]) tab='dashboard';render();scrollTo(0,0)});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawLine,150)});
+if(!localStorage.getItem(KEY)) save();
+navigator.storage?.persist?.();
+render();setSaved('Saved on this device');initFile();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

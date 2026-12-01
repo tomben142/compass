@@ -115,6 +115,9 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 .prio:last-child{border-bottom:0}
 .walkcard h3{font-size:15px}
 .grid>*,.card{min-width:0}
+.subnav{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;scrollbar-width:none}
+.subnav a{flex:none;font-size:13.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;background:var(--surface)}
+.subnav a.on{color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
 @media(max-width:560px){.assoc{grid-template-columns:1fr 90px}.assoc .track{grid-column:1/3;order:3}
   main{padding:12px 10px 60px}.card{padding:12px}
   .cell{width:30px;height:30px}.hgrid td.c,.hgrid th.c{width:32px;padding:3px 1px}
@@ -126,18 +129,7 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 <body>
 <header>
   <div class="hwrap"><span class="brand">Compass</span><span class="savestate" id="savestate"></span></div>
-  <nav id="nav">
-    <a href="#dashboard" data-tab="dashboard">Today</a>
-    <a href="#mood" data-tab="mood">Mood</a>
-    <a href="#sleep" data-tab="sleep">Sleep</a>
-    <a href="#habits" data-tab="habits">Habits</a>
-    <a href="#confidence" data-tab="confidence">Confidence</a>
-    <a href="#conversation" data-tab="conversation">Conversation</a>
-    <a href="#work" data-tab="work">Work</a>
-    <a href="#development" data-tab="development">Interests</a>
-    <a href="#reviews" data-tab="reviews">Reviews</a>
-    <a href="#data" data-tab="data">Data &amp; backup</a>
-  </nav>
+  <nav id="nav"></nav>
 </header>
 <main id="view"></main>
 <div id="modal" hidden></div>
@@ -355,7 +347,7 @@ async function initFile(){
   if(!FS_OK) return;
   const h=await idbGet('handle');if(!h) return;
   try{if((await h.queryPermission({mode:'readwrite'}))==='granted'){fileHandle=h;fileStatus='linked'}else fileStatus='paused'}catch{fileStatus='paused'}
-  setSaved('Saved on this device');if(tab==='dashboard'||tab==='data') render();
+  setSaved('Saved on this device');if(tab==='today'||tab==='data') render();
 }
 function snapshot(label){try{localStorage.setItem(KEY+'-snapshot',JSON.stringify({label,at:Date.now(),state}))}catch{}}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -638,7 +630,9 @@ const TECH=[
  {id:'disclosure',name:'Escalating openness',idea:'Closeness comes from <b>gradual, two-way self-disclosure</b> (Aron’s "36 questions" research): facts → opinions → experiences → feelings → hopes and worries. You don’t jump to the deep end. You go one level further than the conversation currently is, and the other person usually matches you. This is what "be radically open" looks like day to day.',practise:'Once per 1:1 this week, share something one level more personal than you normally would.',example:'Fact: "I’m on a grad scheme." → Opinion: "I like it, but rotations make it hard to feel settled." → Feeling: "Honestly I’m still working out what I want, which is a bit unnerving."',work:'A real view on a project ("I’m a bit worried about the timeline") builds more trust with seniors than constant reassurance.'},
  {id:'threading',name:'Threading',idea:'Every answer contains several <b>threads</b>: places, people, opinions, feelings. Notice them and pick one. When a topic dries up, go back to a thread you didn’t use instead of reaching for a new generic question.',practise:'Silently note three threads in what someone says (practise on podcasts too).',example:'"Just got back from Lisbon with my sister, the weather was awful." Threads: Lisbon/travel, the sister, bad-trip stories, what they do when plans go wrong.',work:'"You mentioned the shutdown last week. How did it go?"'},
  {id:'followup',name:'Second-level follow-ups',idea:'People who ask more <b>follow-up</b> questions are rated as more likeable (Huang et al., 2017). After an answer, go one level deeper (why, how, what was that like) rather than switching topic. Pair it with Share first, so each follow-up comes with something from you.',practise:'Ask two follow-ups on the same topic, with one thing of your own in between.',example:'"I work in pharma." → "Which side?" → "I nearly went into that, actually. What drew you to it?"',work:'In 1:1s: "What’s the hardest part of that at the moment?"'},
+ {id:'whyq',name:'Ask about the why',idea:'Generic questions ask <i>what</i>: what do you do, where are you from. They get facts, and facts run out. <b>Deep questions ask why and how it feels</b>: values, beliefs, experiences (Duhigg). "What made you choose that?" takes no more nerve than "Which company?", and it gets a story instead of a fact.',practise:'In each conversation, turn one what-question into a why-question, and give your own answer to it too.',example:'"I work in pharma." → "What made you go into that?" … "I went into engineering because I liked taking things apart, and now I mostly take spreadsheets apart."',work:'"What made the team go with that design?" teaches you more, and comes across better, than "What’s the spec?"'},
  {id:'situational',name:'Situational openers',idea:'The easiest opener with a stranger is about the <b>shared situation</b>: what you’re both looking at, waiting for or doing. No line is needed, and ordinary is fine. An opener just gives permission to talk. The conversation itself happens afterwards.',practise:'Three stranger reps this week: a comment or small question in a queue, shop, at the wall or in the pub.',example:'At the wall: "Did you work out the start on the yellow one?" In a tea shop: "Have you tried this one? I can’t decide."',work:'Arrive a few minutes early to meetings and training, and talk to whoever’s there.'},
+ {id:'groups',name:'Joining a group you don’t know',idea:'In unfamiliar groups the bar for your first words rises every minute you stay quiet. So <b>speak early and small</b>: a reaction or a question to whoever’s talking, within the first two or three minutes. <b>Build on</b> the current topic rather than starting a new one, and enter through one person at the edge. A group is several 1:1s.',practise:'In every unfamiliar group this week, say something in the first three minutes. Log whether you did.',example:'Someone’s mid-story: "Wait, so did you actually get on the flight?" That’s you in.',work:'In meetings with people you don’t know, make your first contribution early, even if it’s just a clarifying question.'},
  {id:'signals',name:'Friend signals (The Like Switch)',idea:'Ex-FBI agent Jack Schafer argues people decide "friend or threat" before a word is said, from three signals: the <b>eyebrow flash</b> (a quick raise when you see someone), a slight <b>head tilt</b>, and a <b>genuine smile</b>. His friendship formula is Proximity + Frequency + Duration + Intensity: being near people often, for longer, with real engagement. That’s why a fixed climbing night and time in the house kitchen matter more than any line.',practise:'Eyebrow flash and smile at people you greet or pass, and notice how many return it.',example:'A housemate walks into the kitchen: eyebrow flash, smile, "Alright? How was today?"',work:'Corridors, the start of meetings, site walks. It costs nothing.'},
  {id:'empathic',name:'Empathic statements & looping',idea:'Reflect what you heard as a <b>statement</b> rather than a question: "Sounds like…", "So you’re…". Schafer calls these empathic statements, and Duhigg calls it looping. It keeps attention on them without interrogating, which also helps your question-heavy pattern.',practise:'Replace one question per conversation with an empathic statement.',example:'Instead of "Was that hard?" → "Sounds like that was a rough few months."',work:'In disagreements, reflect their point first, then give yours. It calms things down and seniors notice.'},
  {id:'playful',name:'Lightness, playfulness & compliments',idea:'You’re already funny in groups. Bring it to a 1:1. <b>Exaggerate, point out absurdities, tease the situation</b> (not the person), and laugh at your own mishaps. A Like Switch extra: the <b>third-party compliment</b>. Passing on something good someone else said about them lands without any awkwardness.',practise:'Once per conversation, say the slightly playful version of what you’d normally say.',example:'"How’s your week?" → "Three coffees in and I’m still not sure what day it is." / "Sam was saying you’re the best climber here."',work:'Gentle humour about the situation (the site weather, the printer) builds rapport upwards as well as sideways.'},
@@ -672,9 +666,13 @@ const MISSIONS=[
  ['m23','Bold','Give your one-sentence point of view in a meeting before anyone asks for it.'],
  ['m24','Bold','Spend an evening at an event alone and leave with one name.'],
  ['m25','Medium','If someone teases or challenges you, acknowledge it in one relaxed line ("fair") and carry on as normal.'],
- ['m26','Easy','Own a small mistake out loud with a smile, then move on without explaining.']
+ ['m26','Easy','Own a small mistake out loud with a smile, then move on without explaining.'],
+ ['m27','Medium','In a group you don’t know, say something in the first three minutes.'],
+ ['m28','Easy','Turn one what-question into a why-question today.'],
+ ['m29','Medium','Bring a fresh topic from your talk bank into a conversation.'],
+ ['m30','Bold','Introduce two people who don’t know each other, and tell each why they’d get on.']
 ];
-const WHO=['Stranger','New acquaintance','Someone I’m interested in','Work / professional','Group'];
+const WHO=['Stranger','New acquaintance','Group I don’t know','Group I know','Someone I’m interested in','Work / professional'];
 const LEN=[['brief','A few exchanges'],['few','A couple of minutes'],['five','5–15 minutes'],['long','15+ minutes']];
 const BAL=[['','–'],['asked','I mostly asked'],['balanced','Balanced'],['shared','I shared more']];
 function missionCard(){
@@ -683,93 +681,143 @@ function missionCard(){
   ${m?`<span class="pill">${m[1]}</span><p style="font-size:16px;margin:8px 0 10px">${esc(m[2])}</p><div class="row"><button class="btn primary small" data-act="missionDone">Done: log it</button><button class="btn small" data-act="drawMission" data-lv="${m[1]}">Swap</button><button class="link" data-act="dropMission">Drop</button></div>`
   :`<p><small>Draw a random mission to make this more of a game. There’s no deadline, and you can swap it if it doesn’t fit your week.</small></p><div class="row">${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}</div>`;
 }
-function convoView(){
-  const cv=state.convo,ws=weekStart(today()),ms=today().slice(0,7);
-  const wk=cv.log.filter(l=>l.date>=ws),mo=cv.log.filter(l=>(l.date||'').startsWith(ms));
-  const one=mo.filter(l=>l.balance);const bal=one.length?Math.round(one.filter(l=>l.balance!=='asked').length/one.length*100)+'%':'–';
-  const t=TECH[cv.focus%TECH.length];const tn=Object.fromEntries(TECH.map(x=>[x.id,x.name]));const ln=Object.fromEntries(LEN),bn=Object.fromEntries(BAL);
-  const log=cv.log.slice().sort((a,b)=>a.date<b.date?1:-1);
+const KINDS=['Fresh topic','Thought game','Story','Opinion','Question to ask'];
+const FRESH=k=>k==='Fresh topic'||k==='Thought game';
+const WHYQ=['What made you choose that?','What’s the best part of it for you?','How did you get into that?','Is it what you expected?','What would you be doing if you weren’t doing this?','What’s the story behind that?','What are you looking forward to at the moment?','What’s something you’ve changed your mind about recently?','What does a really good week look like for you?','What’s been the surprising part?'];
+const EARLY=[['','–'],['yes','Spoke in the first few minutes'],['late','Took a while to join in'],['quiet','Stayed mostly quiet']];
+const isGroup=w=>/^Group/.test(w||'');
+function topicSplit(){const st=state.convo.stories,cut=addDays(today(),-14);
+  return {fresh:st.filter(s=>FRESH(s.kind)&&(s.d||'')>=cut).sort((a,b)=>(b.d||'')>(a.d||'')?1:-1),old:st.filter(s=>FRESH(s.kind)&&(s.d||'')<cut),ever:st.filter(s=>!FRESH(s.kind))}}
+const topicLi=s=>`<li><button class="link" data-act="editStory" data-id="${s.id}"><b>${esc(s.title)}</b></button> <span class="pill">${esc(s.kind||'Story')}</span>${s.body?`<br><small class="muted">${esc(s.body.slice(0,140))}</small>`:''}</li>`;
+function talkPrepCard(){
+  const {fresh,ever}=topicSplit();const dn=parse(today()).getDate();const pick=ever.length?ever[dn%ever.length]:null;
+  return `<div class="card"><div class="row"><h3 class="grow">Talk prep</h3><button class="btn small" data-act="addTopic">+ Topic</button></div>
+  <p class="muted"><small>Before you go out, glance at this for 30 seconds. Duhigg cites research showing that people who jot down a few topics in advance have noticeably better conversations, and they rarely end up needing the list.</small></p>
+  ${fresh.length?`<ul class="list">${fresh.slice(0,4).map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing fresh this fortnight. Add anything interesting that happened, a thought game someone tried on you, or something from your book.</small></p>'}
+  ${pick?`<p style="margin-top:6px"><small><span class="muted">From your bank:</span> <b>${esc(pick.title)}</b></small></p>`:''}
+  <p style="margin-top:6px"><small><span class="muted">A why question to try:</span> "${esc(WHYQ[dn%WHYQ.length])}"</small></p>
+  <a class="link" href="#plan/talk">Whole bank →</a></div>`;
+}
+function practiceCard(){
+  const cv=state.convo,t=TECH[cv.focus%TECH.length],m=MISSIONS.find(x=>x[0]===cv.mission);
+  const lad=state.ladder.filter(x=>x.level===state.confLevel);const counts=id=>state.challengeLog.filter(c=>c.challengeId===id).length;
+  const sug=lad.slice().sort((a,b)=>counts(a.id)-counts(b.id))[parse(today()).getDate()%Math.max(1,Math.min(2,lad.length))];
+  return `<div class="card"><div class="row"><h3 class="grow">Practice</h3><a class="link" href="#plan/talk">Guide →</a></div>
+  <p style="margin-bottom:6px"><small><span class="muted">This week’s focus:</span> <b>${esc(t.name)}</b>. ${t.practise}</small></p>
+  ${m?`<p style="margin-bottom:6px"><small><span class="muted">Side quest (${m[1]}):</span> ${esc(m[2])}</small></p><div class="row" style="margin-bottom:8px"><button class="btn small primary" data-act="missionDone">Done: log it</button><button class="btn small" data-act="drawMission" data-lv="${m[1]}">Swap</button><button class="link" data-act="dropMission">Drop</button></div>`
+  :`<div class="row" style="margin-bottom:8px"><small class="muted">Draw a side quest:</small>${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}
+  ${sug?`<p style="margin:0"><small><span class="muted">Confidence ladder:</span> ${esc(sug.text)}</small> <button class="link" data-act="logChallenge" data-id="${sug.id}">I did this</button></p>`:''}</div>`;
+}
+function quickLogCard(){
+  const b=(act,label)=>`<button class="btn small" data-act="${act}">${label}</button>`;
+  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addAdv','🧭 Adventure')}${b('addLF','📅 Coming up')}</div></div>`;
+}
+function convoGuideView(){
+  const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
   const recs=[['Supercommunicators','Charles Duhigg','How good conversations work: matching, deep questions, looping. Start here.'],['How to Know a Person','David Brooks','Written by someone who was emotionally reserved himself. About seeing people and being seen.'],['The Like Switch','Jack Schafer & Marvin Karlins','Friend signals, the friendship formula, empathic statements. Practical and game-like.'],['Models','Mark Manson','Attraction through honesty and openness. The anti-pickup book.'],['The Charisma Myth','Olivia Fox Cabane','Charisma as presence, warmth and power: learnable, not innate.'],['Influence','Robert Cialdini','The seven principles behind why people say yes. Read it as a lens, not a bag of tricks.'],['Influence Without Authority','Allan Cohen & David Bradford','How to get things done at work without a title. Very relevant to a grad scheme.'],['Never Split the Difference','Chris Voss','Labelling and mirroring. Useful for negotiation and tense meetings.'],['How to Win Friends and Influence People','Dale Carnegie','Old but still right about interest in others.'],['Improv Wisdom','Patricia Ryan Madson','Spontaneity, saying yes, not over-preparing.']];
   const have=new Set(state.books.map(b=>b.title.toLowerCase()));
-  return `<h2>Conversation</h2>
-  <div class="card"><p><b>Your pattern:</b> in groups you’re funny and ask good questions, and others fill the gaps. In a 1:1 you ask a lot and give little back, so it fades. The fix isn’t better questions. It’s <b>giving more of yourself</b>, which is why the first six techniques are about sharing, not asking. Treat strangers as people you’ll know in ten minutes. Every logged conversation is a rep, and a rep counts whether or not it went well.</p>
-  <div class="kpis"><div class="kpi"><b>${wk.length}/${cv.target}</b><span>reps this week</span></div><div class="kpi"><b>${bal}</b><span>balanced or shared more (this month)</span></div><div class="kpi"><b>${wk.filter(l=>l.who==='Stranger').length}</b><span>with strangers this week</span></div><div class="kpi"><b>${mo.filter(l=>l.length==='five'||l.length==='long').length}</b><span>5+ min conversations this month</span></div><div class="kpi"><b>${cv.log.length}</b><span>total reps</span></div></div>
-  <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logConvo">Log a conversation</button><button class="link" data-act="convoTarget">Weekly target: ${cv.target}</button></div></div>
+  return `<h2>Conversation guide</h2>
+  <div class="card"><p><b>Your pattern:</b> with people you know, you’re funny and at ease. With people you don’t (strangers, or a group you don’t know), you hold back, and in a 1:1 you ask a lot but give little back. The familiar-group version of you is the real one. The goal is getting to him sooner, by <b>giving more of yourself</b>, <b>joining in early</b>, and <b>asking about the why</b> instead of the what. Log conversations from the Today page; the stats are in Insights.</p></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><button class="btn small" data-act="focusPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">This week’s focus: ${esc(t.name)}</h3><button class="btn small" data-act="focusNext">›</button></div>
   <p class="muted" style="text-align:center"><small>Technique ${cv.focus%TECH.length+1} of ${TECH.length}. Move on weekly, or stay longer if it hasn’t clicked.</small></p>
   <p>${t.idea}</p><p><b>Practise:</b> ${t.practise}</p><p><b>Example:</b> ${t.example}</p><p><b>At work:</b> ${t.work}</p></div>
-  <div class="grid">${missionCard()}<div class="card"><h3>Stranger practice ladder</h3>
+  <div class="grid">${missionCard()}<div class="card"><h3>Groups you don’t know</h3>
+  <ol class="steps"><li><b>Speak early.</b> The longer you stay quiet, the higher the bar for your first words feels. Make a small contribution in the first two or three minutes: a reaction, a "wait, really?", or a question to whoever’s speaking.</li>
+  <li><b>Build on, don’t start over.</b> Picking up the current topic is the lowest-risk way in: "That reminds me…", "So did you end up…?". Save new topics for later.</li>
+  <li><b>Enter through one person.</b> A group is several 1:1s. Talk to someone at the edge first, and the group opens up from there.</li>
+  <li><b>Match, then steer.</b> Duhigg: notice what kind of conversation it is (practical, emotional or social) and match its tone and energy before you change direction.</li>
+  <li><b>Bring one thing.</b> One fresh topic from your talk prep means you never arrive empty-handed.</li>
+  <li><b>Be the connector.</b> Ask the quietest person a why question. It takes the spotlight off you, and people remember who brought them in.</li></ol>
+  <p class="muted"><small>Log group conversations as "Group I don’t know" and note whether you spoke early. That’s the number to move.</small></p></div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">Talk bank</h3><button class="btn small" data-act="addTopic">+ Add</button></div>
+  <p class="muted"><small><b>Fresh</b> topics and thought games stay at the top for two weeks, then move to the archive. Stories, opinions and questions stay permanently. Adding one takes 20 seconds, so do it whenever something interesting happens.</small></p>
+  <h4>Fresh (last two weeks)</h4>${fresh.length?`<ul class="list">${fresh.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing yet: something that happened, a thought game, a news story, an idea from a book.</small></p>'}
+  <h4>Stories, opinions &amp; questions</h4>${ever.length?`<ul class="list">${ever.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Starter prompts: a travel mishap · your worst climbing fall · a teacher or boss who changed your mind · something you believe that most people don’t · the best tea you’ve had and where · a work moment that went wrong.</small></p>'}
+  ${old.length?`<details><summary>Older fresh topics (${old.length})</summary><ul class="list">${old.map(topicLi).join('')}</ul></details>`:''}</div>
+  <div class="card"><h3>Ask about the why</h3>
+  <p><small>Generic questions ask <i>what</i> (what do you do, where are you from). Better questions ask <i>why</i> and <i>how it feels</i>, about values, beliefs and experiences. Duhigg calls these deep questions, and they take no more nerve than shallow ones. Use the what as the doorway and the why as the room. And keep Share first: give your own answer too.</small></p>
+  <ul class="list">${WHYQ.map(q=>`<li><small>${esc(q)}</small></li>`).join('')}</ul>
+  <p class="muted"><small>"I work in pharma." → not "which company?" but "What made you go into that?" → then share why you went into engineering.</small></p></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Stranger practice ladder</h3>
   <ol class="steps"><li><b>Micro-moments (daily):</b> eyebrow flash, smile and a "morning". One sentence beyond the transaction with a barista or cashier.</li>
   <li><b>Small exchanges:</b> ask a stranger for a recommendation or opinion, or comment on the shared situation.</li>
   <li><b>Real conversations:</b> keep a stranger conversation going for 5+ minutes using Share first and Answer +1.</li>
   <li><b>Connection:</b> swap names and reintroduce yourself next time, join a group conversation, suggest a follow-up.</li></ol>
-  <p class="muted"><small><b>With someone you’re interested in:</b> it’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p></div>
-  <div class="card"><h3>After a conversation</h3><p><small>Log it in under 30 seconds: who, how long, the balance, one line. <b>Then stop.</b> No replaying what you should have said. If you catch yourself going over it again, that’s a walk-rule moment.</small></p></div></div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Recent conversations</h3>
-  ${log.length?`<ul class="list">${log.slice(0,12).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.who||'')}</b>${l.where?' · '+esc(l.where):''} <span class="muted">· ${l.date?fmtShort(l.date):''} · ${esc(ln[l.length]||'')}${l.balance?' · '+esc(bn[l.balance]):''}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
-  ${ms_?`<small class="muted">Side quest: ${esc(ms_[2])}</small><br>`:''}${l.tech?`<small class="muted">Tried: ${esc(tn[l.tech]||l.tech)}</small><br>`:''}${l.note?`<small>${esc(l.note)}</small>`:''}</li>`}).join('')}</ul>`:'<p class="muted">No reps yet. A "morning" to a stranger counts.</p>'}</div>
-  <div class="card"><div class="row"><h3 class="grow">Story &amp; opinion bank</h3><button class="btn small" data-act="addStory">+ Add</button></div>
-  <p class="muted"><small>This directly fixes "I never give enough back". Short stories you can tell, and views you actually hold (your reading notes are a good source). If you have something ready, sharing first is easy.</small></p>
-  ${cv.stories.length?`<ul class="list">${cv.stories.map(s=>`<li><button class="link" data-act="editStory" data-id="${s.id}"><b>${esc(s.title)}</b></button> <span class="pill">${esc(s.kind||'Story')}</span><br><small class="muted">${esc((s.body||'').slice(0,140))}</small></li>`).join('')}</ul>`:'<p class="muted"><small>Starter prompts: a travel mishap · your worst climbing fall · a teacher or boss who changed your mind · something you believe that most people don’t · the best tea you’ve had and where · a work moment that went wrong.</small></p>'}</div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Fallback lines</h3>
-  <p><small>Scripting whole conversations backfires. Having a few <b>prepared lines for awkward moments</b> doesn’t. It’s like having a way down planned before a climb: knowing you have one makes the whole thing less scary.</small></p>
+  <p class="muted"><small><b>With someone you’re interested in:</b> it’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p>
+  <p class="muted"><small><b>After any conversation:</b> log it in 30 seconds, then stop. No replaying it. If you catch yourself going over it again, that’s a walk-rule moment.</small></p></div>
+  <div class="card"><h3>Fallback lines</h3>
   <ul class="list">
-  <li><b>Mild hostility ("who even are you?")</b><br><small>Answer it plainly and warmly: "Ha, fair. I’m [name], I was chatting to [person] earlier." That makes the rudeness theirs, not yours. Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night." Then move on. Ignoring them is fine too.</small></li>
-  <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit." Defending is what turns a tease into a status contest.</small></li>
-  <li><b>When you got it slightly wrong</b><br><small>"Fair, that was a bad joke." Smile, move on. Owning a small misstep costs nothing and comes across as more confident than either ignoring it or defending it.</small></li>
-  <li><b>"So what do you do?"</b><br><small>Your stranger line from the Work tab, then Share first: "…what about you?"</small></li>
-  <li><b>A silence</b><br><small>Thread back: "Going back to what you said about…" Or Say the thought.</small></li>
+  <li><b>Mild hostility ("who even are you?")</b><br><small>"Ha, fair. I’m [name], I was chatting to [person] earlier." Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night."</small></li>
+  <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit."</small></li>
+  <li><b>When you got it slightly wrong</b><br><small>"Fair, that was a bad joke." Smile, move on.</small></li>
+  <li><b>"So what do you do?"</b><br><small>Your stranger line from Plan › Work, then Share first: "…what about you?"</small></li>
+  <li><b>A silence</b><br><small>Thread back ("Going back to what you said about…"), or bring up a fresh topic.</small></li>
   <li><b>Leaving</b><br><small>"I’m going to grab a drink. Really good to meet you, [name]."</small></li>
   <li><b>Interrupted at work</b><br><small>"Let me just finish this point, then I’d like to hear yours."</small></li>
-  <li><b>Challenged in a meeting</b><br><small>"Good question. The short answer is X. I’ll check Y and come back to you by Friday."</small></li></ul></div>
-  <div class="card"><h3>Status, without playing games</h3>
-  <ol class="steps">
-  <li><b>Earn the right to tease.</b> Tease the situation or yourself first. Tease <i>people</i> only once there’s some warmth and you’ve shared something. Teasing someone’s friend before they know who you are reads as a status move, and tight groups (especially drinking ones) will push back.</li>
-  <li><b>Reveal before you joke.</b> A joke from someone people know a little about lands as warmth. The same joke from a stranger who has given nothing away can land as a challenge. This is the Share-first problem showing up in humour.</li>
-  <li><b>Calm beats clever.</b> In a status exchange, the winner is whoever looks least bothered, not whoever has the best comeback. A relaxed shrug is a complete answer.</li>
-  <li><b>Read the room early.</b> If people are performing for each other or getting in your face, give a friendly nod and spend your energy on someone else. That’s judgement, not losing.</li>
-  <li><b>Don’t replay it.</b> One line in the log, if any. Someone else’s rudeness at a bar isn’t information about you.</li></ol>
-  <p class="muted"><small>Status games are worth recognising so they don’t catch you out. They’re not worth playing. Every move you’d make in one is a step away from being open.</small></p></div></div>
-  <p class="muted" style="margin:14px 2px 0"><small>Influence at work now has its own <a class="link" href="#work">Work tab</a>.</small></p>
+  <li><b>Challenged in a meeting</b><br><small>"Good question. The short answer is X. I’ll check Y and come back to you by Friday."</small></li></ul>
+  <h4>Status, without playing games</h4>
+  <p><small><b>Earn the right to tease:</b> tease the situation or yourself first. <b>Reveal before you joke:</b> humour from someone people know a little about lands as warmth. <b>Calm beats clever:</b> whoever looks least bothered wins. <b>Read the room early</b>, and <b>don’t replay it</b>.</small></p></div></div>
   <div class="card" style="margin-top:14px"><h3>All techniques</h3>${TECH.map((x,i)=>`<details><summary style="color:var(--text)">${i+1}. ${esc(x.name)}</summary><p style="margin-top:6px">${x.idea}</p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p><button class="link" data-act="setFocus" data-i="${i}">Make this week’s focus</button></details>`).join('')}</div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Reading</h3><ul class="list">${recs.map(([ti,au,why])=>`<li class="row"><span class="grow"><b>${esc(ti)}</b> <span class="muted">· ${esc(au)}</span><br><small>${esc(why)}</small></span>${have.has(ti.toLowerCase())?'<span class="pill">on list</span>':`<button class="btn small" data-act="addRec" data-t="${esc(ti)}" data-a="${esc(au)}">+ List</button>`}</li>`).join('')}</ul>
-  <p class="muted" style="margin-top:8px"><small><b>On The Rules of the Game:</b> you’re right that there’s something real in it. Putting yourself out there repeatedly does change you, because identity follows repeated action, and anxiety drops with exposure. Keep that part. Leave the scripts, "negs" and status games, which are performative and work against being open.</small></p></div>
-  <div class="card"><h3>Faster than reading</h3><ul class="steps"><li><b>Vinh Giang</b> (YouTube, plus a paid course): voice, pace, pausing and storytelling delivery. Pair it with the paused "Video speaking reflection" habit and record one story from your bank each week.</li><li><b>An improv course.</b> It’s the best training for spontaneity and not over-preparing, and you meet people as a bonus. Several run in Cambridge.</li><li><b>Toastmasters</b>, for presenting at work.</li><li><b>Climbing.</b> Asking for beta is the most natural stranger opener there is.</li></ul></div></div>`;
+  <p class="muted" style="margin-top:8px"><small><b>On The Rules of the Game:</b> putting yourself out there repeatedly does change you, because identity follows repeated action. Keep that part, and leave the scripts and status games.</small></p></div>
+  <div class="card"><h3>Faster than reading</h3><ul class="steps"><li><b>Vinh Giang</b> (YouTube, plus a paid course): voice, pace, pausing and storytelling delivery. Pair it with the "Video speaking reflection" habit.</li><li><b>An improv course.</b> The best training for joining in spontaneously, and you meet people as a bonus. Several run in Cambridge.</li><li><b>Toastmasters</b>, for presenting at work.</li><li><b>Climbing.</b> Asking for beta is the most natural stranger opener there is.</li></ul></div></div>`;
+}
+function convoStatsView(){
+  const cv=state.convo,t=today(),ws=weekStart(t),ms=t.slice(0,7);
+  const wk=cv.log.filter(l=>l.date>=ws),mo=cv.log.filter(l=>(l.date||'').startsWith(ms));
+  const pct=(a,f)=>a.length?Math.round(a.filter(f).length/a.length*100)+'%':'–';
+  const one=mo.filter(l=>l.balance);const grpU=cv.log.filter(l=>l.who==='Group I don’t know'&&l.early);
+  const tn=Object.fromEntries(TECH.map(x=>[x.id,x.name])),ln=Object.fromEntries(LEN),bn=Object.fromEntries(BAL),en=Object.fromEntries(EARLY);
+  const whos=[...new Set(cv.log.map(l=>l.who||'–'))];
+  const weeks=[...Array(8)].map((_,i)=>addDays(ws,-7*(7-i)));
+  const log=cv.log.slice().sort((a,b)=>a.date<b.date?1:-1);
+  return `<h2>Conversations</h2>
+  <div class="card"><div class="kpis"><div class="kpi"><b>${wk.length}/${cv.target}</b><span>reps this week</span></div><div class="kpi"><b>${pct(one,l=>l.balance!=='asked')}</b><span>balanced or shared more (this month)</span></div>
+  <div class="kpi"><b>${pct(grpU,l=>l.early==='yes')}</b><span>unfamiliar groups: spoke early</span></div><div class="kpi"><b>${wk.filter(l=>l.who==='Stranger').length}</b><span>with strangers this week</span></div>
+  <div class="kpi"><b>${mo.filter(l=>l.length==='five'||l.length==='long').length}</b><span>5+ min conversations this month</span></div><div class="kpi"><b>${cv.log.filter(l=>l.mission).length}</b><span>side quests done</span></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logConvo">Log a conversation</button><button class="link" data-act="convoTarget">Weekly target: ${cv.target}</button></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>By type</h3>${whos.length?`<table><thead><tr><th>Who</th><th>Reps</th><th>Balanced+</th><th>Spoke early</th></tr></thead><tbody>${whos.map(w=>{const a=cv.log.filter(l=>(l.who||'–')===w);return `<tr><td><small>${esc(w)}</small></td><td><small>${a.length}</small></td><td><small>${pct(a.filter(l=>l.balance),l=>l.balance!=='asked')}</small></td><td><small>${isGroup(w)?pct(a.filter(l=>l.early),l=>l.early==='yes'):''}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No conversations logged yet.</p>'}</div>
+  <div class="card"><h3>Reps per week</h3><table><thead><tr>${weeks.map(w=>`<th style="text-align:center"><small>${fmtShort(w)}</small></th>`).join('')}</tr></thead><tbody><tr>${weeks.map(w=>{const n=cv.log.filter(l=>l.date>=w&&l.date<=addDays(w,6)).length;return `<td style="text-align:center;${n>=cv.target?'font-weight:600':''}"><small>${n}</small></td>`}).join('')}</tr></tbody></table>
+  <p class="muted" style="margin-top:6px"><small>Bold means target met. This shows volume, not quality: a rep counts whether or not it went well.</small></p></div></div>
+  <div class="card" style="margin-top:14px"><h3>Recent conversations</h3>
+  ${log.length?`<ul class="list">${log.slice(0,25).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.who||'')}</b>${l.where?' · '+esc(l.where):''} <span class="muted">· ${[l.date?fmtShort(l.date):'',ln[l.length],l.balance&&bn[l.balance],l.early&&en[l.early]].filter(Boolean).map(esc).join(' · ')}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
+  ${ms_?`<small class="muted">Side quest: ${esc(ms_[2])}</small><br>`:''}${l.tech?`<small class="muted">Tried: ${esc(tn[l.tech]||l.tech)}</small><br>`:''}${l.note?`<small>${esc(l.note)}</small>`:''}</li>`}).join('')}</ul>`:'<p class="muted">No reps yet. A "morning" to a stranger counts.</p>'}</div>`;
 }
 function convoForm(l,preset){formModal({title:l?'Edit conversation':'Log a conversation',values:l||{date:today(),who:'Stranger',length:'brief',tech:TECH[state.convo.focus%TECH.length].id,...(preset||{})},
-  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Who',type:'select',options:WHO},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
+  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Who',type:'select',options:WHO},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'early',label:'In a group: when did I join in?',type:'select',options:EARLY},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
   onSave(v){if(l) Object.assign(l,v);else{state.convo.log.push({id:uid(),mission:preset?.mission||'',...v});if(preset?.mission) state.convo.mission=null}},onDelete:l?()=>{state.convo.log=state.convo.log.filter(x=>x.id!==l.id)}:null})}
-function storyForm(s){formModal({title:s?s.title:'Story or opinion',values:s||{kind:'Story'},fields:[{k:'title',label:'Short title',req:1},{k:'kind',label:'Type',type:'select',options:['Story','Opinion']},{k:'body',label:'The gist (setting → problem → what happened → so what)',type:'textarea',rows:4}],
-  onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
-const VIEWS={sleep:sleepView,conversation:convoView};
-VIEWS.dashboard=()=>{
+function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Fresh topic',...(preset||{})},fields:[{k:'title',label:'Short title',req:1,ph:'e.g. The "would you rather" from Sam'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'The gist (for a story: setting → problem → what happened → so what)',type:'textarea',rows:3}],
+  onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),d:today(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
+function prioritiesView(){
+  return `<h2>Priorities</h2><div class="card"><div class="row"><h3 class="grow">Current priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
+  ${state.priorities.map(p=>`<details class="prio" open><summary style="color:var(--text)"><b>${esc(p.title)}</b> <span class="pill">${esc(p.type)}</span></summary>
+  <p style="margin-top:8px"><span class="muted">Why it matters:</span> ${esc(p.why)}</p><p><span class="muted">Progress looks like:</span> ${esc(p.progress)}</p><p><span class="muted">Next 3 months:</span> ${esc(p.focus)}</p><button class="link" data-act="editPrio" data-id="${p.id}">Edit</button></details>`).join('')}
+  <p class="muted" style="margin-top:10px"><small><b>Maintain, not develop:</b> ${esc(state.maintain)}<br><b>Optional / for enjoyment:</b> ${esc(state.optional)}</small> <button class="link" data-act="editMaint">Edit</button></p></div>`;
+}
+const VIEWS={sleep:sleepView,conversation:convoGuideView};
+VIEWS.today=()=>{
   const ws=weekStart(today());const t=today();
   const open=activeHabits().map(h=>({h,n:weekCount(ws,h.id)})).filter(x=>x.n<x.h.target);
   const reading=state.books.filter(b=>b.status==='Reading');
-  const lf=state.lookingForward.filter(x=>!x.date||x.date>=t).sort((a,b)=>(a.date||'9')>(b.date||'9')?1:-1);
+  const lf=state.lookingForward.filter(x=>!x.date||x.date>=t).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   const obs=observations(addDays(t,-60));
   const backupDays=state.meta.lastExport?Math.floor((Date.now()-state.meta.lastExport)/864e5):null;
   const needBackup=fileStatus!=='linked'&&Object.keys(state.checkins).length>=3&&(backupDays==null||backupDays>=7);
-  const lvl=state.confLevel;const lad=state.ladder.filter(x=>x.level===lvl);
-  const counts=id=>state.challengeLog.filter(c=>c.challengeId===id).length;
-  const sug=lad.slice().sort((a,b)=>counts(a.id)-counts(b.id))[parse(t).getDate()%Math.max(1,Math.min(2,lad.length))];
   return `${fileStatus==='paused'?`<div class="banner">Auto-backup to your file is paused, because the browser needs permission again. <button class="link" data-act="reconnect">Reconnect</button></div>`:''}
-  ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="exportJSON">Download backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
+  ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="shareBackup">Send backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
   <div class="grid g32"><div class="grid">${sleepCard()}${checkinCard()}</div>
-  <div class="grid">${WALK_RULE}
+  <div class="grid">${quickLogCard()}
+  <div class="card"><div class="row"><h3 class="grow">Habits today</h3><a class="link" href="#insights/habits">Week view →</a></div>
+  ${activeHabits().length?`<ul class="list">${activeHabits().map(h=>{const n=weekCount(ws,h.id),s=hstate(t,h.id);return `<li class="row"><button class="cell ${s}" data-act="cycle" data-d="${t}" data-h="${h.id}" title="Tap once for done, twice to skip, a third time to clear" aria-label="${esc(h.name)} today: ${s||'not marked'}">${s==='done'?'✓':s==='skip'?'–':''}</button><span class="grow">${esc(h.name)}</span><span class="muted">${n}/${h.target}</span></li>`}).join('')}</ul>`:'<p class="muted">No active habits.</p>'}
+  ${open.length?`<p class="muted" style="margin-top:8px"><small>Still open this week: ${open.map(x=>esc(x.h.name)+' ('+(x.h.target-x.n)+')').join(', ')}. Not doing them all is fine.</small></p>`:''}</div>
+  ${WALK_RULE}
+  ${practiceCard()}
+  ${talkPrepCard()}
   <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addLF">+ Add</button></div>
   ${lf.length?`<ul class="list">${lf.map(x=>`<li class="row"><span class="grow">${esc(x.text)}${x.date?` <span class="muted">· ${fmtShort(x.date)}</span>`:''}</span><button class="link" data-act="delLF" data-id="${x.id}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:'<p class="muted">Nothing planned yet. Having one thing to look forward to each week is worth more than it sounds.</p>'}</div>
-  <div class="card"><div class="row"><h3 class="grow">This week</h3><a class="link" href="#habits">Habits →</a></div>
-  ${activeHabits().length?`<ul class="list">${activeHabits().map(h=>{const n=weekCount(ws,h.id),s=hstate(t,h.id);return `<li class="row"><button class="cell ${s}" data-act="cycle" data-d="${t}" data-h="${h.id}" title="Today: tap to mark done, again to skip, again to clear" aria-label="${esc(h.name)} today: ${s||'not marked'}">${s==='done'?'✓':s==='skip'?'–':''}</button><span class="grow">${esc(h.name)}</span><span class="muted">${n}/${h.target}</span></li>`}).join('')}</ul>`:'<p class="muted">No active habits.</p>'}
-  ${open.length?`<p class="muted" style="margin-top:8px"><small>Still open: ${open.map(x=>esc(x.h.name)+' ('+(x.h.target-x.n)+')').join(', ')}. Not doing them all is fine.</small></p>`:''}</div>
-  ${sug?`<div class="card"><div class="row"><h3 class="grow">One small challenge</h3><a class="link" href="#confidence">Ladder →</a></div><p>${esc(sug.text)}</p><button class="btn small" data-act="logChallenge" data-id="${sug.id}">I did this</button></div>`:''}
-  ${reading.length?`<div class="card"><h3>Reading</h3><ul class="list">${reading.map(b=>`<li><b>${esc(b.title)}</b> <span class="muted">· ${esc(b.position||'no position noted')}</span> <button class="link" data-act="editBook" data-id="${b.id}">update</button></li>`).join('')}</ul></div>`:''}
-  ${obs.length?`<div class="card"><h3>Something to notice</h3><p>${obs[0]}</p><a class="link" href="#mood">More patterns →</a></div>`:''}
-  </div></div>
-  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Current priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
-  ${state.priorities.map(p=>`<details class="prio"><summary style="color:var(--text)"><b>${esc(p.title)}</b> <span class="pill">${esc(p.type)}</span></summary>
-  <p style="margin-top:8px"><span class="muted">Why it matters:</span> ${esc(p.why)}</p><p><span class="muted">Progress looks like:</span> ${esc(p.progress)}</p><p><span class="muted">Next 3 months:</span> ${esc(p.focus)}</p><button class="link" data-act="editPrio" data-id="${p.id}">Edit</button></details>`).join('')}
-  <p class="muted" style="margin-top:10px"><small><b>Maintain, not develop:</b> ${esc(state.maintain)}<br><b>Optional / for enjoyment:</b> ${esc(state.optional)}</small> <button class="link" data-act="editMaint">Edit</button></p></div>`;
+  ${reading.length?`<div class="card"><h3>Reading now</h3><ul class="list">${reading.map(b=>`<li><b>${esc(b.title)}</b> <span class="muted">· ${esc(b.position||'no position noted')}</span> <button class="link" data-act="editBook" data-id="${b.id}">update</button></li>`).join('')}</ul></div>`:''}
+  ${obs.length?`<div class="card"><h3>Something to notice</h3><p>${obs[0]}</p><a class="link" href="#insights/mood">More patterns →</a></div>`:''}
+  </div></div>`;
 };
 
 let moodMetric='mood',moodRange=30,moodLag=0;
@@ -899,13 +947,23 @@ VIEWS.development=()=>{
   <p class="muted" style="margin-top:8px"><small><b>Two at a time:</b> one for growth and one purely for enjoyment, taking the next of each kind from the top of the list. Drop a book that drags; that’s allowed. No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>`;
 };
 const WTYPES=[['win','Win / did something well'],['spoke','Spoke up with a view'],['advice','Asked for advice / had a coffee'],['update','Sent my weekly update'],['feedback','Asked for feedback'],['helped','Helped someone / shared something useful'],['owned','Took ownership of something'],['avoided','Noticed I was avoiding something']];
+function workStatsView(){
+  const w=state.work,ms=today().slice(0,7);const mo=w.log.filter(l=>(l.date||'').startsWith(ms));const cnt=t=>mo.filter(l=>l.type===t).length;
+  const tl=Object.fromEntries(WTYPES);const log=w.log.slice().sort((a,b)=>a.date<b.date?1:-1);
+  const months=[...Array(6)].map((_,i)=>{const d=parse(today().slice(0,7)+'-01');d.setMonth(d.getMonth()-5+i);return iso(d).slice(0,7)});
+  return `<h2>Work</h2><div class="card"><div class="kpis"><div class="kpi"><b>${cnt('win')}</b><span>wins this month</span></div><div class="kpi"><b>${cnt('spoke')}</b><span>times spoke up</span></div><div class="kpi"><b>${cnt('update')}</b><span>weekly updates sent</span></div><div class="kpi"><b>${cnt('advice')+cnt('feedback')}</b><span>advice / feedback asked</span></div><div class="kpi"><b>${w.avoid.filter(a=>a.status!=='Done').length}</b><span>things being avoided</span></div></div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="logWork">Log something</button><a class="link" href="#plan/work">Direction &amp; influence →</a></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Wins &amp; work log</h3><p class="muted"><small>Your evidence file. It feeds your end-of-rotation review, CV and interview answers, and it gives you "what I’m working on" stories.</small></p>
+  ${log.length?`<ul class="list">${log.slice(0,15).map(l=>`<li class="row"><span class="grow"><span class="pill">${esc(tl[l.type]||l.type)}</span> <span class="muted"><small>${l.date?fmtShort(l.date):''}</small></span><br><small>${esc(l.text||'')}</small></span><button class="link" data-act="editWork" data-id="${l.id}">edit</button></li>`).join('')}</ul>`:'<p class="muted"><small>Nothing yet. Even "asked a question in the toolbox talk" counts.</small></p>'}</div>
+  <div class="card"><h3>Last 6 months</h3><table><thead><tr><th></th>${months.map(m=>`<th style="text-align:center"><small>${parse(m+'-01').toLocaleDateString('en-GB',{month:'short'})}</small></th>`).join('')}</tr></thead><tbody>
+  ${WTYPES.filter(t=>t[0]!=='avoided').map(([id,l])=>`<tr><td><small>${esc(l)}</small></td>${months.map(m=>{const n=w.log.filter(x=>x.type===id&&(x.date||'').startsWith(m)).length;return `<td style="text-align:center" class="${n?'':'muted'}"><small>${n}</small></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
 VIEWS.work=()=>{
   const w=state.work,c=state.career,ms=today().slice(0,7);const mo=w.log.filter(l=>(l.date||'').startsWith(ms));const cnt=t=>mo.filter(l=>l.type===t).length;
   const tl=Object.fromEntries(WTYPES);const log=w.log.slice().sort((a,b)=>a.date<b.date?1:-1);
   const av=w.avoid.slice().sort((a,b)=>(a.status==='Done')-(b.status==='Done'));
   return `<h2>Work</h2>
   <div class="card"><p>Hiding away and being unsure of your direction feed each other: avoiding things keeps you unsure, and being unsure makes avoiding easier. The way out is <b>a stated direction plus small approach steps</b>. Becoming good at the job, and being seen to be, follows from that. Influence and confidence are mostly by-products of competence that people can see.</p>
-  <div class="kpis"><div class="kpi"><b>${cnt('win')}</b><span>wins this month</span></div><div class="kpi"><b>${cnt('spoke')}</b><span>times spoke up</span></div><div class="kpi"><b>${cnt('update')}</b><span>weekly updates sent</span></div><div class="kpi"><b>${cnt('advice')+cnt('feedback')}</b><span>advice / feedback asked</span></div><div class="kpi"><b>${w.avoid.filter(a=>a.status!=='Done').length}</b><span>things being avoided</span></div></div>
+  
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logWork">Log something</button></div></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Direction</h3>
   ${bindField('work.direction','Where I’m heading (one line, provisional is fine)',2,'e.g. Into OT / industrial cyber security, starting with the Automation & OT Cyber rotation')}
@@ -915,7 +973,7 @@ VIEWS.work=()=>{
   <div class="card"><div class="row"><h3 class="grow">Approach, don’t avoid</h3><button class="btn small" data-act="addAvoid">+ Add</button></div>
   <p class="muted"><small>Avoidance gives short-term relief and long-term stuckness. For each thing you’re putting off, write the <b>smallest first step</b>, small enough to do today in under 15 minutes. Noticing avoidance is the skill. It isn’t a failure.</small></p>
   ${av.length?`<ul class="list">${av.map(a=>`<li class="row"><span class="grow"><button class="link" data-act="editAvoid" data-id="${a.id}"><b>${esc(a.text)}</b></button> <span class="pill">${esc(a.status||'Avoiding')}</span><br><small><span class="muted">First step:</span> ${esc(a.step||'—')}</small></span></li>`).join('')}</ul>`:'<p class="muted"><small>Examples: asking for the rotation conversation · the NCR you’ve been sitting on · booking time with a senior engineer · volunteering to present.</small></p>'}</div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Influence at work</h3>
+  <div style="margin-top:14px"><div class="card"><h3>Influence at work</h3>
   <ol class="steps">
   <li><b>Say what you want, even provisionally.</b> People can only back what they know about.</li>
   <li><b>Be visible weekly.</b> Send your manager three lines: done, next, one idea or risk.</li>
@@ -925,8 +983,7 @@ VIEWS.work=()=>{
   <li><b>Become "the person who knows X".</b> OT networking and cyber on site is a gap you could own.</li>
   <li><b>Close loops in writing.</b> Summarise agreements after meetings.</li></ol>
   <p class="muted"><small>Cialdini’s seven principles (reciprocity, commitment & consistency, social proof, authority, liking, scarcity, unity) explain why people say yes. Use them as a lens for being clearer and more generous, not as tricks. Relevant Conversation techniques: <i>Having a point of view</i>, <i>Empathic statements</i>, <i>Say the thought</i>.</small></p></div>
-  <div class="card"><h3>Wins &amp; work log</h3><p class="muted"><small>Your evidence file. It feeds your end-of-rotation review, CV and interview answers, and it gives you "what I’m working on" stories.</small></p>
-  ${log.length?`<ul class="list">${log.slice(0,15).map(l=>`<li class="row"><span class="grow"><span class="pill">${esc(tl[l.type]||l.type)}</span> <span class="muted"><small>${l.date?fmtShort(l.date):''}</small></span><br><small>${esc(l.text||'')}</small></span><button class="link" data-act="editWork" data-id="${l.id}">edit</button></li>`).join('')}</ul>`:'<p class="muted"><small>Nothing yet. Even "asked a question in the toolbox talk" counts.</small></p>'}</div></div>
+  </div>
   <div class="card" style="margin-top:14px"><h3>Career (lightweight, since your full plan lives elsewhere)</h3>
   <div class="grid g2"><div>${bindField('career.objectives','Current professional objectives',3,'e.g. Secure the Automation & OT Cyber rotation; lead one risk review end to end')}${bindField('career.skills','Skills I’m developing',2,'e.g. industrial networking, IEC 62443, SQL, presenting to seniors')}</div>
   <div><div class="row"><h4 class="grow" style="margin-top:0">Courses, projects, experience, resources</h4><button class="btn small" data-act="addCareer">+ Add</button></div>
@@ -1065,7 +1122,7 @@ const ACT={
   toggleFactor(el){const c=cur();c.factors=c.factors||[];const f=el.dataset.f;const i=c.factors.indexOf(f);i>=0?c.factors.splice(i,1):c.factors.push(f);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);cleanDay(ciDate);save()},
   hideProto(){cur().protoHidden=true;$('#protoBox').innerHTML='';save()},
   ciPrev(){ciDate=addDays(ciDate,-1);render()},ciNext(){if(ciDate<today()){ciDate=addDays(ciDate,1);render()}},
-  editDay(el){ciDate=el.dataset.d;location.hash='dashboard';if(tab==='dashboard') render()},
+  editDay(el){ciDate=el.dataset.d;if(tab==='today') render();else location.hash='today'},
   protocol(){const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="dialog"><h3>When things feel hard</h3>${PROTOCOL}<div class="row end"><button class="btn" data-act="logWalk">Log a walk</button><button class="btn primary" data-act="closeModal">Close</button></div></div>`;m.hidden=false},
   logWalk(){const c=state.checkins[today()]||{};formModal({title:'Walk',intro:'<p class="muted"><small>Optional: rate your mood before and after. Over time this shows whether walks actually help <i>you</i>.</small></p>',
     fields:[{k:'date',label:'Date',type:'date',def:today()},{k:'before',label:'Mood before (1–5)',type:'select',options:opts15,num:1},{k:'after',label:'Mood after (1–5)',type:'select',options:opts15,num:1},{k:'note',label:'Note',ph:'optional'}],
@@ -1081,6 +1138,7 @@ const ACT={
     $$('[data-act="setEvening"]').forEach(b=>{const on=b.dataset.v===c.evening;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});cleanDay(ciDate);save()},
   addExp(){expForm()},editExp(el){expForm(state.experiments.find(e=>e.id===el.dataset.id))},
   logConvo(){convoForm()},
+  addTopic(){storyForm()},
   addThread(){threadForm()},editThread(el){threadForm(state.identity.threads.find(x=>x.id===el.dataset.id))},
   addAdv(){advForm()},editAdv(el){advForm(state.identity.adventures.find(x=>x.id===el.dataset.id))},
   advStory(el){const a=state.identity.adventures.find(x=>x.id===el.dataset.id);a.storied=true;storyForm();setTimeout(()=>{const f=$('#mform [name="title"]');if(f) f.value=a.title},0)},
@@ -1162,13 +1220,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);save()}});
 
 /* ---------- render ---------- */
-let tab=(location.hash.slice(1)||'dashboard');if(!VIEWS[tab]) tab='dashboard';
+const NAV=[['today','Today'],['insights','Insights'],['review','Review'],['plan','Plan'],['data','Data']];
+const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['conversations','Conversations'],['work','Work']],
+  plan:[['priorities','Priorities'],['talk','Conversation'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
+const ROUTES={today:()=>VIEWS.today(),'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,
+  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
+const ALIASES={dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
+const resolveTab=h=>{h=ALIASES[h]||h;return ROUTES[h]?h:'today'};
+let tab=resolveTab(location.hash.slice(1));
+$('#nav').innerHTML=NAV.map(([id,l])=>`<a href="#${id}" data-tab="${id}">${l}</a>`).join('');
 function render(){
-  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
-  $('#view').innerHTML=VIEWS[tab]();drawLine();drawHeat();drawSleep();
+  const top=tab.split('/')[0];
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===top));
+  const sub=SUB[top]?`<div class="subnav">${SUB[top].map(([id,l])=>`<a href="#${top}/${id}" class="${tab===top+'/'+id?'on':''}">${l}</a>`).join('')}</div>`:'';
+  $('#view').innerHTML=sub+ROUTES[tab]();drawLine();drawHeat();drawSleep();
   const p=$('#persist');if(p&&navigator.storage?.persisted) navigator.storage.persisted().then(ok=>p.textContent=ok?'Browser storage marked persistent.':'Browser storage not marked persistent, so the browser could evict it under storage pressure. Keep backups.');
 }
-window.addEventListener('hashchange',()=>{tab=location.hash.slice(1)||'dashboard';if(!VIEWS[tab]) tab='dashboard';render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{tab=resolveTab(location.hash.slice(1));render();scrollTo(0,0)});
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawLine,150)});
 if(!localStorage.getItem(KEY)) save();
 navigator.storage?.persist?.();

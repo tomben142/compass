@@ -784,7 +784,11 @@ const MISSIONS=[
  ['m27','Medium','In a group you don’t know, say something in the first three minutes.'],
  ['m28','Easy','Turn one what-question into a why-question today.'],
  ['m29','Medium','Bring a fresh topic from your talk bank into a conversation.'],
- ['m30','Bold','Introduce two people who don’t know each other, and tell each why they’d get on.']
+ ['m30','Bold','Introduce two people who don’t know each other, and tell each why they’d get on.'],
+ ['m31','Easy','Before walking into a room or meeting, do the 30-second reset.'],
+ ['m32','Easy','Hold eye contact until you’ve finished your sentence, three times today.'],
+ ['m33','Medium','Go to something you don’t feel like, stay 45 minutes, then log expected vs actual enjoyment.'],
+ ['m34','Medium','When someone makes a joke, play along and add to it instead of judging it.']
 ];
 const WHO=['Stranger','New acquaintance','Group I don’t know','Group I know','Someone I’m interested in','Work / professional'];
 const LEN=[['brief','A few exchanges'],['few','A couple of minutes'],['five','5–15 minutes'],['long','15+ minutes']];
@@ -817,6 +821,7 @@ function practiceCard(){
   const lad=state.ladder.filter(x=>x.level===state.confLevel);const counts=id=>state.challengeLog.filter(c=>c.challengeId===id).length;
   const sug=lad.slice().sort((a,b)=>counts(a.id)-counts(b.id))[parse(today()).getDate()%Math.max(1,Math.min(2,lad.length))];
   return `<div class="card"><div class="row"><h3 class="grow">Practice</h3><a class="link" href="#plan/talk">Guide →</a></div>
+  <p style="margin-bottom:6px"><small><span class="muted">Before you go in:</span> phone away, shoulders down, think of someone you like, eyebrow flash. <a class="link" href="#plan/presence">Presence →</a></small></p>
   <p style="margin-bottom:6px"><small><span class="muted">This week’s focus:</span> <b>${esc(t.name)}</b>. ${t.practise}</small></p>
   ${m?`<p style="margin-bottom:6px"><small><span class="muted">Side quest (${m[1]}):</span> ${esc(m[2])}</small></p><div class="row" style="margin-bottom:8px"><button class="btn small primary" data-act="missionDone">Done: log it</button><button class="btn small" data-act="drawMission" data-lv="${m[1]}">Swap</button><button class="link" data-act="dropMission">Drop</button></div>`
   :`<div class="row" style="margin-bottom:8px"><small class="muted">Draw a side quest:</small>${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}
@@ -894,7 +899,7 @@ function convoStatsView(){
   return `<h2>Conversations</h2>
   <div class="card"><div class="kpis"><div class="kpi"><b>${wk.length}/${cv.target}</b><span>reps this week</span></div><div class="kpi"><b>${pct(one,l=>l.balance!=='asked')}</b><span>balanced or shared more (this month)</span></div>
   <div class="kpi"><b>${pct(grpU,l=>l.early==='yes')}</b><span>unfamiliar groups: spoke early</span></div><div class="kpi"><b>${wk.filter(l=>l.who==='Stranger').length}</b><span>with strangers this week</span></div>
-  <div class="kpi"><b>${mo.filter(l=>l.length==='five'||l.length==='long').length}</b><span>5+ min conversations this month</span></div><div class="kpi"><b>${cv.log.filter(l=>l.mission).length}</b><span>side quests done</span></div></div>
+  <div class="kpi"><b>${mo.filter(l=>l.length==='five'||l.length==='long').length}</b><span>5+ min conversations this month</span></div><div class="kpi"><b>${cv.log.filter(l=>l.mission).length}</b><span>side quests done</span></div><div class="kpi"><b>${pct(cv.log.filter(l=>l.expect&&l.enjoy),l=>+l.enjoy>+l.expect)}</b><span>enjoyed more than expected</span></div></div>
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logConvo">Log a conversation</button><button class="link" data-act="convoTarget">Weekly target: ${cv.target}</button></div></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>By type</h3>${whos.length?`<table><thead><tr><th>Who</th><th>Reps</th><th>Balanced+</th><th>Spoke early</th></tr></thead><tbody>${whos.map(w=>{const a=cv.log.filter(l=>(l.who||'–')===w);return `<tr><td><small>${esc(w)}</small></td><td><small>${a.length}</small></td><td><small>${pct(a.filter(l=>l.balance),l=>l.balance!=='asked')}</small></td><td><small>${isGroup(w)?pct(a.filter(l=>l.early),l=>l.early==='yes'):''}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No conversations logged yet.</p>'}</div>
   <div class="card"><h3>Reps per week</h3><table><thead><tr>${weeks.map(w=>`<th style="text-align:center"><small>${fmtShort(w)}</small></th>`).join('')}</tr></thead><tbody><tr>${weeks.map(w=>{const n=cv.log.filter(l=>l.date>=w&&l.date<=addDays(w,6)).length;return `<td style="text-align:center;${n>=cv.target?'font-weight:600':''}"><small>${n}</small></td>`}).join('')}</tr></tbody></table>
@@ -903,11 +908,11 @@ function convoStatsView(){
     const rows=Object.values(g).sort((a,b)=>b.last.localeCompare(a.last));
     return rows.length?`<table><thead><tr><th>With</th><th>Conversations</th><th>Last</th><th>Balanced+</th></tr></thead><tbody>${rows.slice(0,20).map(r=>`<tr><td><small><b>${esc(r.name)}</b> <span class="muted">${esc(r.who||'')}</span></small></td><td><small>${r.n}</small></td><td><small>${r.last?fmtShort(r.last):''}</small></td><td><small>${r.bal.length?Math.round(r.bal.filter(x=>x!=='asked').length/r.bal.length*100)+'%':'–'}</small></td></tr>`).join('')}</tbody></table>`:'<p class="muted"><small>Fill in "With" when you log a conversation, and your conversations with each person or group are grouped here.</small></p>'})()}</div>
   <div class="card" style="margin-top:14px"><h3>Recent conversations</h3>
-  ${log.length?`<ul class="list">${log.slice(0,25).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.with||l.who||'')}</b>${l.with?' · '+esc(l.who||''):''}${l.where?' · '+esc(l.where):''} <span class="muted">· ${[l.date?fmtShort(l.date):'',ln[l.length],l.balance&&bn[l.balance],l.early&&en[l.early]].filter(Boolean).map(esc).join(' · ')}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
+  ${log.length?`<ul class="list">${log.slice(0,25).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.with||l.who||'')}</b>${l.with?' · '+esc(l.who||''):''}${l.where?' · '+esc(l.where):''} <span class="muted">· ${[l.date?fmtShort(l.date):'',ln[l.length],l.balance&&bn[l.balance],l.early&&en[l.early],l.enjoy?'enjoyed '+l.enjoy+'/5'+(l.expect?' (expected '+l.expect+')':''):''].filter(Boolean).map(esc).join(' · ')}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
   ${ms_?`<small class="muted">Side quest: ${esc(ms_[2])}</small><br>`:''}${l.tech?`<small class="muted">Tried: ${esc(tn[l.tech]||l.tech)}</small><br>`:''}${l.note?`<small>${esc(l.note)}</small>`:''}</li>`}).join('')}</ul>`:'<p class="muted">No reps yet. A "morning" to a stranger counts.</p>'}</div>`;
 }
 function convoForm(l,preset){formModal({title:l?'Edit conversation':'Log a conversation',values:l||{date:today(),who:'Stranger',length:'brief',tech:TECH[state.convo.focus%TECH.length].id,...(preset||{})},
-  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Type',type:'select',options:WHO},{k:'with',label:'With (a person, or a group’s name)',ph:'e.g. Sam, or Tuesday climbers',list:withOptions()},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'early',label:'In a group: when did I join in?',type:'select',options:EARLY},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
+  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Type',type:'select',options:WHO},{k:'with',label:'With (a person, or a group’s name)',ph:'e.g. Sam, or Tuesday climbers',list:withOptions()},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'expect',label:'How much did I expect to enjoy it? (1–5)',type:'select',options:[['','–'],...[1,2,3,4,5].map(v=>[v,String(v)])],num:1},{k:'enjoy',label:'How much did I actually enjoy it? (1–5)',type:'select',options:[['','–'],...[1,2,3,4,5].map(v=>[v,String(v)])],num:1},{k:'early',label:'In a group: when did I join in?',type:'select',options:EARLY},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
   onSave(v){if(l) Object.assign(l,v);else{state.convo.log.push({id:uid(),mission:preset?.mission||'',...v});if(preset?.mission) state.convo.mission=null}addWith(v)},onDelete:l?()=>{state.convo.log=state.convo.log.filter(x=>x.id!==l.id)}:null})}
 const NAME_INT=[1,3,7,21,60];
 let revealed=new Set();
@@ -999,6 +1004,63 @@ function nothingView(){
   <div class="card" style="margin-top:14px"><h3>Answering "How’s your day / week?"</h3>${ANSWER_SHAPE}
   <p><small><b>On a bad day:</b> give it one honest line, then move on. "Bit of a stressful one, presentation later" is fine. A list of everything that’s going wrong is the thing to avoid. Choosing what to say isn’t hiding how you feel; it’s picking the right amount for the moment.</small></p>
   ${dr.length?`<h4>Your recent answers</h4><ul class="list">${dr.map(d=>`<li><small class="muted">${esc(d.q)} · ${fmtShort(d.date)}</small><br><small>${esc(d.answer||'(said out loud)')}</small></li>`).join('')}</ul>`:''}</div>`;
+}
+function presenceView(){
+  const logs=state.convo.log.filter(l=>l.expect&&l.enjoy);const better=logs.filter(l=>+l.enjoy>+l.expect).length,same=logs.filter(l=>+l.enjoy===+l.expect).length;
+  return `<h2>Presence &amp; mood</h2>
+  <div class="card"><p>Body language mostly <b>follows your inner state</b> (Cabane). Forcing a posture while you’re fed up looks forced, and people read the mismatch. So this page works in that order: <b>reset the state first</b>, then a few signals to check, then how to enjoy socialising when you’re not in the mood. On a flat day, the aim isn’t to look upbeat. It’s to stop <i>accidentally</i> signalling "go away".</p>
+  ${logs.length?`<div class="kpis"><div class="kpi"><b>${Math.round(better/logs.length*100)}%</b><span>conversations enjoyed more than expected</span></div><div class="kpi"><b>${Math.round(same/logs.length*100)}%</b><span>about as expected</span></div><div class="kpi"><b>${logs.length}</b><span>with a prediction</span></div></div>`:'<p class="muted"><small>Log "expected" and "actual" enjoyment with your conversations, and your own evidence on whether your mood predicts the night will build up here.</small></p>'}</div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>30-second reset before you walk in</h3><ol class="steps">
+  <li><b>Phone away</b>, in a pocket and not in your hand.</li>
+  <li><b>Shoulders down, one slow breath out.</b> A long exhale is the quickest way to settle.</li>
+  <li><b>Think of someone you like</b> for a few seconds. Cabane’s warmth trick: the feeling shows in your eyes and smile, and it can’t be faked any other way.</li>
+  <li><b>Pick one person to greet first</b>, with an eyebrow flash and a real hello.</li>
+  <li><b>Decide your first warm line</b>, even if it’s "Good to see you, how’s the week been?"</li></ol>
+  <p class="muted"><small>It works before meetings too. That’s where work moods leak most.</small></p></div>
+  <div class="card"><h3>Foe signals to watch on flat days</h3>
+  <p><small>These are the things that make people back off, usually without you realising you’re doing them (Schafer):</small></p><ul class="list">
+  <li><small><b>Resting frown or flat face</b>, especially when listening. Soften your eyes and let a small smile happen.</small></li>
+  <li><small><b>Body or feet turned away</b>, angled towards the door. Turn your torso to face them.</small></li>
+  <li><small><b>Arms crossed plus looking around</b>, which together read as "I’m not here".</small></li>
+  <li><small><b>Phone in hand</b>, or glancing at it.</small></li>
+  <li><small><b>Short, flat answers</b> with no question back. Answer +1 fixes this.</small></li>
+  <li><small><b>Sighs and eye-rolls</b> about work, even jokingly. They come across as general negativity.</small></li></ul></div></div>
+  <div class="card" style="margin-top:14px"><h3>Body language principles</h3>
+  <div class="grid g2"><div><h4>Face &amp; eyes</h4><ul class="list">
+  <li><small><b>Eyebrow flash and a genuine smile</b> on greeting are the strongest friend signals (Schafer). A real smile reaches the eyes. If you can’t produce one, a softened face is better than a forced grin.</small></li>
+  <li><small><b>Eye contact:</b> hold it while you finish your sentence and while they speak, and look away naturally between thoughts. Staring reads as a challenge.</small></li>
+  <li><small><b>Warm eyes beat a big smile</b> (Cabane): relax the muscles around your eyes, as if you’re looking at someone you like.</small></li></ul>
+  <h4>Body</h4><ul class="list">
+  <li><small><b>Face people with your torso and feet.</b> Feet tend to point where attention really is.</small></li>
+  <li><small><b>Open and relaxed:</b> uncrossed, hands visible, taking up normal space.</small></li>
+  <li><small><b>A slight lean in</b> when interested, and a slight <b>head tilt</b> when listening. Both are friend signals (Schafer).</small></li>
+  <li><small><b>Stillness reads as confidence</b> (Cabane): fewer fidgets, slower movements, and less rapid nodding.</small></li></ul></div>
+  <div><h4>Voice</h4><ul class="list">
+  <li><small><b>Slow down and pause.</b> Rushing signals nerves, and a pause signals that you’re comfortable.</small></li>
+  <li><small><b>Let statements end on a lower note</b> (Cabane). Rising at the end turns statements into requests for approval.</small></li>
+  <li><small><b>Vary your tone</b> when telling something. A flat voice makes good content sound boring.</small></li></ul>
+  <h4>Listening &amp; matching</h4><ul class="list">
+  <li><small><b>Wait a beat before replying</b> (Cabane). It shows you heard them rather than waiting for your turn.</small></li>
+  <li><small><b>Match their energy, pace and volume</b> (Duhigg). Quiet with quiet people, lively with lively ones. Rapport looks like matching.</small></li>
+  <li><small><b>Mirroring happens naturally</b> when you’re genuinely engaged (Schafer calls it isopraxism). Don’t copy movements deliberately, because people notice.</small></li></ul>
+  <p class="muted"><small>"Power posing" changing your hormones didn’t hold up in later research. Posture may shift how you feel a little, but presence and warmth matter far more.</small></p></div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Laughing more without faking it</h3>
+  <p><small>Most laughter isn’t about jokes. Robert Provine’s research found that most laughs follow perfectly ordinary lines ("see you later", "I know!"). Laughter is mainly a signal of <b>"I’m with you, I’m relaxed"</b>. Duhigg’s point is about matching and connection, not about finding everything hilarious.</small></p><ul class="list">
+  <li><small><b>You don’t have to laugh at things that aren’t funny.</b> A smile at the <i>attempt</i>, or a warm "ha", is honest. You’re appreciating the person, not rating the joke.</small></li>
+  <li><small><b>Play along instead of judging.</b> Add to the bit ("and then he’ll…"). Building on someone’s humour connects more than laughing at it.</small></li>
+  <li><small><b>Laughter follows relaxation, not effort.</b> You laugh easily with people you know because you’re comfortable, not because they’re funnier. The reset and the familiarity are what make it happen.</small></li>
+  <li><small><b>Notice "evaluation mode".</b> If you catch yourself grading the joke or the conversation, switch to noticing the person instead.</small></li>
+  <li><small><b>Bring your own lightness.</b> Tease the situation and laugh at your own mishaps. That gives everyone permission to be light.</small></li>
+  <li><small>Don’t laugh at unkind jokes. A neutral face is a fine answer.</small></li></ul></div>
+  <div class="card"><h3>When you’re not in the mood</h3><ul class="list">
+  <li><small><b>Mood often follows action rather than coming first.</b> Waiting to feel like it usually means not going. Go for a set time ("one hour, then I decide") and judge it afterwards.</small></li>
+  <li><small><b>Your predictions are probably too gloomy.</b> In Epley &amp; Schroeder’s study, commuters expected talking to a stranger to be worse than sitting alone, but reported a better journey when they did it. Log expected vs actual enjoyment and collect your own evidence.</small></li>
+  <li><small><b>When it’s dull, change the topic, not the person.</b> Topics are often boring, but people rarely are. Move to why, what they’re excited about, or what they’d rather be doing.</small></li>
+  <li><small><b>Choose settings that do the work.</b> Climbing, a quiz or a walk need less talk than a pub table. On flat days, pick activity-based plans.</small></li>
+  <li><small><b>Tired, or avoiding?</b> Ask: "Would I feel relieved, or regret it?" If you’re genuinely depleted, rest without guilt. If it’s avoidance, go for 45 minutes.</small></li>
+  <li><small><b>One honest line is allowed:</b> "Work’s been a grind, so I’m glad to be out." Then switch to a thread with energy, like climbing or the trip.</small></li></ul></div></div>
+  <div class="card" style="margin-top:14px"><h3>When work is getting you down</h3>
+  <p><small>It will show. That’s normal, and you don’t need to hide it completely. Two levers: <b>deal with the cause</b> (the <a class="link" href="#plan/work">Work</a> page: a stated direction, plus the smallest first step on whatever you’re avoiding), and <b>contain it socially</b>: one honest line, then move to threads where you have energy. Do the 30-second reset before meetings, because that’s where foe signals cost you most. If low mood at work persists for weeks, that’s worth raising with your manager or the grad scheme lead. It’s useful information, not a weakness.</small></p></div>`;
 }
 function prioritiesView(){
   return `<h2>Priorities</h2><div class="card"><div class="row"><h3 class="grow">Current priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
@@ -1455,9 +1517,9 @@ window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer
 /* ---------- render ---------- */
 const NAV=[['today','Today'],['insights','Insights'],['review','Review'],['plan','Plan'],['data','Data']];
 const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['conversations','Conversations'],['work','Work'],['progress','Progress']],
-  plan:[['priorities','Priorities'],['talk','Conversation'],['nothing','Nothing to say?'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
+  plan:[['priorities','Priorities'],['talk','Conversation'],['nothing','Nothing to say?'],['presence','Presence & mood'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
 const ROUTES={today:()=>VIEWS.today(),'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':progressView,
-  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
+  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/presence':presenceView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
 const ALIASES={dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
 const resolveTab=h=>{h=ALIASES[h]||h;return ROUTES[h]?h:'today'};
 let tab=resolveTab(location.hash.slice(1));

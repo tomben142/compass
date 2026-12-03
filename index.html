@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compass — personal development</title>
-<meta name="theme-color" content="#191919">
+<meta name="theme-color" content="#161c24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,18 +13,18 @@
 <style>
 :root{
   color-scheme: light;
-  --bg:#f6f6f4; --surface:#ffffff; --surface-2:#f0f0ed; --line:#e3e3df;
-  --text:#191919; --muted:#666666; --accent:#2370cd; --accent-soft:#e8f1fc;
-  --pos:#257de0; --neg:#ec4647; --warm:#fff6e6; --warm-line:#f2d9a6;
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5; --line:#dde3ea;
+  --text:#1a2230; --muted:#5b6676; --accent:#2a5fa8; --accent-soft:#e6edf7; --accent-2:#2e7a71;
+  --pos:#257de0; --neg:#ec4647; --warm:#fbf6ec; --warm-line:#e6d4ad; --shadow:0 1px 2px rgba(16,24,40,.05);
   --avg:#257de0; --dot:#9c9c9c;
   --heat-0:#ecece8; --h1:#cce3fd; --h2:#9dc8f7; --h3:#519ced; --h4:#2370cd; --h5:#0f4a96;
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --bg:#121212; --surface:#191919; --surface-2:#232323; --line:#303030;
-    --text:#efefef; --muted:#9c9c9c; --accent:#519ced; --accent-soft:#16263a;
-    --pos:#338ced; --neg:#eb6263; --warm:#272114; --warm-line:#5a4a25;
+    --bg:#0f141a; --surface:#161c24; --surface-2:#1e2630; --line:#2a3441;
+    --text:#e6ebf1; --muted:#93a0b0; --accent:#5b9be0; --accent-soft:#1a2a3e; --accent-2:#62b3a7;
+    --pos:#338ced; --neg:#eb6263; --warm:#211d15; --warm-line:#4a3e25; --shadow:none;
     --avg:#338ced; --dot:#777777;
     --heat-0:#262626; --h1:#0e3d7e; --h2:#1757ac; --h3:#2370cd; --h4:#519ced; --h5:#9dc8f7;
   }
@@ -125,13 +125,26 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
   main{padding:12px 10px 60px}.card{padding:12px}
   .cell{width:30px;height:30px}.hgrid td.c,.hgrid th.c{width:32px;padding:3px 1px}
   .hgrid .min{display:none}.savestate{max-width:55%;text-align:right}}
+/* calmer, more structured look */
+header{box-shadow:var(--shadow)}
+.brand{color:var(--accent)}
+nav a.on{color:var(--accent)}
+h2{display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--accent)}
+.card{box-shadow:var(--shadow)}
+.card h3{letter-spacing:.1px}
+.ghead{color:var(--accent-2);font-weight:600}
+.kpi{border-left:3px solid var(--accent);border-radius:8px}
+.pill{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.btn.primary{box-shadow:var(--shadow)}
+.steps li::marker{color:var(--accent);font-weight:600}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <header>
-  <div class="hwrap"><span class="brand">Compass</span><a id="gradechip" class="pill" href="#insights/progress" style="text-decoration:none" title="Your grade and points"></a><span class="savestate" id="savestate"></span></div>
+  <div class="hwrap"><span class="brand">Compass</span><span class="savestate" id="savestate"></span></div>
   <nav id="nav"></nav>
 </header>
 <main id="view"></main>
@@ -186,6 +199,14 @@ const FACTORS_V8=[
  ...F('Body & space',[['outdoors','Time outdoors / daylight'],['nap','Nap'],['atewell','Ate well'],['junk','Junk / skipped meals'],['nobreakfast','Skipped breakfast'],['dehydrated','Not much water'],['alcohol','Alcohol'],['unwell','Unwell'],['untidy','Space was untidy']]),
  ...F('Work',[['productive','Productive work'],['frustrating','Frustrating work'],['workpeople','Good work interaction'],['valued','Felt useful / appreciated'],['learned','Learned something'],['nodirection','Lacked direction'],['longday','Long / heavy day']]),
  ...F('Private',[['sex','Sex'],['mast','Masturbated'],['porn','Watched porn']])];
+const FACTORS_V9=[
+ ...F('People',[['social','Socialised'],['opened','Opened up / expressed myself'],['drained','Draining interaction'],['alonenot','Lonely / left out']]),
+ ...F('Mind',[['overthought','Overthinking'],['compared','Compared myself to others'],['selfcrit','Self-critical'],['scrolling','Lots of scrolling / social media']]),
+ ...F('Good things',[['followed','Followed through on something'],['lookforward','Something to look forward to'],['relaxed','Proper relaxation'],['hobby','Hobby / creative'],['explore','Explored somewhere new']]),
+ ...F('Body & space',[['outdoors','Time outdoors / daylight'],['nap','Nap'],['atewell','Ate well'],['junk','Junk or skipped meals'],['dehydrated','Not much water'],['alcohol','Alcohol'],['unwell','Unwell'],['untidy','Space was untidy']]),
+ ...F('Work',[['productive','Productive work'],['frustrating','Frustrating work'],['valued','Felt useful / appreciated'],['learned','Learned something'],['nodirection','Lacked direction'],['longday','Long / heavy day']]),
+ ...F('Private',[['sex','Sex'],['mast','Masturbated'],['porn','Watched porn']])];
+const MAP_V9={friends:'social',housemates:'social',newpeople:'social',included:'social',workpeople:'social',perceived:'overthought',excluded:'alonenot',nobreakfast:'junk'};
 const REMOVED_V8=['event','alonechoice','gym','climb','run','walk','sleepgood','sleepbad','reading','spanish'];
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);
 DEFAULT_FACTORS.push(...NEW_FACTORS);
@@ -293,6 +314,14 @@ function migrate(s){
     (s.lookingForward||[]).forEach(x=>{if(!s.identity.adventures.some(a=>a.id===x.id)) s.identity.adventures.push({id:x.id,title:x.text,type:'Event',status:'Planned',date:x.date||'',notes:''})});
     s.lookingForward=[];s.meta.seenBadges=s.meta.seenBadges||[];s.version=8;
   }
+  if(s.version<9){
+    const known=new Set([...FACTORS_V9,...FACTORS_V8,...DEFAULT_FACTORS].map(f=>f.id));
+    const custom=s.factorDefs.filter(f=>!known.has(f.id));
+    s.factorDefs=[...FACTORS_V9.map(f=>({...f})),...custom];
+    Object.values(s.checkins).forEach(c=>{if(c.factors) c.factors=[...new Set(c.factors.map(f=>MAP_V9[f]||f))]});
+    Object.keys(MAP_V9).forEach(id=>{s.deleted[id]=s.deleted[id]||Date.now()});
+    s.version=9;
+  }
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -311,9 +340,9 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:8,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:9,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
- factorDefs:FACTORS_V8.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
+ factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
 
 /* ---------- persistence ---------- */
@@ -327,7 +356,6 @@ function load(){
 let saveTimer=null,fileHandle=null,fileStatus='none';
 function save(){
   state.meta.savedAt=Date.now();
-  try{checkProgress()}catch(e){console.warn(e)}
   try{localStorage.setItem(KEY,JSON.stringify(state));setSaved('Saved on this device')}
   catch(e){setSaved('NOT SAVED — storage full or blocked. Export a backup now.');}
   if(fileHandle) writeFileSoon();
@@ -730,7 +758,7 @@ function practiceCard(){
 }
 function quickLogCard(){
   const b=(act,label)=>`<button class="btn small" data-act="${act}">${label}</button>`;
-  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('addPerson','👤 Person')}</div></div>`;
+  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}</div></div>`;
 }
 function convoGuideView(){
   const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
@@ -781,7 +809,7 @@ function convoGuideView(){
   <li><b>Say it back straight away:</b> "Nice to meet you, Sam." Most names are lost in the first five seconds because you’re thinking about what to say next.</li>
   <li><b>Use it once more</b> before the conversation ends.</li>
   <li><b>Link it to something:</b> Sam who sails, Priya from the pub quiz.</li>
-  <li><b>Log it</b> in the conversation log (Names field). Compass then quizzes you the next day, after 3 days, a week, three weeks and two months. That spacing is what makes names stick.</li>
+  <li><b>Log it:</b> put their name in the conversation’s “With” field, or add extra names in Plan › Confidence › People. Compass then quizzes you the next day, after 3 days, a week, three weeks and two months. That spacing is what makes names stick.</li>
   <li><b>If you’ve forgotten, ask:</b> "Remind me of your name?" It’s far better than avoiding them.</li></ol></div>
   <div class="card" style="margin-top:14px"><h3>All techniques</h3>${TECH.map((x,i)=>`<details><summary style="color:var(--text)">${i+1}. ${esc(x.name)}</summary><p style="margin-top:6px">${x.idea}</p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p><button class="link" data-act="setFocus" data-i="${i}">Make this week’s focus</button></details>`).join('')}</div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Reading</h3><ul class="list">${recs.map(([ti,au,why])=>`<li class="row"><span class="grow"><b>${esc(ti)}</b> <span class="muted">· ${esc(au)}</span><br><small>${esc(why)}</small></span>${have.has(ti.toLowerCase())?'<span class="pill">on list</span>':`<button class="btn small" data-act="addRec" data-t="${esc(ti)}" data-a="${esc(au)}">+ List</button>`}</li>`).join('')}</ul>
@@ -805,15 +833,20 @@ function convoStatsView(){
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>By type</h3>${whos.length?`<table><thead><tr><th>Who</th><th>Reps</th><th>Balanced+</th><th>Spoke early</th></tr></thead><tbody>${whos.map(w=>{const a=cv.log.filter(l=>(l.who||'–')===w);return `<tr><td><small>${esc(w)}</small></td><td><small>${a.length}</small></td><td><small>${pct(a.filter(l=>l.balance),l=>l.balance!=='asked')}</small></td><td><small>${isGroup(w)?pct(a.filter(l=>l.early),l=>l.early==='yes'):''}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No conversations logged yet.</p>'}</div>
   <div class="card"><h3>Reps per week</h3><table><thead><tr>${weeks.map(w=>`<th style="text-align:center"><small>${fmtShort(w)}</small></th>`).join('')}</tr></thead><tbody><tr>${weeks.map(w=>{const n=cv.log.filter(l=>l.date>=w&&l.date<=addDays(w,6)).length;return `<td style="text-align:center;${n>=cv.target?'font-weight:600':''}"><small>${n}</small></td>`}).join('')}</tr></tbody></table>
   <p class="muted" style="margin-top:6px"><small>Bold means target met. This shows volume, not quality: a rep counts whether or not it went well.</small></p></div></div>
+  <div class="card" style="margin-top:14px"><h3>By person or group</h3>${(()=>{const g={};cv.log.filter(l=>l.with).forEach(l=>{const k=l.with.trim().toLowerCase();(g[k]=g[k]||{name:l.with.trim(),n:0,last:'',bal:[],who:l.who}).n++;if((l.date||'')>g[k].last) g[k].last=l.date;if(l.balance) g[k].bal.push(l.balance)});
+    const rows=Object.values(g).sort((a,b)=>b.last.localeCompare(a.last));
+    return rows.length?`<table><thead><tr><th>With</th><th>Conversations</th><th>Last</th><th>Balanced+</th></tr></thead><tbody>${rows.slice(0,20).map(r=>`<tr><td><small><b>${esc(r.name)}</b> <span class="muted">${esc(r.who||'')}</span></small></td><td><small>${r.n}</small></td><td><small>${r.last?fmtShort(r.last):''}</small></td><td><small>${r.bal.length?Math.round(r.bal.filter(x=>x!=='asked').length/r.bal.length*100)+'%':'–'}</small></td></tr>`).join('')}</tbody></table>`:'<p class="muted"><small>Fill in "With" when you log a conversation, and your conversations with each person or group are grouped here.</small></p>'})()}</div>
   <div class="card" style="margin-top:14px"><h3>Recent conversations</h3>
-  ${log.length?`<ul class="list">${log.slice(0,25).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.who||'')}</b>${l.where?' · '+esc(l.where):''} <span class="muted">· ${[l.date?fmtShort(l.date):'',ln[l.length],l.balance&&bn[l.balance],l.early&&en[l.early]].filter(Boolean).map(esc).join(' · ')}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
+  ${log.length?`<ul class="list">${log.slice(0,25).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.with||l.who||'')}</b>${l.with?' · '+esc(l.who||''):''}${l.where?' · '+esc(l.where):''} <span class="muted">· ${[l.date?fmtShort(l.date):'',ln[l.length],l.balance&&bn[l.balance],l.early&&en[l.early]].filter(Boolean).map(esc).join(' · ')}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
   ${ms_?`<small class="muted">Side quest: ${esc(ms_[2])}</small><br>`:''}${l.tech?`<small class="muted">Tried: ${esc(tn[l.tech]||l.tech)}</small><br>`:''}${l.note?`<small>${esc(l.note)}</small>`:''}</li>`}).join('')}</ul>`:'<p class="muted">No reps yet. A "morning" to a stranger counts.</p>'}</div>`;
 }
 function convoForm(l,preset){formModal({title:l?'Edit conversation':'Log a conversation',values:l||{date:today(),who:'Stranger',length:'brief',tech:TECH[state.convo.focus%TECH.length].id,...(preset||{})},
-  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Who',type:'select',options:WHO},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'names',label:'Names I learned (comma-separated)',ph:'e.g. Sam, Priya'},{k:'early',label:'In a group: when did I join in?',type:'select',options:EARLY},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
-  onSave(v){if(l) Object.assign(l,v);else{state.convo.log.push({id:uid(),mission:preset?.mission||'',...v});if(preset?.mission) state.convo.mission=null}addNames(v)},onDelete:l?()=>{state.convo.log=state.convo.log.filter(x=>x.id!==l.id)}:null})}
+  fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Type',type:'select',options:WHO},{k:'with',label:'With (a person, or a group’s name)',ph:'e.g. Sam, or Tuesday climbers',list:withOptions()},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'early',label:'In a group: when did I join in?',type:'select',options:EARLY},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
+  onSave(v){if(l) Object.assign(l,v);else{state.convo.log.push({id:uid(),mission:preset?.mission||'',...v});if(preset?.mission) state.convo.mission=null}addWith(v)},onDelete:l?()=>{state.convo.log=state.convo.log.filter(x=>x.id!==l.id)}:null})}
 const NAME_INT=[1,3,7,21,60];
 let revealed=new Set();
+function withOptions(){return [...new Set([...state.people.map(p=>p.name),...state.convo.log.map(l=>l.with).filter(Boolean)])].sort()}
+function addWith(v){if(!v.with||isGroup(v.who)) return;addNames({...v,names:v.with})}
 function addNames(v){(v.names||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(n=>{
   if(state.people.some(p=>p.name.trim().toLowerCase()===n.toLowerCase())) return;
   const d=v.date||today();state.people.push({id:uid(),name:n,where:[v.where,v.who].filter(Boolean).join(' · '),details:v.note||'',met:d,box:0,due:addDays(d,1),hits:0,misses:0})})}
@@ -824,24 +857,8 @@ function namesCard(){
   <ul class="list">${due.map(p=>`<li><small class="muted">${esc(p.where||'')}${p.met?' · met '+fmtShort(p.met):''}${p.details?' · '+esc(p.details.slice(0,80)):''}</small>
   <div class="row" style="margin-top:4px">${revealed.has(p.id)?`<b class="grow">${esc(p.name)}</b><button class="btn small primary" data-act="nameHit" data-id="${p.id}">Got it</button><button class="btn small" data-act="nameMiss" data-id="${p.id}">Forgot</button>`:`<span class="grow muted">Who was it?</span><button class="btn small" data-act="nameReveal" data-id="${p.id}">Reveal</button>`}</div></li>`).join('')}</ul></div>`;
 }
-const GRADES=[['V0',0],['V1',100],['V2',250],['V3',450],['V4',700],['V5',1000],['V6',1400],['V7',1900],['V8',2500],['V9',3200],['V10',4000]];
-const QPTS={Easy:5,Medium:10,Bold:20};
 const nCI=s=>Object.values(s.checkins).filter(c=>METRICS.some(m=>c[m]!=null)).length;
 function solidWeeks(s,from){const w={};Object.keys(s.checkins).filter(d=>(!from||d>=from)&&METRICS.some(m=>s.checkins[d][m]!=null)).forEach(d=>{const k=weekStart(d);w[k]=(w[k]||0)+1});return Object.values(w).filter(n=>n>=4).length}
-function pointsBreakdown(s=state){
-  const rows=[],add=(l,n,per)=>rows.push([l,n,n*per]);
-  add('Check-ins (2 each)',nCI(s),2);add('Sleep logs (1)',Object.values(s.sleep).filter(x=>x.q||x.wake).length,1);
-  add('Conversations (3)',s.convo.log.length,3);
-  const qs=s.convo.log.map(l=>(MISSIONS.find(m=>m[0]===l.mission)||[])[1]).filter(Boolean);rows.push(['Side quests (5 / 10 / 20)',qs.length,qs.reduce((t,l)=>t+QPTS[l],0)]);
-  add('Confidence challenges (5)',s.challengeLog.length,5);add('Walks logged (2)',s.walks.length,2);
-  add('Work log (2)',s.work.log.filter(l=>l.type!=='avoided').length,2);add('Talk bank entries (1)',s.convo.stories.length,1);
-  add('Adventures done (15)',s.identity.adventures.filter(a=>a.status==='Done').length,15);add('Names remembered (1)',s.people.reduce((t,x)=>t+(x.hits||0),0),1);
-  const rv=Object.entries(s.reviews).filter(([k,v])=>Object.values(v||{}).some(x=>x&&String(x).trim()));
-  add('Weekly reviews (10)',rv.filter(([k])=>k.startsWith('w:')).length,10);add('Monthly reviews (15)',rv.filter(([k])=>k.startsWith('m:')).length,15);
-  return rows;
-}
-const totalPoints=()=>pointsBreakdown().reduce((t,r)=>t+r[2],0);
-function gradeOf(p){let i=0;GRADES.forEach((g,j)=>{if(p>=g[1]) i=j});return {g:GRADES[i],next:GRADES[i+1]||null}}
 const qn=(s,l)=>s.convo.log.filter(x=>x.mission&&(!l||(MISSIONS.find(m=>m[0]===x.mission)||[])[1]===l)).length;
 const BADGES=[
  ['ci1','First check-in',s=>nCI(s)>=1],['ci30','30 check-ins',s=>nCI(s)>=30],['ci100','100 check-ins',s=>nCI(s)>=100],
@@ -856,28 +873,17 @@ const BADGES=[
  ['story5','5 stories in the bank',s=>s.convo.stories.filter(x=>x.kind==='Story').length>=5],['names10','10 names remembered',s=>s.people.reduce((t,x)=>t+(x.hits||0),0)>=10],
  ['rev4','4 weekly reviews',s=>Object.entries(s.reviews).filter(([k,v])=>k.startsWith('w:')&&Object.values(v||{}).some(x=>x&&String(x).trim())).length>=4],
  ['win10','10 work wins',s=>s.work.log.filter(l=>l.type==='win').length>=10]];
-let lastPts=null;
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400)},2600)}
-function checkProgress(){
-  const p=totalPoints(),{g}=gradeOf(p);const chip=$('#gradechip');if(chip) chip.textContent=g[0]+' · '+p;
-  if(lastPts!=null&&p>lastPts){const before=gradeOf(lastPts).g[0];toast(before!==g[0]?`New grade: ${g[0]}!`:`+${p-lastPts}`)}
-  lastPts=p;
-  const seen=state.meta.seenBadges||(state.meta.seenBadges=[]);const fresh=BADGES.filter(b=>b[2](state)&&!seen.includes(b[0]));
-  if(fresh.length){setTimeout(()=>toast(fresh.length===1?'Badge: '+fresh[0][1]:fresh.length+' badges unlocked'),900);fresh.forEach(b=>seen.push(b[0]))}
-}
 function progressView(){
-  const p=totalPoints(),{g,next}=gradeOf(p);const pct=next?Math.round((p-g[1])/(next[1]-g[1])*100):100;
   const ws=weekStart(today());const weeks=[...Array(12)].map((_,i)=>addDays(ws,-7*(11-i)));
   const cnt=w=>Object.keys(state.checkins).filter(d=>d>=w&&d<=addDays(w,6)&&METRICS.some(m=>state.checkins[d][m]!=null)).length;
+  const done=BADGES.filter(b=>b[2](state)),todo=BADGES.filter(b=>!b[2](state));
   return `<h2>Progress</h2>
-  <div class="grid g2"><div class="card"><div class="row"><b style="font-size:34px;line-height:1">${g[0]}</b><span class="grow"></span><span class="muted">${p} points</span></div>
-  <div style="height:10px;border-radius:6px;background:var(--surface-2);margin:12px 0 6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--accent);border-radius:6px"></div></div>
-  <p class="muted"><small>${next?`${next[1]-p} points to ${next[0]}.`:'Top grade. Impressive.'} Grades run like climbing grades. <b>Points only ever go up</b>: a missed day costs nothing, and there are no streaks to break. Points come from doing things (logging, conversations, side quests, adventures, reviews), never from how a day went.</small></p></div>
-  <div class="card"><h3>Consistency</h3><p class="muted"><small>A "solid week" is 4 or more check-ins. Not every day. Filled squares are solid weeks.</small></p>
-  <div class="row" style="gap:4px;flex-wrap:nowrap;overflow-x:auto">${weeks.map(w=>{const n=cnt(w);return `<div title="Week of ${fmtShort(w)}: ${n} check-ins" style="flex:1;min-width:20px;height:28px;border-radius:5px;background:${n>=4?'var(--accent)':n?'var(--h1)':'var(--surface-2)'};display:flex;align-items:center;justify-content:center;font-size:11px;color:${n>=4?'#fff':'var(--muted)'}">${n}</div>`}).join('')}</div>
-  <p style="margin-top:8px"><small><b>${solidWeeks(state,weeks[0])}</b> solid weeks out of the last 12.</small></p></div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Badges</h3><ul class="list">${BADGES.map(b=>{const ok=b[2](state);return `<li class="row"><span>${ok?'🏅':'○'}</span><span class="grow ${ok?'':'muted'}">${esc(b[1])}</span></li>`}).join('')}</ul></div>
-  <div class="card"><h3>Where points come from</h3><table><tbody>${pointsBreakdown().map(r=>`<tr><td><small>${r[0]}</small></td><td style="text-align:right"><small>${r[1]}</small></td><td style="text-align:right"><small><b>${r[2]}</b></small></td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="grid g2"><div class="card"><h3>Consistency</h3><p class="muted"><small>A "solid week" is 4 or more check-ins. Not every day. Missed days don’t cost anything.</small></p>
+  <div class="row" style="gap:4px;flex-wrap:nowrap;overflow-x:auto">${weeks.map(w=>{const n=cnt(w);return `<div title="Week of ${fmtShort(w)}: ${n} check-ins" style="flex:1;min-width:20px;height:28px;border-radius:5px;background:${n>=4?'var(--accent)':n?'var(--accent-soft)':'var(--surface-2)'};display:flex;align-items:center;justify-content:center;font-size:11px;color:${n>=4?'#fff':'var(--muted)'}">${n}</div>`}).join('')}</div>
+  <p style="margin-top:8px"><small><b>${solidWeeks(state,weeks[0])}</b> solid weeks out of the last 12.</small></p></div>
+  <div class="card"><h3>Milestones</h3><p class="muted"><small>Things you’ve actually done, for the days when it feels like nothing’s changing.</small></p>
+  ${done.length?`<ul class="list">${done.map(b=>`<li>✓ ${esc(b[1])}</li>`).join('')}</ul>`:'<p class="muted"><small>None yet.</small></p>'}
+  ${todo.length?`<details><summary>Still ahead (${todo.length})</summary><ul class="list">${todo.map(b=>`<li class="muted"><small>${esc(b[1])}</small></li>`).join('')}</ul></details>`:''}</div></div>`;
 }
 function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Fresh topic',...(preset||{})},fields:[{k:'title',label:'Short title',req:1,ph:'e.g. The "would you rather" from Sam'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'The gist (for a story: setting → problem → what happened → so what)',type:'textarea',rows:3}],
   onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),d:today(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
@@ -1003,7 +1009,7 @@ VIEWS.confidence=()=>{
   ${l.pred?`<small class="muted">Expected discomfort ${l.pred}/5, actual ${l.actual||'?'}/5</small>`:''}${l.note?`<br><small>${esc(l.note)}</small>`:''}${l.learned?`<br><small><b>Learned:</b> ${esc(l.learned)}</small>`:''}</li>`).join('')}</ul>`:'<p class="muted">Nothing logged yet. Start with level 1. These are small on purpose.</p>'}</div>
   <div class="card"><div class="row"><h3 class="grow">People</h3><button class="btn small" data-act="addPerson">+ Person</button></div>
   <p class="muted"><small>A private memory aid. Jot down a name and one or two details after meeting someone, then glance at it before you see them again. Remembering details is a skill, and notes make it easier.</small></p>
-  ${people.length?`<ul class="list">${people.map(p=>`<li><button class="link" data-act="editPerson" data-id="${p.id}"><b>${esc(p.name)}</b></button> <span class="muted">· ${esc(p.where||'')}</span><br><small>${esc(p.details||'')}</small></li>`).join('')}</ul>`:''}</div></div></div>`;
+  ${people.length?`<ul class="list">${people.map(p=>`<li><button class="link" data-act="editPerson" data-id="${p.id}"><b>${esc(p.name)}</b></button> <span class="muted">· ${esc(p.where||'')}${(()=>{const n=state.convo.log.filter(l=>(l.with||'').toLowerCase().split(',').map(x=>x.trim()).includes(p.name.toLowerCase())).length;return n?' · '+n+' conversation'+(n>1?'s':''):''})()}</span><br><small>${esc(p.details||'')}</small></li>`).join('')}</ul>`:''}</div></div></div>`;
 };
 
 const bindField=(path,label,rows=2,ph='')=>`<label class="field"><span>${label}</span><textarea rows="${rows}" data-bind="${path}" placeholder="${esc(ph)}">${esc(getPath(state,path)||'')}</textarea></label>`;
@@ -1195,6 +1201,7 @@ function fieldHTML(f,v){v=v??f.def??'';const id='f_'+f.k;let inp;
   if(f.type==='textarea') inp=`<textarea id="${id}" name="${f.k}" rows="${f.rows||3}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
   else if(f.type==='select') inp=`<select id="${id}" name="${f.k}">${f.options.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
   else inp=`<input id="${id}" name="${f.k}" type="${f.type||'text'}" value="${esc(v)}" ${f.min!=null?`min="${f.min}"`:''} ${f.max!=null?`max="${f.max}"`:''} ${f.req?'required':''} placeholder="${esc(f.ph||'')}">`;
+  if(f.list) inp=inp.replace('<input ','<input list="dl_'+f.k+'" autocomplete="off" ')+`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
   return `<label class="field" for="${id}"><span>${esc(f.label)}</span>${inp}${f.help?`<small class="muted">${esc(f.help)}</small>`:''}</label>`}
 function formModal({title,intro='',fields,values={},onSave,onDelete,extra}){
   const m=$('#modal');
@@ -1349,7 +1356,6 @@ window.addEventListener('hashchange',()=>{tab=resolveTab(location.hash.slice(1))
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawLine,150)});
 if(!localStorage.getItem(KEY)) save();
 navigator.storage?.persist?.();
-try{lastPts=totalPoints();if(!(state.meta.seenBadges||[]).length) state.meta.seenBadges=BADGES.filter(b=>b[2](state)).map(b=>b[0]);const {g}=gradeOf(lastPts);$('#gradechip').textContent=g[0]+' · '+lastPts}catch(e){console.warn(e)}
 render();setSaved('Saved on this device');initFile();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');</script>

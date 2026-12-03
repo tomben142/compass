@@ -179,6 +179,7 @@ const S={
   clarity:{label:'Clarity / focus',desc:['Foggy — hard to think or focus','Sluggish, slow to get going','Okay','Clear-headed','Sharp — focused and quick']}
 };
 const METRICS=['mood','energy','stress','social','fulfil','clarity'];
+const SHAPES=[['steady','Steady'],['mixed','Mixed: good and bad parts'],['up','Got better'],['down','Got worse']];
 const TEXTQ=[['best','Best part of today'],['hard','What was difficult or disappointing'],['why','What contributed most to how I felt'],['mind','On my mind (park it here so it’s out of your head)'],['tomorrow','Anything to do differently tomorrow']];
 const F=(group,arr)=>arr.map(([id,label])=>({id,label,group}));
 const DEFAULT_FACTORS=[
@@ -322,6 +323,7 @@ function migrate(s){
     Object.keys(MAP_V9).forEach(id=>{s.deleted[id]=s.deleted[id]||Date.now()});
     s.version=9;
   }
+  if(s.version<10){s.drills=s.drills||[];s.books.forEach(b=>{const k=KEYNOTES[b.title.toLowerCase()];if(k&&!b.key) b.key=k});s.version=10}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -334,13 +336,75 @@ const READING_ORDER=[
  ['Influence','Robert Cialdini','Work'],['The Man Who Solved the Market','Gregory Zuckerman','Finance'],['The Charisma Myth','Olivia Fox Cabane','Communication'],
  ['The Lessons of History','Will & Ariel Durant','History'],['The Land Trap','Mike Bird','Economics'],['The Everything War','Dana Mattioli','Business / technology'],
  ['The Bank That Lived a Little','Philip Augar','Finance'],['The Innocents Abroad','Mark Twain','Travel']];
+const KEYNOTES={
+'supercommunicators':`• Three kinds of conversation run underneath every chat: practical ("what's this really about?"), emotional ("how do we feel?") and social ("who are we?"). Most conversations that go wrong are mismatched: one person is solving while the other wants to be heard.
+• The matching principle: notice which kind is happening and match it before steering anywhere else.
+• Four rules for a learning conversation: 1) pay attention to what kind of conversation it is; 2) share your goals and ask what the other person wants from it; 3) ask about feelings and share your own; 4) notice whether identity matters to the discussion.
+• Deep questions ask about values, beliefs and experiences ("What do you love about it?", "Why did you choose that?"). People overestimate how awkward deep conversation will be.
+• Looping for understanding: ask, repeat back in your own words, then check: "Did I get that right?" It proves you're listening.
+• Emotional conversations: don't rush to fix. A useful check: do they want to be helped, hugged or heard?
+• In conflict: acknowledge the emotion first, show you've understood, look for what you agree on, and bring in identities you share.
+• Prepare a few topics before an important conversation. You'll rarely need the list, but you'll be more relaxed.
+• For you: match first, then share. Turn your what-questions into why-questions, and loop when it matters.`,
+'how to know a person':`• Brooks splits people into illuminators, who make others feel seen, and diminishers, who stereotype, ignore or make it about themselves.
+• Seeing someone well starts with attention: a warm, respectful curiosity rather than judgement.
+• People are storytellers. Ask questions that invite a story ("How did you come to…?") rather than facts.
+• Big questions open people up: "What crossroads are you at?", "How have you changed in the last few years?", "What would you do if you weren't afraid?"
+• Everyone builds their own model of the world. Your job is to understand theirs, not to correct it.
+• When someone is struggling, accompany them rather than fix them: be present and listen.
+• Brooks writes openly about having been emotionally reserved himself, and about learning to open up.
+• For you: be curious about people's stories, and let yourself be known in return.`,
+'the like switch':`• Friendship formula: Friendship = Proximity + Frequency + Duration + Intensity. Be around the same people often, for longer, with real engagement. That's why regular groups work.
+• Friend signals, before a word is spoken: the eyebrow flash, a slight head tilt and a genuine smile. Foe signals: eye rolls, frowns, closed posture.
+• The golden rule: if you want people to like you, make them feel good about themselves.
+• Empathic statements ("So you…", "Sounds like…") keep the focus on the other person without interrogating them.
+• Third-party compliments (passing on something nice someone else said) land without awkwardness.
+• Let people be right, and avoid needless correcting.
+• For you: lead with friend signals, use empathic statements instead of a third question, and be a regular somewhere.`,
+'influence without authority':`• You can influence people you have no authority over by treating it as exchange: everyone wants something, and you can usually offer something.
+• The model: 1) assume everyone is a potential ally; 2) be clear about your own goals and priorities; 3) understand their world (their pressures, goals and how they're judged); 4) work out the "currencies" they value and what you can offer; 5) build the relationship; 6) make the exchange, giving first.
+• Currencies: inspiration (a vision, doing excellent work), task (resources, help, information), position (recognition, visibility, reputation), relationship (understanding, support) and personal (gratitude, ownership).
+• Build relationships before you need them. Influence is much harder starting from cold.
+• For you: before asking for anything at work, write down what the other person cares about and what you can offer them.`,
+'influence':`• Seven principles of why people say yes:
+• Reciprocity: people return favours, so give first, genuinely.
+• Commitment and consistency: people follow through on what they've said, especially in public or in writing, so get small agreements and write them down.
+• Social proof: people follow people like them, so show what peers are doing.
+• Authority: people defer to credible experts, so establish your expertise before you pitch. Admitting a small weakness early adds credibility.
+• Liking: people say yes to those they like, and similarity, genuine compliments and cooperation build it.
+• Scarcity: people value what's rare or could be lost, so say what's unique or what's at stake.
+• Unity: a shared identity ("we") is the strongest of all.
+• Use them as a lens for being clearer and more generous, not as tricks.
+• For you at work: give first, close loops in writing, build expertise people can see, and find the "we".`,
+'models':`• Attraction comes from honest expression and showing who you really are, not from techniques or lines.
+• Non-neediness: put less weight on others' approval than on your own values and behaviour. Neediness is what puts people off.
+• Polarisation: being honest about who you are and what you want will attract some people and put others off, and that's the point. Rejection is filtering, not a verdict.
+• Vulnerability is attractive because it shows you're comfortable with yourself.
+• Live an interesting life first. Attraction follows from having things you care about.
+• For you: share more of yourself, take the outcome less seriously, and build the life your "threads" describe.`,
+'the charisma myth':`• Charisma isn't innate. It's a set of behaviours built on three things: presence, power and warmth.
+• Presence is the foundation: being fully in the conversation rather than in your head. People notice when you're elsewhere.
+• Your inner state leaks into your body language, so manage the state rather than faking the posture.
+• To handle anxiety: name the feeling, see it as temporary and common, and reframe it rather than fighting it.
+• Responsibility transfer: imagine that something benevolent is in charge of how it goes, which frees you to relax.
+• Warmth comes from goodwill. Warm thoughts about the person show on your face.
+• For you: when you notice you're in your head, come back to their face and what they're saying.`,
+'never split the difference':`• Tactical empathy: understand and name the other person's feelings and perspective.
+• Mirroring: repeat the last one to three words someone said, as a question. They'll expand.
+• Labelling: "It seems like…", "It sounds like…". Naming emotions defuses negative ones and reinforces positive ones.
+• Accusation audit: say the worst things they might think about you before they do.
+• Calibrated questions: open "how" and "what" questions ("How am I supposed to do that?") make the other person solve your problem.
+• Aim for "That's right": it means they feel understood. "You're right" usually means they want you to stop talking.
+• "No" is the start of a negotiation, not the end.
+• For you: labelling and mirroring are low-effort ways to keep a conversation going without asking another question.`
+};
 function applyReadingOrder(s){
   READING_ORDER.forEach(([t,a,c],i)=>{let b=s.books.find(x=>x.title.toLowerCase()===t.toLowerCase());
     if(!b){b={id:'b-'+slug(t),title:t,author:a,category:c,status:'Planned',position:'',notes:'',recommend:''};s.books.push(b)}
-    if(b.priority==null) b.priority=i+1});
+    if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:9,identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:10,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -440,6 +504,7 @@ function mergeState(L,I){
   out.identity.threads=mergeArr(out.identity.threads,I.identity?.threads,x=>lc(x.name));out.identity.adventures=mergeArr(out.identity.adventures,I.identity?.adventures,x=>lc(x.title));
   out.work.avoid=mergeArr(out.work.avoid,I.work?.avoid,x=>lc(x.text));out.work.log=mergeArr(out.work.log,I.work?.log);
   ['direction','line','quarter'].forEach(k=>{if(!out.work[k]) out.work[k]=I.work?.[k]||''});
+  out.drills=mergeArr(out.drills||[],I.drills);
   out.convo.log=mergeArr(out.convo.log,I.convo?.log);out.convo.stories=mergeArr(out.convo.stories,I.convo?.stories,x=>lc(x.title));
   const remapHabits=rec=>{const r={};for(const k in rec) r[hmap[k]||k]=rec[k];return r};
   const days=(key,p,fix,counter)=>{const A=out[key],B=I[key]||{};for(const d in B){const rec=fix?fix(B[d]):B[d];const sa=ls[p+d]||0,sb=is[p+d]||0;
@@ -551,6 +616,7 @@ function checkinCard(){
   const hasText=TEXTQ.some(q=>c[q[0]]);
   return `<div class="card"><div class="ci-date"><button class="btn small" data-act="ciPrev" aria-label="Previous day">‹</button><strong>${d===today()?'Today · ':''}${fmtDate(d)}</strong><button class="btn small" data-act="ciNext" ${d>=today()?'disabled':''} aria-label="Next day">›</button></div>
   ${METRICS.map(m=>scaleRow(m,c)).join('')}
+  <div class="ghead">The day was</div><div class="chips">${SHAPES.map(([id,l])=>`<button class="chip ${c.shape===id?'on':''}" data-act="setShape" data-v="${id}" aria-pressed="${c.shape===id}">${l}</button>`).join('')}</div>
   <p class="muted"><small>Tap whichever ones you want. Tap again to clear. Partial entries are fine.</small></p>
   <div id="protoBox">${needsProtocol(c)?protoCard():''}</div>
   <div class="ghead">This evening was mostly</div><div class="chips">${EVENING.map(([id,l])=>`<button class="chip ${c.evening===id?'on':''}" data-act="setEvening" data-v="${id}" aria-pressed="${c.evening===id}">${l}</button>`).join('')}</div>
@@ -758,7 +824,7 @@ function practiceCard(){
 }
 function quickLogCard(){
   const b=(act,label)=>`<button class="btn small" data-act="${act}">${label}</button>`;
-  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}</div></div>`;
+  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('drill','🗣 Practise an answer')}</div></div>`;
 }
 function convoGuideView(){
   const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
@@ -887,6 +953,53 @@ function progressView(){
 }
 function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Fresh topic',...(preset||{})},fields:[{k:'title',label:'Short title',req:1,ph:'e.g. The "would you rather" from Sam'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'The gist (for a story: setting → problem → what happened → so what)',type:'textarea',rows:3}],
   onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),d:today(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
+const DRILLQ=['How’s your day been?','How was your weekend?','What have you been up to?','How’s work going?','Anything exciting coming up?','So what do you do?','How’s the new house?','What did you get up to last night?','How are you finding Cambridge?','Busy week?','What are you reading at the moment?','Done anything fun recently?'];
+function dayMaterial(){
+  const t=today(),c=state.checkins[t]||state.checkins[addDays(t,-1)]||{};const fl=Object.fromEntries(state.factorDefs.map(f=>[f.id,f.label]));
+  const {fresh}=topicSplit();const bits=[];
+  if(c.best) bits.push('Best part: '+c.best);if(c.why) bits.push('What shaped it: '+c.why);
+  const tags=(c.factors||[]).map(f=>fl[f]).filter(Boolean);if(tags.length) bits.push('Tagged: '+tags.join(', '));
+  fresh.slice(0,2).forEach(f=>bits.push('Fresh topic: '+f.title));
+  state.identity.threads.filter(x=>x.now).slice(0,2).forEach(x=>bits.push(x.name+': '+x.now));
+  const r=state.books.find(b=>b.status==='Reading');if(r) bits.push('Reading: '+r.title);
+  const up=state.identity.adventures.find(a=>a.status!=='Done'&&a.date&&a.date>=t);if(up) bits.push('Coming up: '+up.title);
+  return bits;
+}
+const ANSWER_SHAPE=`<p><small><b>A shape that always works:</b> <b>honest headline</b> (one line, even if it’s "bit of a stressful one") → <b>one specific</b> (something you did, saw or are working on) → <b>a forward bit</b> (what’s next, or something you’re looking forward to) → <b>turn it back</b>.</small></p>
+<p class="muted"><small>"Bit nervy, actually: I’ve got a presentation at three, so if I seem distracted, that’s why. The morning was good though, I finally got a dashboard working that I’ve been fighting with all week. How’s yours been?"</small></p>`;
+function drillForm(){
+  const q=DRILLQ[Math.floor(Math.random()*DRILLQ.length)];const mat=dayMaterial();
+  formModal({title:'"'+q+'"',intro:ANSWER_SHAPE+(mat.length?`<p><small><b>Material from your day:</b></small></p><ul class="steps" style="margin-top:0">${mat.map(x=>`<li><small>${esc(x)}</small></li>`).join('')}</ul>`:'')+'<p class="muted"><small>Say it out loud first, then jot down the version you’d actually use. Try to make it different from last time.</small></p>',
+    fields:[{k:'answer',label:'My answer',type:'textarea',rows:3}],extra:'<button type="button" class="btn ghost" data-act="drillNew">Another question</button>',
+    onSave(v){state.drills.push({id:uid(),date:today(),q,answer:v.answer})}});
+}
+function nothingView(){
+  const mat=dayMaterial();const {fresh,ever}=topicSplit();const dr=(state.drills||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,6);
+  const pick=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
+  return `<h2>Nothing to say?</h2>
+  <div class="card"><p>You never need to be <i>interesting</i>. You need to be <b>interested</b>, and to <b>give a little of yourself</b>. Silences feel far longer to you than to anyone else, and research shows people overestimate how awkward conversations will be. There are always five places to find something to say: <b>what’s around you</b>, <b>the last 24 hours</b>, <b>what’s coming up</b>, <b>their last sentence</b> and <b>your threads</b>.</p>
+  <div class="row"><button class="btn primary" data-act="drill">🗣 Practise answering "How’s your day?"</button></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Your material right now</h3>
+  ${mat.length?`<ul class="list">${mat.map(x=>`<li><small>${esc(x)}</small></li>`).join('')}</ul>`:'<p class="muted"><small>Fill in today’s check-in, a fresh topic or your threads and this fills itself.</small></p>'}
+  ${ever.length?`<h4>From your bank</h4><ul class="list">${pick(ever,3).map(s=>`<li><small><b>${esc(s.title)}</b> <span class="muted">${esc(s.kind)}</span></small></li>`).join('')}</ul>`:''}</div>
+  <div class="card"><h3>When it stalls</h3><ul class="list">
+  <li><b>Go back to a thread:</b> <small>"Going back to what you said about…" is always available.</small></li>
+  <li><b>Comment on the setting:</b> <small>"Is it always this busy in here?" / "Have you been here before?"</small></li>
+  <li><b>The last 24 hours:</b> <small>"I had the strangest…" / "I finally tried…"</small></li>
+  <li><b>What’s coming up:</b> <small>"Got anything on this weekend?" Share your own plan too.</small></li>
+  <li><b>Say the thought:</b> <small>Whatever you’re actually thinking, as long as it’s kind.</small></li>
+  <li><b>Light opinion:</b> <small>"Controversial, but I think…" gets people talking fast.</small></li>
+  <li><b>Let it end:</b> <small>"Anyway, I’ll let you get on. Good to catch up." Not every conversation has to last.</small></li></ul></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Questions that open people up</h3><ul class="list">
+  ${['What’s keeping you busy at the moment, outside work?','What’s the best thing that’s happened this week?','Anything you’re looking forward to?','How do you know [host / the group]?','Working on anything interesting?','What’s your go-to [pub / walk / café] round here?','What got you into that?','What’s been the surprising part?'].map(q=>`<li><small>${esc(q)}</small></li>`).join('')}</ul>
+  <p class="muted"><small>Remember Share first: give your own answer too.</small></p></div>
+  <div class="card"><h3>Light games and hypotheticals</h3><ul class="list">
+  ${['Free Saturday and £200: what do you do?','Which skill would you download instantly?','What’s overrated?','Hill you’d die on?','Best thing you’ve eaten recently?','Live anywhere for a year: where?','What would your 10-year-old self think of your job?','What’s a small thing that makes your week?'].map(q=>`<li><small>${esc(q)}</small></li>`).join('')}</ul>
+  <p class="muted"><small>Add any good ones you hear to your talk bank as "Thought game".</small></p></div></div>
+  <div class="card" style="margin-top:14px"><h3>Answering "How’s your day / week?"</h3>${ANSWER_SHAPE}
+  <p><small><b>On a bad day:</b> give it one honest line, then move on. "Bit of a stressful one, presentation later" is fine. A list of everything that’s going wrong is the thing to avoid. Choosing what to say isn’t hiding how you feel; it’s picking the right amount for the moment.</small></p>
+  ${dr.length?`<h4>Your recent answers</h4><ul class="list">${dr.map(d=>`<li><small class="muted">${esc(d.q)} · ${fmtShort(d.date)}</small><br><small>${esc(d.answer||'(said out loud)')}</small></li>`).join('')}</ul>`:''}</div>`;
+}
 function prioritiesView(){
   return `<h2>Priorities</h2><div class="card"><div class="row"><h3 class="grow">Current priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
   ${state.priorities.map(p=>`<details class="prio" open><summary style="color:var(--text)"><b>${esc(p.title)}</b> <span class="pill">${esc(p.type)}</span></summary>
@@ -1044,7 +1157,7 @@ VIEWS.development=()=>{
   <div>${filmsCard().replace('style="margin-top:14px"','')}</div></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Reading</h3><button class="btn small" data-act="addBook">+ Book</button></div>
   <table><thead><tr><th>Book</th><th>Status</th><th>Where I am</th><th>Notes</th></tr></thead><tbody>
-  ${books.map(b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small></td><td><span class="pill">${esc(b.status)}</span>${b.status==='Planned'?`<br><small class="muted">#${++rank} up next</small>`:''}${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`).join('')}</tbody></table>
+  ${books.map(b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small>${b.key?`<details><summary><small>Key ideas</small></summary><div style="white-space:pre-line;font-size:13px;margin-top:6px">${esc(b.key)}</div></details>`:''}</td><td><span class="pill">${esc(b.status)}</span>${b.status==='Planned'?`<br><small class="muted">#${++rank} up next</small>`:''}${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`).join('')}</tbody></table>
   <p class="muted" style="margin-top:8px"><small><b>Two at a time:</b> one for growth and one purely for enjoyment, taking the next of each kind from the top of the list. Drop a book that drags; that’s allowed. No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>`;
 };
 const WTYPES=[['win','Win / did something well'],['spoke','Spoke up with a view'],['advice','Asked for advice / had a coffee'],['update','Sent my weekly update'],['feedback','Asked for feedback'],['helped','Helped someone / shared something useful'],['owned','Took ownership of something'],['avoided','Noticed I was avoiding something']];
@@ -1155,6 +1268,7 @@ VIEWS.data=()=>{
   <div class="card" style="margin-top:14px"><h3>Reminders</h3>
   <p><small>A web app can’t send scheduled notifications without a server, which would mean your data leaving your devices. Instead, this creates <b>calendar reminders</b> with a link back to Compass. Download the file on your phone, open it, and add the events to your calendar. Your calendar app then handles the notifications.</small></p>
   <div class="row" style="flex-wrap:nowrap"><label class="field grow"><span>Morning sleep log</span><input type="time" id="remM" value="08:00"></label><label class="field grow"><span>Evening check-in</span><input type="time" id="remE" value="21:30"></label><label class="field grow"><span>Sunday review</span><input type="time" id="remR" value="18:00"></label></div>
+  <label class="row" style="margin-bottom:10px;gap:8px"><input type="checkbox" id="remDon" style="width:auto"> <small>Also a daily "How’s your day?" practice prompt at</small> <input type="time" id="remD" value="12:30" style="width:auto"></label>
   <button class="btn" data-act="downloadICS">Download calendar reminders</button>
   <p class="muted" style="margin-top:8px"><small>iPhone: after downloading, tap the file and choose "Add All". Android: import it into Google Calendar (calendar.google.com → Settings → Import), or set two repeating alarms in the Clock app instead. On iPhone you can also use Shortcuts → Automation → Time of Day → Open URL to open Compass automatically.</small></p></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Context tags</h3><button class="btn small" data-act="addFactor">+ Add tag</button></div>
@@ -1221,7 +1335,7 @@ function stamp(p,d){(state.stamps||(state.stamps={}))[p+d]=Date.now()}
 function tomb(id){if(id) (state.deleted||(state.deleted={}))[id]=Date.now()}
 function cleanSleep(){stamp('s:',ciDate);const s=state.sleep[ciDate];if(s&&!Object.keys(s).length) delete state.sleep[ciDate]}
 function cur(){return state.checkins[ciDate]||(state.checkins[ciDate]={})}
-function cleanDay(d){stamp('c:',d);const c=state.checkins[d];if(c&&!METRICS.some(m=>c[m]!=null)&&!(c.factors||[]).length&&!c.evening&&!TEXTQ.some(q=>c[q[0]])) delete state.checkins[d]}
+function cleanDay(d){stamp('c:',d);const c=state.checkins[d];if(c&&!METRICS.some(m=>c[m]!=null)&&!(c.factors||[]).length&&!c.evening&&!c.shape&&!TEXTQ.some(q=>c[q[0]])) delete state.checkins[d]}
 const ACT={
   setScale(el){const m=el.dataset.m,v=+el.dataset.v,c=cur();c[m]=c[m]===v?null:v;if(c[m]==null) delete c[m];
     $$(`[data-act="setScale"][data-m="${m}"]`).forEach(b=>{const on=+b.dataset.v===c[m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -1246,6 +1360,9 @@ const ACT={
   addExp(){expForm()},editExp(el){expForm(state.experiments.find(e=>e.id===el.dataset.id))},
   logConvo(){convoForm()},
   addTopic(){storyForm()},
+  drill(){drillForm()},drillNew(){closeModal();drillForm()},
+  setShape(el){const c=cur();c.shape=c.shape===el.dataset.v?null:el.dataset.v;if(!c.shape) delete c.shape;
+    $$('[data-act="setShape"]').forEach(b=>{const on=b.dataset.v===c.shape;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});cleanDay(ciDate);save()},
   addPlan(){advForm(null,{type:'Event',status:'Planned'})},
   nameReveal(el){revealed.add(el.dataset.id);render()},
   nameHit(el){const p=state.people.find(x=>x.id===el.dataset.id);p.box=(p.box||0)+1;p.hits=(p.hits||0)+1;p.due=p.box>=NAME_INT.length?null:addDays(today(),NAME_INT[p.box]);revealed.delete(p.id);save();render()},
@@ -1253,7 +1370,7 @@ const ACT={
   downloadICS(){const m=$('#remM').value||'08:00',e=$('#remE').value||'21:30',r=$('#remR').value||'18:00';const url=location.href.split('#')[0];
     const dt=(d,t)=>d.replace(/-/g,'')+'T'+t.replace(':','')+'00';const t1=addDays(today(),1);let sun=t1;while(parse(sun).getDay()!==0) sun=addDays(sun,1);
     const ev=(id,title,start,rule,desc)=>['BEGIN:VEVENT','UID:compass-'+id+'@local','DTSTAMP:'+dt(today(),'00:00'),'DTSTART:'+start,'DURATION:PT5M','RRULE:'+rule,'SUMMARY:'+title,'DESCRIPTION:'+desc+' '+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n');
-    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Compass//EN',ev('sleep','Compass: sleep log',dt(t1,m),'FREQ=DAILY','20 seconds: how did you sleep?'),ev('checkin','Compass: evening check-in',dt(t1,e),'FREQ=DAILY','1 minute, before your wind-down.'),ev('review','Compass: weekly review',dt(sun,r),'FREQ=WEEKLY;BYDAY=SU','5 minutes.'),'END:VCALENDAR'].join('\r\n');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Compass//EN',ev('sleep','Compass: sleep log',dt(t1,m),'FREQ=DAILY','20 seconds: how did you sleep?'),ev('checkin','Compass: evening check-in',dt(t1,e),'FREQ=DAILY','1 minute, before your wind-down.'),ev('review','Compass: weekly review',dt(sun,r),'FREQ=WEEKLY;BYDAY=SU','5 minutes.'),...($('#remDon').checked?[ev('drill','Compass: how’s your day? (practise an answer)',dt(t1,$('#remD').value||'12:30'),'FREQ=DAILY','Answer it out loud in a new way.')]:[]),'END:VCALENDAR'].join('\r\n');
     download('compass-reminders.ics',ics,'text/calendar')},
   addThread(){threadForm()},editThread(el){threadForm(state.identity.threads.find(x=>x.id===el.dataset.id))},
   addAdv(){advForm()},editAdv(el){advForm(state.identity.adventures.find(x=>x.id===el.dataset.id))},
@@ -1267,7 +1384,7 @@ const ACT={
   focusPrev(){state.convo.focus=(state.convo.focus+TECH.length-1)%TECH.length;save();render()},focusNext(){state.convo.focus=(state.convo.focus+1)%TECH.length;save();render()},
   setFocus(el){state.convo.focus=+el.dataset.i;save();render();scrollTo(0,0)},
   convoTarget(){formModal({title:'Weekly conversation target',values:{target:state.convo.target},fields:[{k:'target',label:'Reps per week',type:'number',min:1,max:30,num:1,req:1}],onSave(v){state.convo.target=v.target}})},
-  addRec(el){state.books.push({id:uid(),title:el.dataset.t,author:el.dataset.a,category:'Communication',status:'Planned',position:'',notes:'',recommend:''});save();render()},
+  addRec(el){state.books.push({id:uid(),title:el.dataset.t,author:el.dataset.a,category:'Communication',status:'Planned',position:'',notes:'',recommend:'',key:KEYNOTES[el.dataset.t.toLowerCase()]||''});save();render()},
   addFilm(){filmForm()},editFilm(el){filmForm(state.films.find(f=>f.id===el.dataset.id))},
   wkPrev(){habitWeek=addDays(habitWeek,-7);render()},wkNext(){habitWeek=addDays(habitWeek,7);render()},
   addHabit(){habitForm()},editHabit(el){habitForm(state.habits.find(h=>h.id===el.dataset.id))},
@@ -1320,7 +1437,7 @@ function filmsCard(){
 }
 function filmForm(f){formModal({title:f?f.title:'Watched something',values:f||{date:today(),type:'Film'},fields:[{k:'title',label:'Title',req:1},{k:'type',label:'Type',type:'select',options:['Film','Series','Documentary','Other']},{k:'date',label:'Date watched',type:'date'},{k:'rating',label:'How much did I enjoy it?',type:'select',options:[['','–'],['1','★ Not for me'],['2','★★ Meh'],['3','★★★ Decent'],['4','★★★★ Really enjoyed'],['5','★★★★★ Loved it']]},{k:'with',label:'Watched with',ph:'alone, housemates, a friend, cinema…'},{k:'notes',label:'Thoughts (optional)',type:'textarea',rows:2}],
   onSave(v){if(f) Object.assign(f,v);else state.films.push({id:uid(),...v})},onDelete:f?()=>{state.films=state.films.filter(x=>x.id!==f.id)}:null})}
-function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Planned'},fields:[{k:'title',label:'Title',req:1},{k:'author',label:'Author'},{k:'category',label:'Category'},{k:'status',label:'Status',type:'select',options:['Planned','Reading','Finished','Paused']},{k:'priority',label:'Priority (1 = read next)',type:'number',min:1,num:1},{k:'position',label:'Where I am',ph:'e.g. ch. 6, or "the 2008 bit"'},{k:'notes',label:'Ideas worth remembering',type:'textarea',rows:4},{k:'recommend',label:'Would I recommend it?',type:'select',options:['','Yes','Maybe','No']}],
+function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Planned'},fields:[{k:'title',label:'Title',req:1},{k:'author',label:'Author'},{k:'category',label:'Category'},{k:'status',label:'Status',type:'select',options:['Planned','Reading','Finished','Paused']},{k:'priority',label:'Priority (1 = read next)',type:'number',min:1,num:1},{k:'position',label:'Where I am',ph:'e.g. ch. 6, or "the 2008 bit"'},{k:'key',label:'Key ideas (pre-filled for some books; edit freely)',type:'textarea',rows:7},{k:'notes',label:'My thoughts, and what I’ll actually do',type:'textarea',rows:4},{k:'recommend',label:'Would I recommend it?',type:'select',options:['','Yes','Maybe','No']}],
   onSave(v){const was=b?.status;if(v.status==='Finished'&&was!=='Finished') v.finished=today();if(b) Object.assign(b,v);else state.books.push({id:uid(),...v})},onDelete:b?()=>{state.books=state.books.filter(x=>x.id!==b.id)}:null})}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled) return;const fn=ACT[el.dataset.act];if(fn){e.preventDefault();fn(el,e)}});
@@ -1338,9 +1455,9 @@ window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer
 /* ---------- render ---------- */
 const NAV=[['today','Today'],['insights','Insights'],['review','Review'],['plan','Plan'],['data','Data']];
 const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['conversations','Conversations'],['work','Work'],['progress','Progress']],
-  plan:[['priorities','Priorities'],['talk','Conversation'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
+  plan:[['priorities','Priorities'],['talk','Conversation'],['nothing','Nothing to say?'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
 const ROUTES={today:()=>VIEWS.today(),'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':progressView,
-  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
+  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
 const ALIASES={dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
 const resolveTab=h=>{h=ALIASES[h]||h;return ROUTES[h]?h:'today'};
 let tab=resolveTab(location.hash.slice(1));

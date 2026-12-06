@@ -324,19 +324,43 @@ function migrate(s){
     s.version=9;
   }
   if(s.version<10){s.drills=s.drills||[];s.books.forEach(b=>{const k=KEYNOTES[b.title.toLowerCase()];if(k&&!b.key) b.key=k});s.version=10}
+  if(s.version<11){
+    const ins=(t,a,c,p)=>{if(s.books.some(b=>b.title.toLowerCase()===t.toLowerCase())) return;
+      s.books.forEach(b=>{if(b.priority!=null&&b.priority>=p) b.priority++});
+      s.books.push({id:'b-'+slug(t),title:t,author:a,category:c,status:'Planned',position:'',notes:'',recommend:'',priority:p,key:KEYNOTES[t.toLowerCase()]||''})};
+    ins('Talk','Alison Wood Brooks','Communication',3);
+    const ls=s.books.find(b=>b.title.toLowerCase()==='the like switch');ins('Captivate','Vanessa Van Edwards','Communication (skim)',ls&&ls.priority!=null?ls.priority+1:9);
+    const tt='4 days: surf, hike & a few beers';if(!s.identity.adventures.some(a=>a.title.toLowerCase()===tt.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(tt),title:tt,type:'Trip',status:'Idea',date:'',notes:''});
+    s.version=11}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
- adventures:[['Climbing trip (Peak District or Fontainebleau)','Trip'],['Walking & photography trip','Trip'],['Try surfing (a lesson in Cornwall or Wales)','Try something new'],['Climbing club social night','Club / class'],['Improv taster class','Club / class'],['Tennis club (spring)','Club / class'],['Spanish conversation exchange','Club / class']].map(([t,ty])=>({id:'a-'+slug(t),title:t,type:ty,status:'Idea',date:'',notes:''}))});
+ adventures:[['Climbing trip (Peak District or Fontainebleau)','Trip'],['Walking & photography trip','Trip'],['Try surfing (a lesson in Cornwall or Wales)','Try something new'],['Climbing club social night','Club / class'],['Improv taster class','Club / class'],['Tennis club (spring)','Club / class'],['Spanish conversation exchange','Club / class'],['4 days: surf, hike & a few beers','Trip']].map(([t,ty])=>({id:'a-'+slug(t),title:t,type:ty,status:'Idea',date:'',notes:''}))});
 const DEFAULT_WORK=()=>({direction:'',line:'',quarter:'',avoid:[],log:[]});
 const READING_ORDER=[
- ['Supercommunicators','Charles Duhigg','Communication'],['The Places in Between','Rory Stewart','Travel'],['How to Know a Person','David Brooks','Communication'],
+ ['Supercommunicators','Charles Duhigg','Communication'],['The Places in Between','Rory Stewart','Travel'],['Talk','Alison Wood Brooks','Communication'],['How to Know a Person','David Brooks','Communication'],
  ['Chip War','Chris Miller','Technology'],['Influence Without Authority','Allan Cohen & David Bradford','Work'],['The Trading Game','Gary Stevenson','Finance / memoir'],
- ['The Like Switch','Jack Schafer & Marvin Karlins','Communication'],['The Ascent of Money','Niall Ferguson','Finance / history'],['Models','Mark Manson','Relationships'],
+ ['The Like Switch','Jack Schafer & Marvin Karlins','Communication'],['Captivate','Vanessa Van Edwards','Communication (skim)'],['The Ascent of Money','Niall Ferguson','Finance / history'],['Models','Mark Manson','Relationships'],
  ['Influence','Robert Cialdini','Work'],['The Man Who Solved the Market','Gregory Zuckerman','Finance'],['The Charisma Myth','Olivia Fox Cabane','Communication'],
  ['The Lessons of History','Will & Ariel Durant','History'],['The Land Trap','Mike Bird','Economics'],['The Everything War','Dana Mattioli','Business / technology'],
  ['The Bank That Lived a Little','Philip Augar','Finance'],['The Innocents Abroad','Mark Twain','Travel']];
 const KEYNOTES={
+'talk':`• TALK = Topics, Asking, Levity, Kindness: the four things to look after in any conversation.
+• Topics: prepare a few before you go. It lowers anxiety and makes it easy to move on when a topic dries up. People tend to cling to a dead topic too long. Switching is fine.
+• Asking: questions, especially follow-ups, make people like you more. But asking only so you can give your own answer ("boomerasking") comes across as insincere. Pair questions with sharing.
+• Levity: lightness isn't about being funny. It's shared play: building on each other's jokes and not treating every moment as serious.
+• Kindness: show you've heard (paraphrase, acknowledge) before adding your view, especially when you disagree.
+• Related research: people underestimate how much the other person liked them (the "liking gap"), so your post-mortem is probably too harsh.
+• For you: prepare topics, ask one follow-up then share something of your own, and let yourself be light.`,
+'captivate':`• Skim it: the useful chapters for you are conversation sparks, the story stack and the highlighter.
+• Go where you thrive: pick events you're comfortable at, and stand where people naturally pass rather than in a corner.
+• Conversation sparks: swap autopilot questions ("What do you do?") for ones that spark ("Working on anything exciting at the moment?", "Highlight of your week?").
+• Thread theory: look for shared threads and follow them.
+• Story stack: have a story ready for each topic that always comes up (work, weekend, home town, hobbies). Open with a hook, include a struggle or a bit of vulnerability, and end with a boomerang: a question that hands it back ("Has that ever happened to you?"). Unlike boomerasking, this shares first and then gives them the floor.
+• The highlighter: notice what people are good at, say it, and introduce people to each other by their strengths.
+• Small flaws make competent people more likeable (the pratfall effect), so telling a mishap story helps.
+• Some of the stats are pop-science, so take those lightly.
+• For you: turn your talk bank into a story stack, and use sparks instead of "What do you do?".`,
 'supercommunicators':`• Three kinds of conversation run underneath every chat: practical ("what's this really about?"), emotional ("how do we feel?") and social ("who are we?"). Most conversations that go wrong are mismatched: one person is solving while the other wants to be heard.
 • The matching principle: notice which kind is happening and match it before steering anywhere else.
 • Four rules for a learning conversation: 1) pay attention to what kind of conversation it is; 2) share your goals and ask what the other person wants from it; 3) ask about feelings and share your own; 4) notice whether identity matters to the discussion.
@@ -404,7 +428,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:10,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:11,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -750,7 +774,7 @@ const TECH=[
  {id:'signals',name:'Friend signals (The Like Switch)',idea:'Ex-FBI agent Jack Schafer argues people decide "friend or threat" before a word is said, from three signals: the <b>eyebrow flash</b> (a quick raise when you see someone), a slight <b>head tilt</b>, and a <b>genuine smile</b>. His friendship formula is Proximity + Frequency + Duration + Intensity: being near people often, for longer, with real engagement. That’s why a fixed climbing night and time in the house kitchen matter more than any line.',practise:'Eyebrow flash and smile at people you greet or pass, and notice how many return it.',example:'A housemate walks into the kitchen: eyebrow flash, smile, "Alright? How was today?"',work:'Corridors, the start of meetings, site walks. It costs nothing.'},
  {id:'empathic',name:'Empathic statements & looping',idea:'Reflect what you heard as a <b>statement</b> rather than a question: "Sounds like…", "So you’re…". Schafer calls these empathic statements, and Duhigg calls it looping. It keeps attention on them without interrogating, which also helps your question-heavy pattern.',practise:'Replace one question per conversation with an empathic statement.',example:'Instead of "Was that hard?" → "Sounds like that was a rough few months."',work:'In disagreements, reflect their point first, then give yours. It calms things down and seniors notice.'},
  {id:'playful',name:'Lightness, playfulness & compliments',idea:'You’re already funny in groups. Bring it to a 1:1. <b>Exaggerate, point out absurdities, tease the situation</b> (not the person), and laugh at your own mishaps. A Like Switch extra: the <b>third-party compliment</b>. Passing on something good someone else said about them lands without any awkwardness.',practise:'Once per conversation, say the slightly playful version of what you’d normally say.',example:'"How’s your week?" → "Three coffees in and I’m still not sure what day it is." / "Sam was saying you’re the best climber here."',work:'Gentle humour about the situation (the site weather, the printer) builds rapport upwards as well as sideways.'},
- {id:'stories',name:'Stories',idea:'People remember stories, not facts. Build a bank of <b>6–10 short stories</b> (under 2 minutes): something funny, a travel mishap, a climbing fail, a work moment, something you learned. Shape: setting → problem → what happened → how it felt or what it meant. For delivery (pace, pauses, vocal variety), Vinh Giang’s material is very good.',practise:'Write two in the Story bank. Tell one on video. Use one for real.',example:'Use the story bank below.',work:'The same shape works for presenting: situation → problem → what we did → result → so what.'},
+ {id:'stories',name:'Stories',idea:'People remember stories, not facts. Build a bank of <b>6–10 short stories</b> (under 2 minutes): something funny, a travel mishap, a climbing fail, a work moment, something you learned. Shape: setting → problem → what happened → how it felt or what it meant. Captivate’s <b>story stack</b>: link a story to each topic that always comes up (work, weekend, home town, hobbies) so one is ready, and end with a question that hands it back ("Has that ever happened to you?"). For delivery (pace, pauses, vocal variety), Vinh Giang’s material is very good.',practise:'Write two in the Story bank. Tell one on video. Use one for real.',example:'Use the story bank below.',work:'The same shape works for presenting: situation → problem → what we did → result → so what.'},
  {id:'exits',name:'Names, exits & next steps',idea:'Knowing how to leave makes starting easier. <b>End while it’s going well</b>, use their name, and leave a door open. If you’d like to see them again, say so simply. That’s how acquaintances become friends.',practise:'Get a name and reuse it. End two conversations on purpose. Suggest one specific follow-up.',example:'"Good to meet you, Sam. I’m usually here Tuesdays." / "I’ve enjoyed this. Fancy a drink after climbing next week?"',work:'Close 1:1s with a next step: "I’ll send that over. Could I check in with you in a couple of weeks?"'},
  {id:'pov',name:'Having a point of view',idea:'Influence comes from <b>clear views stated simply</b>: "I’d recommend X because Y. The main risk is Z." Prepare that sentence before a meeting, listen first, then say it. Socially it’s the same: having opinions about what you read and do makes you easy to talk to, and it’s the opposite of only asking questions.',practise:'Before two meetings, write your one-sentence view, then actually say it.',example:'"I’d push the firewall change to after the shutdown. The rollback risk is lower then."',work:'See "Influence at work" below.'}
 ];
@@ -956,7 +980,7 @@ function progressView(){
   ${done.length?`<ul class="list">${done.map(b=>`<li>✓ ${esc(b[1])}</li>`).join('')}</ul>`:'<p class="muted"><small>None yet.</small></p>'}
   ${todo.length?`<details><summary>Still ahead (${todo.length})</summary><ul class="list">${todo.map(b=>`<li class="muted"><small>${esc(b[1])}</small></li>`).join('')}</ul></details>`:''}</div></div>`;
 }
-function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Fresh topic',...(preset||{})},fields:[{k:'title',label:'Short title',req:1,ph:'e.g. The "would you rather" from Sam'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'The gist (for a story: setting → problem → what happened → so what)',type:'textarea',rows:3}],
+function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Fresh topic',...(preset||{})},fields:[{k:'title',label:'Short title',req:1,ph:'e.g. The "would you rather" from Sam'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'The gist (for a story: setting → problem → what happened → so what → question back)',type:'textarea',rows:3}],
   onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),d:today(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
 const DRILLQ=['How’s your day been?','How was your weekend?','What have you been up to?','How’s work going?','Anything exciting coming up?','So what do you do?','How’s the new house?','What did you get up to last night?','How are you finding Cambridge?','Busy week?','What are you reading at the moment?','Done anything fun recently?'];
 function dayMaterial(){

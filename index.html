@@ -652,10 +652,17 @@ function checkinCard(){
   ${TEXTQ.map(([k,l])=>`<label class="field"><span>${l}</span><textarea rows="2" data-ci="${k}">${esc(c[k]||'')}</textarea></label>`).join('')}
   </details></div>`;
 }
+function sleepWarn(s){const b=tmin(s?.bed),w=tmin(s?.wake);const odd=(b!=null&&b>=600&&b<1080)||(w!=null&&w>=780);
+  return odd?'Check the times: that looks like daytime. Times use the 24-hour clock, so 12:40 am is 00:40 and 7:30 am is 07:30.':''}
+let sleepOpen=false;
+function sleepSlot(){const t=today(),s=state.sleep[ciDate];
+  if(ciDate!==t||!s||sleepOpen) return sleepCard();
+  const du=sleepDur(s),w=sleepWarn(s);
+  return `<div class="card"><div class="row"><span class="grow"><small><span class="muted">Last night:</span> ${esc(s.bed||'?')}–${esc(s.wake||'?')}${du!=null?' · '+fmtDur(du):''}${s.q?' · quality '+s.q:''}</small>${w?`<br><small style="color:var(--neg)">${w}</small>`:''}</span><button class="link" data-act="editSleep">Edit</button></div></div>`}
 function sleepCard(){
   const d=ciDate,s=state.sleep[d]||{};
   return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Sleep · night into ${fmtShort(d)}</h3><span class="muted"><small id="sdur">${sleepDur(s)!=null?fmtDur(sleepDur(s)):''}</small></span></div>
-  <p class="muted" style="margin:2px 0 8px"><small>Best filled in when you get up. Takes 20 seconds.</small></p>
+  <p class="muted" style="margin:2px 0 8px"><small>Best filled in when you get up. Takes 20 seconds.</small></p><p id="swarn" style="margin:0 0 6px;color:var(--neg)"><small>${sleepWarn(s)}</small></p>
   <div class="row" style="flex-wrap:nowrap"><label class="field grow"><span>Lights out</span><input type="time" data-sleep="bed" value="${esc(s.bed||'')}"></label><label class="field grow"><span>Woke up</span><input type="time" data-sleep="wake" value="${esc(s.wake||'')}"></label></div>
   <div class="scale"><div class="scale-h"><span>Sleep quality</span><span class="muted sdesc" id="sq-desc">${s.q?esc(SLEEP_Q[s.q-1]):''}</span></div>
   <div class="seg">${[1,2,3,4,5].map(v=>`<button data-act="setSleepQ" data-v="${v}" class="${s.q===v?'on':''}" title="${v}: ${esc(SLEEP_Q[v-1])}" aria-pressed="${s.q===v}">${v}</button>`).join('')}</div></div>
@@ -1187,9 +1194,9 @@ VIEWS.today=()=>{
   ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="shareBackup">Send backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
   ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
   ${mode==='morning'?morningView():mode==='day'?`${threeCard(false)}<div style="margin-top:14px">${quickLogCard()}</div>
-  <div class="grid g32" style="margin-top:14px"><div class="grid">${state.sleep[t]?'':sleepCard()}${practiceCard()}${talkPrepCard()}${namesCard()}</div>
+  <div class="grid g32" style="margin-top:14px"><div class="grid">${sleepSlot()}${practiceCard()}${talkPrepCard()}${namesCard()}</div>
   <div class="grid">${eveningTeaser()}${WALK_RULE}${side}</div></div>`
-  :`<div class="grid g32"><div class="grid">${ciDate===t?threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${state.sleep[t]?'':sleepCard()}</div>
+  :`<div class="grid g32"><div class="grid">${ciDate===t?threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${sleepSlot()}</div>
   <div class="grid">${habitsCard()}${quickLogCard()}${namesCard()}${WALK_RULE}${practiceCard()}${talkPrepCard()}${side}</div></div>`}`;
 };
 
@@ -1505,6 +1512,7 @@ const ACT={
     if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
     dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
   cancelPlan(){planEditing=false;render()},
+  editSleep(){sleepOpen=true;render()},
   finishReview(el){const ws=el.dataset.w,m=el.closest('.card').querySelector('.rvMsg');
     if(answered(ws)<3){m.innerHTML='<small>Answer at least three questions first. A line each is plenty.</small>';return}
     if(tab==='today'&&!state.sleep[today()]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night’s sleep first, even just the quality score. (Tap again to go without.)</small>';return}
@@ -1617,7 +1625,7 @@ function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Pl
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled) return;const fn=ACT[el.dataset.act];if(fn){e.preventDefault();fn(el,e)}});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.sleep){const s=curSleep();s[t.dataset.sleep]=t.value;if(!t.value) delete s[t.dataset.sleep];const du=sleepDur(s);$('#sdur').textContent=du!=null?fmtDur(du):'';cleanSleep();saveSoon()}
+  if(t.dataset.sleep){const s=curSleep();s[t.dataset.sleep]=t.value;if(!t.value) delete s[t.dataset.sleep];const du=sleepDur(s);$('#sdur').textContent=du!=null?fmtDur(du):'';const sw=$('#swarn');if(sw) sw.innerHTML='<small>'+sleepWarn(s)+'</small>';cleanSleep();saveSoon()}
   else if(t.dataset.ci){const c=cur();c[t.dataset.ci]=t.value;if(!t.value) delete c[t.dataset.ci];cleanDay(ciDate);saveSoon()}
   else if(t.dataset.goal!==undefined){plan()[+t.dataset.goal].t=t.value;touchDay();saveSoon()}
   else if(t.dataset.next!==undefined){dayRec().next=t.value;touchDay();saveSoon()}
@@ -1647,7 +1655,7 @@ function render(){
   $('#view').innerHTML=sub+ROUTES[tab]();drawLine();drawHeat();drawSleep();
   const p=$('#persist');if(p&&navigator.storage?.persisted) navigator.storage.persisted().then(ok=>p.textContent=ok?'Browser storage marked persistent.':'Browser storage not marked persistent, so the browser could evict it under storage pressure. Keep backups.');
 }
-window.addEventListener('hashchange',()=>{tab=resolveTab(location.hash.slice(1));render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{sleepOpen=false;tab=resolveTab(location.hash.slice(1));render();scrollTo(0,0)});
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawLine,150)});
 if(!localStorage.getItem(KEY)) save();
 navigator.storage?.persist?.();

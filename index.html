@@ -332,6 +332,7 @@ function migrate(s){
     const ls=s.books.find(b=>b.title.toLowerCase()==='the like switch');ins('Captivate','Vanessa Van Edwards','Communication (skim)',ls&&ls.priority!=null?ls.priority+1:9);
     const tt='4 days: surf, hike & a few beers';if(!s.identity.adventures.some(a=>a.title.toLowerCase()===tt.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(tt),title:tt,type:'Trip',status:'Idea',date:'',notes:''});
     s.version=11}
+  if(s.version<12){s.days=s.days||{};if(s.eveningHour==null) s.eveningHour=18;s.version=12}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -428,7 +429,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:11,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:12,days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -534,7 +535,7 @@ function mergeState(L,I){
   const days=(key,p,fix,counter)=>{const A=out[key],B=I[key]||{};for(const d in B){const rec=fix?fix(B[d]):B[d];const sa=ls[p+d]||0,sb=is[p+d]||0;
     if(!A[d]){A[d]=rec;if(counter) n[counter]++}else if(sb>sa) A[d]=rec;else if(!sa&&!sb){for(const k in rec) if(A[d][k]==null||A[d][k]===''||(Array.isArray(A[d][k])&&!A[d][k].length)) A[d][k]=rec[k]}
     if(sa||sb) out.stamps[p+d]=Math.max(sa,sb)}};
-  days('checkins','c:',null,'days');days('sleep','s:',null,'nights');days('habitLog','h:',remapHabits);
+  days('checkins','c:',null,'days');days('days','d:');days('sleep','s:',null,'nights');days('habitLog','h:',remapHabits);
   for(const k in I.reviews||{}){out.reviews[k]=out.reviews[k]||{};for(const q in I.reviews[k]) if(!out.reviews[k][q]) out.reviews[k][q]=I.reviews[k][q]}
   ['objectives','skills'].forEach(k=>{if(!out.career[k]) out.career[k]=I.career?.[k]||''});
   for(const k in I.spanish||{}) if(k!=='log'&&!out.spanish[k]) out.spanish[k]=I.spanish[k];
@@ -1092,32 +1093,80 @@ function prioritiesView(){
   <p style="margin-top:8px"><span class="muted">Why it matters:</span> ${esc(p.why)}</p><p><span class="muted">Progress looks like:</span> ${esc(p.progress)}</p><p><span class="muted">Next 3 months:</span> ${esc(p.focus)}</p><button class="link" data-act="editPrio" data-id="${p.id}">Edit</button></details>`).join('')}
   <p class="muted" style="margin-top:10px"><small><b>Maintain, not develop:</b> ${esc(state.maintain)}<br><b>Optional / for enjoyment:</b> ${esc(state.optional)}</small> <button class="link" data-act="editMaint">Edit</button></p></div>`;
 }
-const VIEWS={sleep:sleepView,conversation:convoGuideView};
-VIEWS.today=()=>{
-  const ws=weekStart(today());const t=today();
-  const open=activeHabits().map(h=>({h,n:weekCount(ws,h.id)})).filter(x=>x.n<x.h.target);
-  const reading=state.books.filter(b=>b.status==='Reading');
-  const up=state.identity.adventures.filter(a=>a.status!=='Done'&&a.date&&a.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
-  const obs=observations(addDays(t,-60));
-  const backupDays=state.meta.lastExport?Math.floor((Date.now()-state.meta.lastExport)/864e5):null;
-  const needBackup=fileStatus!=='linked'&&Object.keys(state.checkins).length>=3&&(backupDays==null||backupDays>=7);
-  return `${fileStatus==='paused'?`<div class="banner">Auto-backup to your file is paused, because the browser needs permission again. <button class="link" data-act="reconnect">Reconnect</button></div>`:''}
-  ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="shareBackup">Send backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
-  ${quickLogCard()}
-  <div class="grid g32" style="margin-top:14px"><div class="grid">${sleepCard()}${checkinCard()}</div>
-  <div class="grid">${namesCard()}
-  <div class="card"><div class="row"><h3 class="grow">Habits today</h3><a class="link" href="#insights/habits">Week view →</a></div>
+/* ---------- day flow: morning plan → day → evening wrap-up ---------- */
+const AREAS=[['job','Current job'],['next','Next move'],['people','People'],['life','Body & life']];
+const areaL=Object.fromEntries(AREAS);
+const GPH=['e.g. finish the FAT checklist draft','e.g. one application, in its slot','e.g. message someone about the weekend'];
+let planEditing=false;
+const defaultGoals=d=>[{t:state.days[addDays(d,-1)]?.next||'',a:'job'},{t:'',a:''},{t:'',a:''}];
+function dayRec(d=today()){return state.days[d]||(state.days[d]={})}
+function plan(d=today()){const r=dayRec(d);if(!r.goals) r.goals=defaultGoals(d);return r.goals}
+function touchDay(){stamp('d:',today())}
+function todayMode(){const t=today(),r=state.days[t]||{},h=new Date().getHours();
+  if(planEditing) return 'morning';
+  if(ciDate!==t||r.evening||h>=state.eveningHour||h<4) return 'evening';
+  return r.started||r.skipped?'day':'morning'}
+function carryList(g){const t=today();for(let k=1;k<=3;k++){const r=state.days[addDays(t,-k)];if(r?.goals?.some(x=>x.t)){
+  const have=new Set(g.map(x=>x.t.trim().toLowerCase()));return r.goals.filter(x=>x.t&&!x.done&&!have.has(x.t.trim().toLowerCase()))}}return []}
+function goalHint(g){const t=today(),recent=new Set();let hist=false;
+  [1,2,3].forEach(k=>(state.days[addDays(t,-k)]?.goals||[]).forEach(x=>{if(x.t){hist=true;if(x.a) recent.add(x.a)}}));
+  const now=new Set(g.filter(x=>x.a).map(x=>x.a));const miss=AREAS.filter(([a])=>!recent.has(a)&&!now.has(a)).map(x=>x[1]);const out=[];
+  if(g[0]?.a==='next') out.push('Your first thing is about the future. Is there something for your current job that should come first?');
+  if(g.filter(x=>x.a==='next').length>=2) out.push('Two are about the next move. That’s the one that tends to take over, so keep it to its set slots.');
+  if(hist&&miss.length) out.push(`Not on your list in the last 3 days: <b>${miss.join(', ')}</b>. Could one of today’s come from there?`);
+  return out.map(x=>`<p style="margin:6px 0 0"><small>${x}</small></p>`).join('')}
+function morningView(){const t=today();ciDate=t;const g=state.days[t]?.goals||defaultGoals(t);const carry=carryList(g);
+  return `<div class="card"><h2 style="margin:0 0 4px">Start the day</h2><p class="muted" style="margin:0"><small>About a minute: last night’s sleep, then today’s three. The rest of the page opens after.</small></p></div>
+  <div class="grid g2" style="margin-top:14px">${sleepCard()}
+  <div class="card"><h3>Today’s three</h3>
+  <p style="margin-top:0"><small><b>First things first.</b> Number 1 is what matters most for your current job or commitments today. Do it before job sites, messages or anything about the future. That’s eating the frog.</small></p>
+  ${g.map((x,i)=>`<label class="field"><span>${['1 · First thing (do this first)','2 · Second','3 · Third'][i]}</span><input data-goal="${i}" value="${esc(x.t)}" placeholder="${GPH[i]}" maxlength="120"></label>
+  <div class="chips" style="margin:-4px 0 10px">${AREAS.map(([a,l])=>`<button class="chip ${x.a===a?'on':''}" data-act="setArea" data-i="${i}" data-a="${a}" aria-pressed="${x.a===a}">${l}</button>`).join('')}</div>`).join('')}
+  ${carry.length?`<div class="ghead">Not finished last time (tap to carry over)</div><div class="chips">${carry.map(x=>`<button class="chip" data-act="carry" data-t="${esc(x.t)}" data-a="${esc(x.a||'')}">↺ ${esc(x.t)}</button>`).join('')}</div>`:''}
+  <div id="goalHint">${goalHint(g)}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="startDay">Start the day</button><span class="grow"></span><button class="link" data-act="skipDay">${planEditing?'Cancel':'Skip planning today'}</button></div>
+  <p id="startMsg" style="margin:6px 0 0"><small></small></p></div></div>`}
+function weekThree(){const ws=weekStart(today());let n=0,dn=0,f=0,fd=0;const ac={};
+  for(let k=0;k<7;k++){const day=addDays(ws,k);if(day>today()) break;const g=state.days[day]?.goals||[];
+    g.forEach(x=>{if(!x.t) return;n++;if(x.done){dn++;if(x.a) ac[x.a]=(ac[x.a]||0)+1}});if(g[0]?.t){f++;if(g[0].done) fd++}}
+  return n?`<p class="muted" style="margin:8px 0 0"><small>This week: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}</small></p>`:''}
+function threeCard(evening){const r=state.days[today()]||{},g=r.goals||[];
+  if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():''}</div>`;
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Edit</button></div>
+  ${evening?'<p class="muted" style="margin:4px 0 0"><small>Tick what got done. The rest is fine, and you can carry it over tomorrow.</small></p>':''}
+  <ul class="list" style="margin-top:8px">${g.map((x,i)=>x.t?`<li class="row"><button class="cell ${x.done?'done':''}" data-act="goalDone" data-i="${i}" aria-label="${esc(x.t)}: ${x.done?'done':'not done'}">${x.done?'✓':''}</button><span class="grow">${i===0?'<b>First:</b> ':''}${esc(x.t)}</span>${x.a?`<span class="pill">${esc(areaL[x.a]||'')}</span>`:''}</li>`:'').join('')}</ul>
+  ${!evening&&g[0]?.t&&!g[0].done?'<p class="muted" style="margin:6px 0 0"><small>Start with the first one, before job sites or messages.</small></p>':''}
+  ${evening?weekThree():''}</div>`}
+function eveningTeaser(){return `<div class="card"><p style="margin:0"><small>Mood, habits and the day’s wrap-up open at <select data-act2="evhour" style="width:auto;padding:2px 6px" aria-label="Evening check-in time">${[16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${h===state.eveningHour?'selected':''}>${h}:00</option>`).join('')}</select>. <button class="link" data-act="eveningNow">Open it now</button></small></p></div>`}
+function tomorrowCard(){const r=state.days[today()]||{};return `<div class="card"><h3>Before you switch off</h3>
+  <p class="muted" style="margin-top:0"><small>Write tomorrow’s first thing so you don’t take it to bed. It’ll be waiting in tomorrow’s plan. Anything else goes in “On my mind” above. Then you’re done for the day.</small></p>
+  <label class="field" style="margin:0"><span>Tomorrow’s first thing</span><input data-next="1" value="${esc(r.next||'')}" placeholder="e.g. reply to the commissioning email" maxlength="120"></label></div>`}
+function habitsCard(){const ws=weekStart(today()),t=today();const open=activeHabits().map(h=>({h,n:weekCount(ws,h.id)})).filter(x=>x.n<x.h.target);
+  return `<div class="card"><div class="row"><h3 class="grow">Habits today</h3><a class="link" href="#insights/habits">Week view →</a></div>
   ${activeHabits().length?`<ul class="list">${activeHabits().map(h=>{const n=weekCount(ws,h.id),s=hstate(t,h.id);return `<li class="row"><button class="cell ${s}" data-act="cycle" data-d="${t}" data-h="${h.id}" title="Tap once for done, twice to skip, a third time to clear" aria-label="${esc(h.name)} today: ${s||'not marked'}">${s==='done'?'✓':s==='skip'?'–':''}</button><span class="grow">${esc(h.name)}</span><span class="muted">${n}/${h.target}</span></li>`}).join('')}</ul>`:'<p class="muted">No active habits.</p>'}
-  ${open.length?`<p class="muted" style="margin-top:8px"><small>Still open this week: ${open.map(x=>esc(x.h.name)+' ('+(x.h.target-x.n)+')').join(', ')}. Not doing them all is fine.</small></p>`:''}</div>
-  ${WALK_RULE}
-  ${practiceCard()}
-  ${talkPrepCard()}
-  <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addPlan">+ Add</button></div>
+  ${open.length?`<p class="muted" style="margin-top:8px"><small>Still open this week: ${open.map(x=>esc(x.h.name)+' ('+(x.h.target-x.n)+')').join(', ')}. Not doing them all is fine.</small></p>`:''}</div>`}
+function sideCards(up,reading,obs){return `  <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addPlan">+ Add</button></div>
   ${up.length?`<ul class="list">${up.slice(0,6).map(x=>`<li class="row"><span class="grow"><button class="link" style="color:var(--text)" data-act="editAdv" data-id="${x.id}">${esc(x.title)}</button> <span class="muted">· ${fmtShort(x.date)}</span></span><span class="pill">${esc(x.status)}</span></li>`).join('')}</ul>`:'<p class="muted">Nothing dated yet. Having one thing to look forward to each week is worth more than it sounds.</p>'}
   <p class="muted" style="margin-top:6px"><small>Dated plans and adventures. Undated ideas live in <a class="link" href="#plan/interests">Plan › Interests</a>.</small></p></div>
   ${reading.length?`<div class="card"><h3>Reading now</h3><ul class="list">${reading.map(b=>`<li><b>${esc(b.title)}</b> <span class="muted">· ${esc(b.position||'no position noted')}</span> <button class="link" data-act="editBook" data-id="${b.id}">update</button></li>`).join('')}</ul></div>`:''}
   ${obs.length?`<div class="card"><h3>Something to notice</h3><p>${obs[0]}</p><a class="link" href="#insights/mood">More patterns →</a></div>`:''}
-  </div></div>`;
+`}
+const VIEWS={sleep:sleepView,conversation:convoGuideView};
+VIEWS.today=()=>{
+  const ws=weekStart(today());const t=today();
+  const reading=state.books.filter(b=>b.status==='Reading');
+  const up=state.identity.adventures.filter(a=>a.status!=='Done'&&a.date&&a.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
+  const obs=observations(addDays(t,-60));const mode=todayMode();
+  const side=sideCards(up,reading,obs);
+  const backupDays=state.meta.lastExport?Math.floor((Date.now()-state.meta.lastExport)/864e5):null;
+  const needBackup=fileStatus!=='linked'&&Object.keys(state.checkins).length>=3&&(backupDays==null||backupDays>=7);
+  return `${fileStatus==='paused'?`<div class="banner">Auto-backup to your file is paused, because the browser needs permission again. <button class="link" data-act="reconnect">Reconnect</button></div>`:''}
+  ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="shareBackup">Send backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
+  ${mode==='morning'?morningView():mode==='day'?`${threeCard(false)}<div style="margin-top:14px">${quickLogCard()}</div>
+  <div class="grid g32" style="margin-top:14px"><div class="grid">${state.sleep[t]?'':sleepCard()}${practiceCard()}${talkPrepCard()}${namesCard()}</div>
+  <div class="grid">${eveningTeaser()}${WALK_RULE}${side}</div></div>`
+  :`<div class="grid g32"><div class="grid">${ciDate===t?threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${state.sleep[t]?'':sleepCard()}</div>
+  <div class="grid">${habitsCard()}${quickLogCard()}${namesCard()}${WALK_RULE}${practiceCard()}${talkPrepCard()}${side}</div></div>`}`;
 };
 
 let moodMetric='mood',moodRange=30,moodLag=0;
@@ -1423,6 +1472,18 @@ function cleanSleep(){stamp('s:',ciDate);const s=state.sleep[ciDate];if(s&&!Obje
 function cur(){return state.checkins[ciDate]||(state.checkins[ciDate]={})}
 function cleanDay(d){stamp('c:',d);const c=state.checkins[d];if(c&&!METRICS.some(m=>c[m]!=null)&&!(c.factors||[]).length&&!c.evening&&!c.shape&&!TEXTQ.some(q=>c[q[0]])) delete state.checkins[d]}
 const ACT={
+  setArea(el){const g=plan(),i=+el.dataset.i,a=el.dataset.a;g[i].a=g[i].a===a?'':a;
+    $$(`[data-act="setArea"][data-i="${i}"]`).forEach(b=>{const on=b.dataset.a===g[i].a;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#goalHint').innerHTML=goalHint(g);touchDay();save()},
+  carry(el){const g=plan();const j=!g[0].t?0:g.findIndex((x,k)=>k>0&&!x.t);if(j<0){$('#startMsg').innerHTML='<small>All three are full. Clear one first.</small>';return}
+    g[j]={t:el.dataset.t,a:el.dataset.a||''};touchDay();save();render()},
+  startDay(){const t=today(),g=plan(),m=$('#startMsg');
+    if(!g[0].t.trim()){m.innerHTML='<small>Fill in your first thing: the one that matters most today.</small>';$('[data-goal="0"]').focus();return}
+    if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
+    dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
+  skipDay(){if(planEditing){planEditing=false;render();return}dayRec().skipped=true;touchDay();save();render()},
+  editPlan(){planEditing=true;ciDate=today();render();scrollTo(0,0)},
+  goalDone(el){const g=plan(),i=+el.dataset.i;g[i].done=!g[i].done;touchDay();save();render()},
+  eveningNow(){dayRec().evening=true;touchDay();save();render()},
   setScale(el){const m=el.dataset.m,v=+el.dataset.v,c=cur();c[m]=c[m]===v?null:v;if(c[m]==null) delete c[m];
     $$(`[data-act="setScale"][data-m="${m}"]`).forEach(b=>{const on=+b.dataset.v===c[m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     $('#sd-'+m).textContent=c[m]?S[m].desc[c[m]-1]:'';$('#protoBox').innerHTML=needsProtocol(c)?protoCard():'';cleanDay(ciDate);save()},
@@ -1530,11 +1591,14 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.sleep){const s=curSleep();s[t.dataset.sleep]=t.value;if(!t.value) delete s[t.dataset.sleep];const du=sleepDur(s);$('#sdur').textContent=du!=null?fmtDur(du):'';cleanSleep();saveSoon()}
   else if(t.dataset.ci){const c=cur();c[t.dataset.ci]=t.value;if(!t.value) delete c[t.dataset.ci];cleanDay(ciDate);saveSoon()}
+  else if(t.dataset.goal!==undefined){plan()[+t.dataset.goal].t=t.value;touchDay();saveSoon()}
+  else if(t.dataset.next!==undefined){dayRec().next=t.value;touchDay();saveSoon()}
   else if(t.dataset.bind){setPath(state,t.dataset.bind,t.value);saveSoon()}});
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act2;
   if(a==='metric'){moodMetric=t.value;render()}else if(a==='range'){moodRange=+t.value;render()}else if(a==='import'&&t.files[0]){importJSON(t.files[0]);t.value=''}
   else if(a==='merge'&&t.files[0]){mergeJSON(t.files[0]);t.value=''}
-  else if(a==='lag'){moodLag=+t.value;render()}});
+  else if(a==='lag'){moodLag=+t.value;render()}
+  else if(a==='evhour'){state.eveningHour=+t.value;save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden) closeModal()});
 window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);save()}});
 

@@ -1104,8 +1104,21 @@ function plan(d=today()){const r=dayRec(d);if(!r.goals) r.goals=defaultGoals(d);
 function touchDay(){stamp('d:',today())}
 function todayMode(){const t=today(),r=state.days[t]||{},h=new Date().getHours();
   if(planEditing) return 'morning';
-  if(ciDate!==t||r.evening||h>=state.eveningHour||h<4) return 'evening';
-  return r.started||r.skipped?'day':'morning'}
+  if(ciDate!==t||h<4) return 'evening';
+  if(!r.started) return 'morning';
+  return r.evening||h>=state.eveningHour?'evening':'day'}
+const isSunday=d=>parse(d).getDay()===0;
+const answered=ws=>WQ.filter(([k])=>String(state.reviews['w:'+ws]?.[k]||'').trim()).length;
+const reviewDone=ws=>state.reviews['w:'+ws]?.done==='1';
+function moodStreak(){let d=today();if(state.checkins[d]?.mood==null) d=addDays(d,-1);let n=0;while(state.checkins[d]?.mood!=null){n++;d=addDays(d,-1)}return n}
+function weekFocus(){const ks=Object.keys(state.reviews).filter(k=>k.startsWith('w:')&&k.slice(2)<=weekStart(today())&&AREAS.some(([a])=>String(state.reviews[k]['f_'+a]||'').trim())).sort();
+  const r=state.reviews[ks.pop()];return r?AREAS.filter(([a])=>String(r['f_'+a]||'').trim()).map(([a,l])=>[l,r['f_'+a]]):[]}
+function weekReviewForm(ws){const key='w:'+ws,R=state.reviews[key]||{};const fld=(k,l,rows)=>`<div class="qa"><label>${l}</label><textarea rows="${rows}" data-bind="reviews.${key}.${k}">${esc(R[k]||'')}</textarea></div>`;
+  return `${WQ.map(([k,l])=>fld(k,l,2)).join('')}
+  <h4 style="margin-top:14px">Next week’s focus, one line per area</h4><p class="muted" style="margin-top:0"><small>Optional, but it makes the morning plan quicker: these show above today’s three all week.</small></p>
+  ${AREAS.map(([a,l])=>fld('f_'+a,l,1)).join('')}
+  <div class="row" style="margin-top:10px">${reviewDone(ws)?'<span class="pill">✓ Review done</span>':`<button class="btn primary" data-act="finishReview" data-w="${ws}">Finish the review</button>`}</div>
+  <p class="rvMsg" style="margin:6px 0 0"><small></small></p>`}
 function carryList(g){const t=today();for(let k=1;k<=3;k++){const r=state.days[addDays(t,-k)];if(r?.goals?.some(x=>x.t)){
   const have=new Set(g.map(x=>x.t.trim().toLowerCase()));return r.goals.filter(x=>x.t&&!x.done&&!have.has(x.t.trim().toLowerCase()))}}return []}
 function goalHint(g){const t=today(),recent=new Set();let hist=false;
@@ -1115,21 +1128,28 @@ function goalHint(g){const t=today(),recent=new Set();let hist=false;
   if(g.filter(x=>x.a==='next').length>=2) out.push('Two are about the next move. That’s the one that tends to take over, so keep it to its set slots.');
   if(hist&&miss.length) out.push(`Not on your list in the last 3 days: <b>${miss.join(', ')}</b>. Could one of today’s come from there?`);
   return out.map(x=>`<p style="margin:6px 0 0"><small>${x}</small></p>`).join('')}
-function morningView(){const t=today();ciDate=t;const g=state.days[t]?.goals||defaultGoals(t);const carry=carryList(g);
-  return `<div class="card"><h2 style="margin:0 0 4px">Start the day</h2><p class="muted" style="margin:0"><small>About a minute: last night’s sleep, then today’s three. The rest of the page opens after.</small></p></div>
+function morningView(){const t=today();ciDate=t;const g=state.days[t]?.goals||defaultGoals(t);const carry=carryList(g);const ws=weekStart(t);
+  const late=new Date().getHours()>=state.eveningHour,st=moodStreak(),fo=weekFocus();
+  const streak=st?` Check-in streak: <b>${st} day${st>1?'s':''}</b>. Tonight’s check-in opens once this is done.`:' Tonight’s check-in opens once this is done.';
+  if(isSunday(t)&&!reviewDone(ws)&&!planEditing) return `<div class="card"><h2 style="margin:0 0 4px">Sunday: review the week</h2><p class="muted" style="margin:0"><small>Last night’s sleep, then the weekly review (about five minutes; short answers are fine), then today’s three.${streak}</small></p></div>
+  <div class="grid g2" style="margin-top:14px">${sleepCard()}
+  <div class="card"><h3>Week of ${fmtShort(ws)}</h3>${weekSummaryHTML(ws)}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${weekReviewForm(ws)}</div></div>`;
+  return `<div class="card"><h2 style="margin:0 0 4px">${late?'Plan first':'Start the day'}</h2><p class="muted" style="margin:0"><small>${late?'Even a quick one: what were today’s three? Tick what got done.':'About a minute: last night’s sleep, then today’s three. The rest of the page opens after.'}${streak}</small></p></div>
   <div class="grid g2" style="margin-top:14px">${sleepCard()}
   <div class="card"><h3>Today’s three</h3>
+  ${fo.length?`<p style="margin-top:0"><small><span class="muted">This week’s focus:</span> ${fo.map(([l,v])=>`<b>${esc(l)}</b>: ${esc(v)}`).join(' · ')}</small></p>`:''}
   <p style="margin-top:0"><small><b>First things first.</b> Number 1 is what matters most for your current job or commitments today. Do it before job sites, messages or anything about the future. That’s eating the frog.</small></p>
   ${g.map((x,i)=>`<label class="field"><span>${['1 · First thing (do this first)','2 · Second','3 · Third'][i]}</span><input data-goal="${i}" value="${esc(x.t)}" placeholder="${GPH[i]}" maxlength="120"></label>
   <div class="chips" style="margin:-4px 0 10px">${AREAS.map(([a,l])=>`<button class="chip ${x.a===a?'on':''}" data-act="setArea" data-i="${i}" data-a="${a}" aria-pressed="${x.a===a}">${l}</button>`).join('')}</div>`).join('')}
   ${carry.length?`<div class="ghead">Not finished last time (tap to carry over)</div><div class="chips">${carry.map(x=>`<button class="chip" data-act="carry" data-t="${esc(x.t)}" data-a="${esc(x.a||'')}">↺ ${esc(x.t)}</button>`).join('')}</div>`:''}
   <div id="goalHint">${goalHint(g)}</div>
-  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="startDay">Start the day</button><span class="grow"></span><button class="link" data-act="skipDay">${planEditing?'Cancel':'Skip planning today'}</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="startDay">Start the day</button><span class="grow"></span>${planEditing?'<button class="link" data-act="cancelPlan">Cancel</button>':''}</div>
   <p id="startMsg" style="margin:6px 0 0"><small></small></p></div></div>`}
 function weekThree(){const ws=weekStart(today());let n=0,dn=0,f=0,fd=0;const ac={};
   for(let k=0;k<7;k++){const day=addDays(ws,k);if(day>today()) break;const g=state.days[day]?.goals||[];
     g.forEach(x=>{if(!x.t) return;n++;if(x.done){dn++;if(x.a) ac[x.a]=(ac[x.a]||0)+1}});if(g[0]?.t){f++;if(g[0].done) fd++}}
-  return n?`<p class="muted" style="margin:8px 0 0"><small>This week: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}</small></p>`:''}
+  const st=moodStreak();
+  return n?`<p class="muted" style="margin:8px 0 0"><small>${st?`Check-in streak: ${st} day${st>1?'s':''} · `:''}This week: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}</small></p>`:''}
 function threeCard(evening){const r=state.days[today()]||{},g=r.goals||[];
   if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():''}</div>`;
   return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Edit</button></div>
@@ -1162,6 +1182,7 @@ VIEWS.today=()=>{
   const needBackup=fileStatus!=='linked'&&Object.keys(state.checkins).length>=3&&(backupDays==null||backupDays>=7);
   return `${fileStatus==='paused'?`<div class="banner">Auto-backup to your file is paused, because the browser needs permission again. <button class="link" data-act="reconnect">Reconnect</button></div>`:''}
   ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="shareBackup">Send backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
+  ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
   ${mode==='morning'?morningView():mode==='day'?`${threeCard(false)}<div style="margin-top:14px">${quickLogCard()}</div>
   <div class="grid g32" style="margin-top:14px"><div class="grid">${state.sleep[t]?'':sleepCard()}${practiceCard()}${talkPrepCard()}${namesCard()}</div>
   <div class="grid">${eveningTeaser()}${WALK_RULE}${side}</div></div>`
@@ -1348,7 +1369,7 @@ function workForm(l){formModal({title:l?'Edit entry':'Log something at work',val
   onSave(v){if(l) Object.assign(l,v);else state.work.log.push({id:uid(),...v})},onDelete:l?()=>{state.work.log=state.work.log.filter(x=>x.id!==l.id)}:null})}
 const WQ=[['best','Best moments of the week'],['confident','When did I feel most confident and comfortable?'],['hard','What made me unhappy, anxious or frustrated?'],['pleased','What did I do that I’m pleased with?'],['social','Did I make an effort socially?'],['learned','What did I learn?'],['different','What would I like to do differently next week?'],['forward','What am I looking forward to?']];
 const MQ=[['mood','Mood: what do the trends suggest? (look at the Mood tab)'],['social','Social development: what has changed?'],['confidence','Confidence: what can I do now that felt harder a month ago?'],['physical','Physical progress'],['career','Career & learning progress'],['priorities','Do my current priorities still matter? Anything to swap?'],['stop','What should I stop doing?'],['continue','What should I keep doing?']];
-let revWeek=weekStart(addDays(today(),-3)),revMonth=today().slice(0,7);
+let revWeek=isSunday(today())?weekStart(today()):weekStart(addDays(today(),-7)),revMonth=today().slice(0,7);
 function sleepSummary(a,b,pa,pb){
   const nights=(x,y)=>Object.keys(state.sleep).filter(d=>d>=x&&d<=y).map(d=>state.sleep[d]);const cur=nights(a,b),prev=nights(pa,pb);if(!cur.length) return '';
   const q=n=>mean(n.map(s=>s.q).filter(Boolean)),du=n=>mean(n.map(sleepDur).filter(x=>x!=null)),calm=n=>{const f=n.filter(s=>s.feel);return f.length?Math.round(f.filter(s=>s.feel==='calm').length/f.length*100)+'%':'–'};
@@ -1377,7 +1398,7 @@ VIEWS.reviews=()=>{
   ${sug.length?`<div class="card warm" style="margin-bottom:14px"><h3>Suggested adjustments</h3><ul class="list">${sug.map(s=>`<li>${s}</li>`).join('')}</ul></div>`:''}
   <div class="grid g2"><div class="card"><div class="row" style="margin-bottom:8px"><button class="btn small" data-act="rwPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">Week of ${fmtShort(revWeek)}</h3><button class="btn small" data-act="rwNext" ${revWeek>=weekStart(today())?'disabled':''}>›</button></div>
   <p class="muted"><small>About five minutes. Short answers are fine, and so is skipping questions. Read the summary first. It’s there to show you progress you might otherwise miss.</small></p>
-  ${weekSummaryHTML(revWeek)}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${qa(wk,WQ)}</div>
+  ${weekSummaryHTML(revWeek)}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${weekReviewForm(revWeek)}</div>
   <div class="card"><div class="row" style="margin-bottom:8px"><button class="btn small" data-act="rmPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">${parse(ms).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h3><button class="btn small" data-act="rmNext" ${revMonth>=today().slice(0,7)?'disabled':''}>›</button></div>
   <div class="kpis">${METRICS.map(m=>{const a=avgBetween(ms,me,m),b=avgBetween(pms,pme,m);return `<div class="kpi"><b>${r1(a)}</b><span>${S[m].label}${b!=null?` (prev ${r1(b)})`:''}</span></div>`}).join('')}<div class="kpi"><b>${entriesBetween(ms,me).length}</b><span>check-ins</span></div><div class="kpi"><b>${mch.length}</b><span>challenges</span></div><div class="kpi"><b>${finished.length}</b><span>books finished</span></div><div class="kpi"><b>${state.films.filter(f=>f.date&&f.date>=ms&&f.date<=me).length}</b><span>films &amp; shows</span></div></div>
   ${sleepSummary(ms,me,pms,pme)}
@@ -1480,7 +1501,11 @@ const ACT={
     if(!g[0].t.trim()){m.innerHTML='<small>Fill in your first thing: the one that matters most today.</small>';$('[data-goal="0"]').focus();return}
     if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
     dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
-  skipDay(){if(planEditing){planEditing=false;render();return}dayRec().skipped=true;touchDay();save();render()},
+  cancelPlan(){planEditing=false;render()},
+  finishReview(el){const ws=el.dataset.w,m=el.closest('.card').querySelector('.rvMsg');
+    if(answered(ws)<3){m.innerHTML='<small>Answer at least three questions first. A line each is plenty.</small>';return}
+    if(tab==='today'&&!state.sleep[today()]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night’s sleep first, even just the quality score. (Tap again to go without.)</small>';return}
+    setPath(state,'reviews.w:'+ws+'.done','1');save();render();scrollTo(0,0)},
   editPlan(){planEditing=true;ciDate=today();render();scrollTo(0,0)},
   goalDone(el){const g=plan(),i=+el.dataset.i;g[i].done=!g[i].done;touchDay();save();render()},
   eveningNow(){dayRec().evening=true;touchDay();save();render()},

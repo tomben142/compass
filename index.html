@@ -65,6 +65,8 @@ p{margin:0 0 10px}
 .scale-h{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
 .scale-h .sdesc{font-size:12.5px;text-align:right}
 details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+details.fold{border-top:0;padding-top:0;margin-top:10px}
+details.fold>summary{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:14.5px}
 summary{cursor:pointer;color:var(--muted);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .chip{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
@@ -216,6 +218,7 @@ function extraItems(forSleep){return [...EVENING.map(([id,l])=>({id:'ev:'+id,lab
 const H=(name,group,target,minimum,active=true)=>({id:'h-'+slug(name),name,group,target,minimum,active});
 const DEFAULT_HABITS=()=>[
  H('Walk or time outside (daylight)','Foundation',5,'5 minutes outside, ideally in the morning'),
+ H('Posture: stretches & breathing','Foundation',5,'5 min: chin tucks, wall angels, doorway chest stretch, hip flexors, then 6 slow breaths'),
  H('Mindfulness','Foundation',4,'One minute of slow breathing, or a body scan in bed'),
  H('Hydration','Foundation',5,'A full glass on waking and with every meal'),
  H('Evening worry list (before dinner)','Foundation',4,'2 minutes: what’s on my mind + one next step, or "not tonight"'),
@@ -333,6 +336,7 @@ function migrate(s){
     const tt='4 days: surf, hike & a few beers';if(!s.identity.adventures.some(a=>a.title.toLowerCase()===tt.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(tt),title:tt,type:'Trip',status:'Idea',date:'',notes:''});
     s.version=11}
   if(s.version<12){s.days=s.days||{};if(s.eveningHour==null) s.eveningHour=18;s.version=12}
+  if(s.version<13){s.todos=s.todos||[];if(!s.habits.some(h=>/posture/i.test(h.name))) s.habits.push(H('Posture: stretches & breathing','Foundation',5,'5 min: chin tucks, wall angels, doorway chest stretch, hip flexors, then 6 slow breaths'));s.version=13}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -429,7 +433,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:12,days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:13,todos:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -529,7 +533,7 @@ function mergeState(L,I){
   out.identity.threads=mergeArr(out.identity.threads,I.identity?.threads,x=>lc(x.name));out.identity.adventures=mergeArr(out.identity.adventures,I.identity?.adventures,x=>lc(x.title));
   out.work.avoid=mergeArr(out.work.avoid,I.work?.avoid,x=>lc(x.text));out.work.log=mergeArr(out.work.log,I.work?.log);
   ['direction','line','quarter'].forEach(k=>{if(!out.work[k]) out.work[k]=I.work?.[k]||''});
-  out.drills=mergeArr(out.drills||[],I.drills);
+  out.drills=mergeArr(out.drills||[],I.drills);out.todos=mergeArr(out.todos||[],I.todos);
   out.convo.log=mergeArr(out.convo.log,I.convo?.log);out.convo.stories=mergeArr(out.convo.stories,I.convo?.stories,x=>lc(x.title));
   const remapHabits=rec=>{const r={};for(const k in rec) r[hmap[k]||k]=rec[k];return r};
   const days=(key,p,fix,counter)=>{const A=out[key],B=I[key]||{};for(const d in B){const rec=fix?fix(B[d]):B[d];const sa=ls[p+d]||0,sb=is[p+d]||0;
@@ -720,12 +724,12 @@ function sleepView(){
   <span class="muted"><small>${a.diff>=0?'+':''}${r1(a.diff)} quality${a.rW!=null&&a.rWo!=null?` · racing ${Math.round(a.rW*100)}% vs ${Math.round(a.rWo*100)}%`:''}</small></span>`}).join('')}</div>
   <div class="legend" style="margin-top:8px"><span><i style="width:12px;height:10px;border-radius:3px;background:var(--pos)"></i>Better nights</span><span><i style="width:12px;height:10px;border-radius:3px;background:var(--neg)"></i>Worse nights</span></div>`
   :'<p class="muted">Patterns appear once a factor has at least 4 rated nights with it and 4 without. Give it two or three weeks.</p>'}
-  ${carryoverHTML()}
+  ${carryoverHTML()}${napHTML()}
   ${nd?`<p style="margin-top:10px"><small>Next-day mood averaged <b>${r1(nd.g)}</b> after good nights (${nd.ng}) and <b>${r1(nd.p)}</b> after poor ones (${nd.np}).</small></p>`:''}</div>
   <div class="card"><h3>What helps most when you wake up thinking</h3>${SLEEP_TIPS}
   <p class="muted"><small><b>See your GP</b> if snoring, mouth breathing or a blocked nose carry on despite the basics, or if you often wake unrefreshed after enough hours. Sleep apnoea and rhinitis are common, treatable, and happen to fit people too. A few nights of a snore-recording app makes a useful thing to show them. If sleep is still a struggle after 4–6 weeks of the basics, CBT for insomnia is the recommended treatment. A digital version (Sleepio) is available free on the NHS in many areas.</small></p></div></div>
   <div class="card" style="margin-top:14px"><h3>Recent nights</h3>${hist.length?`<table><thead><tr><th>Morning</th><th>Window</th><th>Sleep</th><th>Quality</th><th>Woke</th><th>Details</th></tr></thead><tbody>
-  ${hist.map(d=>{const s=state.sleep[d];return `<tr><td><button class="link" data-act="editDay" data-d="${d}">${fmtDate(d)}</button></td><td><small>${esc(s.bed||'?')}–${esc(s.wake||'?')}</small></td><td><small>${fmtDur(sleepDur(s))}</small></td><td>${s.q||''}</td><td><small>${esc(fl[s.feel]||'')}</small></td><td><small class="muted">${esc((s.tags||[]).map(x=>tl[x]).filter(Boolean).join(', '))}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No nights logged yet.</p>'}</div>`;
+  ${hist.map(d=>{const s=state.sleep[d];return `<tr><td><button class="link" data-act="editDay" data-d="${d}">${fmtDate(d)}</button></td><td><small>${esc(s.bed||'?')}–${esc(s.wake||'?')}</small></td><td><small>${fmtDur(sleepDur(s))}</small></td><td>${s.q||''}</td><td><small>${esc(fl[s.feel]||'')}</small></td><td><small class="muted">${esc([...(nappedBefore(d)?['Nap the day before']:[]),...(s.tags||[]).map(x=>tl[x]).filter(Boolean)].join(', '))}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No nights logged yet.</p>'}</div>`;
 };
 function drawSleep(){
   const el=$('#sleepchart');if(!el) return;const t=today();const days=[...Array(30)].map((_,i)=>addDays(t,i-29));
@@ -1127,7 +1131,8 @@ function weekReviewForm(ws){const key='w:'+ws,R=state.reviews[key]||{};const fld
   return `${WQ.map(([k,l])=>fld(k,l,2)).join('')}
   <h4 style="margin-top:14px">Next week’s focus, one line per area</h4><p class="muted" style="margin-top:0"><small>Optional, but it makes the morning plan quicker: these show above today’s three all week.</small></p>
   ${AREAS.map(([a,l])=>fld('f_'+a,l,1)).join('')}
-  <div class="row" style="margin-top:10px">${reviewDone(ws)?'<span class="pill">✓ Review done</span>':`<button class="btn primary" data-act="finishReview" data-w="${ws}">Finish the review</button>`}</div>
+  <div class="row" style="margin-top:10px">${reviewDone(ws)?'<span class="pill">✓ Review done</span>':`<button class="btn primary" data-act="finishReview" data-w="${ws}">Finish the review</button>`}<span class="grow"></span><button class="link" data-act="shareBackup">Send a backup</button></div>
+  <p class="muted" style="margin:4px 0 0"><small>Weekly backup: browser storage can be cleared, so send yourself a copy while you’re here.</small></p>
   <p class="rvMsg" style="margin:6px 0 0"><small></small></p>`}
 function carryList(g){const t=today();for(let k=1;k<=3;k++){const r=state.days[addDays(t,-k)];if(r?.goals?.some(x=>x.t)){
   const have=new Set(g.map(x=>x.t.trim().toLowerCase()));return r.goals.filter(x=>x.t&&!x.done&&!have.has(x.t.trim().toLowerCase()))}}return []}
@@ -1151,7 +1156,9 @@ function morningView(){const t=today();ciDate=t;const g=state.days[t]?.goals||de
   <p style="margin-top:0"><small><b>First things first.</b> Number 1 is what matters most for your current job or commitments today. Do it before job sites, messages or anything about the future. That’s eating the frog.</small></p>
   ${g.map((x,i)=>`<label class="field"><span>${['1 · First thing (do this first)','2 · Second','3 · Third'][i]}</span><input data-goal="${i}" value="${esc(x.t)}" placeholder="${GPH[i]}" maxlength="120"></label>
   <div class="chips" style="margin:-4px 0 10px">${AREAS.map(([a,l])=>`<button class="chip ${x.a===a?'on':''}" data-act="setArea" data-i="${i}" data-a="${a}" aria-pressed="${x.a===a}">${l}</button>`).join('')}</div>`).join('')}
-  ${carry.length?`<div class="ghead">Not finished last time (tap to carry over)</div><div class="chips">${carry.map(x=>`<button class="chip" data-act="carry" data-t="${esc(x.t)}" data-a="${esc(x.a||'')}">↺ ${esc(x.t)}</button>`).join('')}</div>`:''}
+  ${(()=>{const have=new Set(g.map(x=>x.t.trim().toLowerCase()));const td=openTodos().filter(x=>!g.some(q=>q.todo===x.id)&&!have.has(x.t.trim().toLowerCase()));const tdT=new Set(td.map(x=>x.t.trim().toLowerCase()));
+    const cr=carry.filter(x=>!tdT.has(x.t.trim().toLowerCase()));if(!cr.length&&!td.length) return '';
+    return `<div class="ghead">Suggestions (tap to add)</div><div class="chips">${cr.map(x=>`<button class="chip" data-act="carry" data-t="${esc(x.t)}" data-a="${esc(x.a||'')}" title="Not finished last time">↺ ${esc(x.t)}</button>`).join('')}${td.slice(0,10).map(x=>`<button class="chip" data-act="useTodo" data-id="${x.id}" title="From your to-do list">+ ${esc(x.t)}</button>`).join('')}</div><p class="muted" style="margin:4px 0 0"><small>↺ not finished last time · + from your to-do list</small></p>`})()}
   <div id="goalHint">${goalHint(g)}</div>
   <div class="row" style="margin-top:12px"><button class="btn primary" data-act="startDay">Start the day</button><span class="grow"></span>${planEditing?'<button class="link" data-act="cancelPlan">Cancel</button>':''}</div>
   <p id="startMsg" style="margin:6px 0 0"><small></small></p></div></div>`}
@@ -1161,13 +1168,13 @@ function weekThree(){const ws=weekStart(today());let n=0,dn=0,f=0,fd=0;const ac=
   const st=streakText();
   return n?`<p class="muted" style="margin:8px 0 0"><small>${st?st+' · ':''}This week: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}</small></p>`:''}
 function threeCard(evening){const r=state.days[today()]||{},g=r.goals||[];
-  if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():''}</div>`;
+  if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():postureLine()+eveningTeaser()}</div>`;
   return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Edit</button></div>
   ${evening?'<p class="muted" style="margin:4px 0 0"><small>Tick what got done. The rest is fine, and you can carry it over tomorrow.</small></p>':''}
   <ul class="list" style="margin-top:8px">${g.map((x,i)=>x.t?`<li class="row"><button class="cell ${x.done?'done':''}" data-act="goalDone" data-i="${i}" aria-label="${esc(x.t)}: ${x.done?'done':'not done'}">${x.done?'✓':''}</button><span class="grow">${i===0?'<b>First:</b> ':''}${esc(x.t)}</span>${x.a?`<span class="pill">${esc(areaL[x.a]||'')}</span>`:''}</li>`:'').join('')}</ul>
   ${!evening&&g[0]?.t&&!g[0].done?'<p class="muted" style="margin:6px 0 0"><small>Start with the first one, before job sites or messages.</small></p>':''}
-  ${evening?weekThree():''}</div>`}
-function eveningTeaser(){return `<div class="card"><p style="margin:0"><small>Mood, habits and the day’s wrap-up open at <select data-act2="evhour" style="width:auto;padding:2px 6px" aria-label="Evening check-in time">${[16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${h===state.eveningHour?'selected':''}>${h}:00</option>`).join('')}</select>. <button class="link" data-act="eveningNow">Open it now</button></small></p></div>`}
+  ${evening?weekThree():postureLine()+eveningTeaser()}</div>`}
+function eveningTeaser(){return `<p class="muted" style="margin:10px 0 0"><small>Mood, habits and the day’s wrap-up open at <select data-act2="evhour" style="width:auto;padding:2px 6px" aria-label="Evening check-in time">${[16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${h===state.eveningHour?'selected':''}>${h}:00</option>`).join('')}</select>. <button class="link" data-act="eveningNow">Open it now</button></small></p>`}
 function tomorrowCard(){const r=state.days[today()]||{};return `<div class="card"><h3>Before you switch off</h3>
   <p class="muted" style="margin-top:0"><small>Write tomorrow’s first thing so you don’t take it to bed. It’ll be waiting in tomorrow’s plan. Anything else goes in “On my mind” above. Then you’re done for the day.</small></p>
   <label class="field" style="margin:0"><span>Tomorrow’s first thing</span><input data-next="1" value="${esc(r.next||'')}" placeholder="e.g. reply to the commissioning email" maxlength="120"></label></div>`}
@@ -1175,6 +1182,34 @@ function habitsCard(){const ws=weekStart(today()),t=today();const open=activeHab
   return `<div class="card"><div class="row"><h3 class="grow">Habits today</h3><a class="link" href="#insights/habits">Week view →</a></div>
   ${activeHabits().length?`<ul class="list">${activeHabits().map(h=>{const n=weekCount(ws,h.id),s=hstate(t,h.id);return `<li class="row"><button class="cell ${s}" data-act="cycle" data-d="${t}" data-h="${h.id}" title="Tap once for done, twice to skip, a third time to clear" aria-label="${esc(h.name)} today: ${s||'not marked'}">${s==='done'?'✓':s==='skip'?'–':''}</button><span class="grow">${esc(h.name)}</span><span class="muted">${n}/${h.target}</span></li>`}).join('')}</ul>`:'<p class="muted">No active habits.</p>'}
   ${open.length?`<p class="muted" style="margin-top:8px"><small>Still open this week: ${open.map(x=>esc(x.h.name)+' ('+(x.h.target-x.n)+')').join(', ')}. Not doing them all is fine.</small></p>`:''}</div>`}
+let fold={prac:false,more:false};
+const WALK_MINI=`<div class="card warm walkcard"><p style="margin:0"><b>Sad, anxious, frustrated or stuck in your head?</b> Go for a 10–20 minute walk before you analyse it any further.</p><div class="row" style="margin-top:8px"><button class="btn small primary" data-act="logWalk">I went for a walk</button><button class="btn small ghost" data-act="protocol">Difficult-moment steps</button></div></div>`;
+const postureHabit=()=>state.habits.find(h=>h.active&&/posture/i.test(h.name));
+function postureLine(){const h=postureHabit();if(!h) return '';const t=today();
+  if(hstate(t,h.id)==='done') return `<p class="muted" style="margin:8px 0 0"><small>✓ ${esc(h.name)}: done today</small></p>`;
+  return `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="cell" data-act="cycle" data-d="${t}" data-h="${h.id}" aria-label="${esc(h.name)}: not done yet"></button><span class="grow"><small><b>${esc(h.name)}</b>${h.minimum?` <span class="muted">· ${esc(h.minimum)}</span>`:''}</small></span></div>`}
+const openTodos=()=>(state.todos||[]).filter(x=>!x.done).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+function todoCard(){const t=today(),open=openTodos(),doneToday=(state.todos||[]).filter(x=>x.done&&x.doneOn===t);
+  const inThree=new Set((state.days[t]?.goals||[]).map(g=>g.todo).filter(Boolean));
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">To do</h3><small class="muted">${open.length} open</small></div>
+  <form class="row" data-form="todo" style="margin-top:8px;flex-wrap:nowrap"><input name="t" placeholder="Add something, e.g. book the dentist" maxlength="120" autocomplete="off" aria-label="New to-do"><button class="btn small" type="submit">Add</button></form>
+  ${open.length||doneToday.length?`<ul class="list" style="margin-top:8px">${open.map(x=>`<li class="row" style="flex-wrap:nowrap"><button class="cell" data-act="todoDone" data-id="${x.id}" aria-label="${esc(x.t)}: not done"></button><span class="grow">${esc(x.t)}${inThree.has(x.id)?' <span class="pill">today’s three</span>':''}</span><button class="link" style="color:var(--muted)" data-act="todoDel" data-id="${x.id}" aria-label="Delete ${esc(x.t)}">×</button></li>`).join('')}${doneToday.map(x=>`<li class="row" style="flex-wrap:nowrap"><button class="cell done" data-act="todoDone" data-id="${x.id}" aria-label="${esc(x.t)}: done">✓</button><span class="grow muted" style="text-decoration:line-through">${esc(x.t)}</span></li>`).join('')}</ul>`
+  :'<p class="muted" style="margin:8px 0 0"><small>Smaller jobs and notes for tomorrow. Everything here is offered as a suggestion when you plan the day.</small></p>'}</div>`}
+function folds(side){const due=state.people.filter(p=>p.due&&p.due<=today()).length;
+  const f=(k,title,note,body)=>body.trim()?`<details class="fold" data-fold="${k}" ${fold[k]?'open':''}><summary><b>${title}</b>${note?` <span class="muted">· ${note}</span>`:''}</summary><div class="grid g2" style="margin-top:10px">${body}</div></details>`:'';
+  return `<div style="margin-top:4px">${f('prac','Practice &amp; people',due?due+' name'+(due>1?'s':'')+' to review':'',practiceCard()+talkPrepCard()+namesCard())}${f('more','Coming up, reading &amp; patterns','',side)}</div>`}
+const napIds=()=>state.factorDefs.filter(f=>f.id==='nap'||/\bnaps?\b/i.test(f.label)).map(f=>f.id);
+const nappedBefore=d=>{const ids=napIds();return (state.checkins[addDays(d,-1)]?.factors||[]).some(f=>ids.includes(f))};
+function napHTML(){const nights=Object.keys(state.sleep).filter(d=>state.sleep[d].q||sleepDur(state.sleep[d])!=null);
+  const A=nights.filter(nappedBefore),B=nights.filter(d=>!nappedBefore(d)&&state.checkins[addDays(d,-1)]);
+  if(A.length<3||B.length<3) return `<h4>Nights after a nap</h4><p class="muted"><small>Tag “Nap” in the evening check-in. Once there are 3 nap days (and 3 other days with a check-in), this compares the nights that follow. So far: ${A.length} after a nap.</small></p>`;
+  const st=L=>{const ss=L.map(d=>state.sleep[d]),fe=ss.filter(x=>x.feel);return {q:mean(ss.map(x=>x.q).filter(Boolean)),du:mean(ss.map(sleepDur).filter(x=>x!=null)),bed:mean(ss.map(x=>bedRel(x.bed)).filter(x=>x!=null)),r:fe.length?Math.round(fe.filter(racing).length/fe.length*100)+'%':'–'}};
+  const a=st(A),b=st(B),bd=a.bed!=null&&b.bed!=null?Math.round(a.bed-b.bed):null;
+  return `<h4>Nights after a nap</h4><table><thead><tr><th></th><th>After a nap (${A.length})</th><th>Other nights (${B.length})</th></tr></thead><tbody>
+  <tr><td><small>Quality</small></td><td><small>${r1(a.q)}</small></td><td><small>${r1(b.q)}</small></td></tr>
+  <tr><td><small>Sleep</small></td><td><small>${fmtDur(a.du)}</small></td><td><small>${fmtDur(b.du)}</small></td></tr>
+  <tr><td><small>Woke racing / stressed</small></td><td><small>${a.r}</small></td><td><small>${b.r}</small></td></tr></tbody></table>
+  ${bd!=null?`<p class="muted" style="margin-top:6px"><small>Lights out was ${Math.abs(bd)} min ${bd>=0?'later':'earlier'} on average after a nap day. Naps under about 30 minutes and before about 3pm are the least likely to push bedtime back.</small></p>`:''}`}
 function sideCards(up,reading,obs){return `  <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addPlan">+ Add</button></div>
   ${up.length?`<ul class="list">${up.slice(0,6).map(x=>`<li class="row"><span class="grow"><button class="link" style="color:var(--text)" data-act="editAdv" data-id="${x.id}">${esc(x.title)}</button> <span class="muted">· ${fmtShort(x.date)}</span></span><span class="pill">${esc(x.status)}</span></li>`).join('')}</ul>`:'<p class="muted">Nothing dated yet. Having one thing to look forward to each week is worth more than it sounds.</p>'}
   <p class="muted" style="margin-top:6px"><small>Dated plans and adventures. Undated ideas live in <a class="link" href="#plan/interests">Plan › Interests</a>.</small></p></div>
@@ -1188,16 +1223,11 @@ VIEWS.today=()=>{
   const up=state.identity.adventures.filter(a=>a.status!=='Done'&&a.date&&a.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
   const obs=observations(addDays(t,-60));const mode=todayMode();
   const side=sideCards(up,reading,obs);
-  const backupDays=state.meta.lastExport?Math.floor((Date.now()-state.meta.lastExport)/864e5):null;
-  const needBackup=fileStatus!=='linked'&&Object.keys(state.checkins).length>=3&&(backupDays==null||backupDays>=7);
-  return `${fileStatus==='paused'?`<div class="banner">Auto-backup to your file is paused, because the browser needs permission again. <button class="link" data-act="reconnect">Reconnect</button></div>`:''}
-  ${needBackup?`<div class="banner">${backupDays==null?'You haven’t made a backup yet.':`Your last backup was ${backupDays} days ago.`} Browser storage can be cleared, so keep a copy. <button class="link" data-act="shareBackup">Send backup</button>${FS_OK?' or <button class="link" data-act="linkFile">turn on auto-backup</button>':''}</div>`:''}
-  ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
-  ${mode==='morning'?morningView():mode==='day'?`${threeCard(false)}<div style="margin-top:14px">${quickLogCard()}</div>
-  <div class="grid g32" style="margin-top:14px"><div class="grid">${sleepSlot()}${practiceCard()}${talkPrepCard()}${namesCard()}</div>
-  <div class="grid">${eveningTeaser()}${WALK_RULE}${side}</div></div>`
+  return `  ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
+  ${mode==='morning'?morningView():mode==='day'?`<div class="grid g32"><div class="grid">${threeCard(false)}${sleepSlot()}${todoCard()}</div>
+  <div class="grid">${quickLogCard()}${WALK_MINI}</div></div>${folds(side)}`
   :`<div class="grid g32"><div class="grid">${ciDate===t?threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${sleepSlot()}</div>
-  <div class="grid">${habitsCard()}${quickLogCard()}${namesCard()}${WALK_RULE}${practiceCard()}${talkPrepCard()}${side}</div></div>`}`;
+  <div class="grid">${habitsCard()}${todoCard()}${quickLogCard()}${WALK_MINI}</div></div>${folds(side)}`}`;
 };
 
 let moodMetric='mood',moodRange=30,moodLag=0;
@@ -1436,6 +1466,7 @@ VIEWS.data=()=>{
   <div class="row" style="flex-wrap:nowrap"><label class="field grow"><span>Morning sleep log</span><input type="time" id="remM" value="08:00"></label><label class="field grow"><span>Evening check-in</span><input type="time" id="remE" value="21:30"></label><label class="field grow"><span>Sunday review</span><input type="time" id="remR" value="18:00"></label></div>
   <label class="row" style="margin-bottom:10px;gap:8px"><input type="checkbox" id="remDon" style="width:auto"> <small>Also a daily "How’s your day?" practice prompt at</small> <input type="time" id="remD" value="12:30" style="width:auto"></label>
   <button class="btn" data-act="downloadICS">Download calendar reminders</button>
+  <div class="row" style="margin-top:12px;align-items:flex-end;flex-wrap:nowrap"><label class="field grow" style="margin:0"><span>Daily posture stretches &amp; breathing</span><input type="time" id="remP" value="11:00"></label><button class="btn" data-act="downloadPostureICS">Download this reminder</button></div>
   <p class="muted" style="margin-top:8px"><small>iPhone: after downloading, tap the file and choose "Add All". Android: import it into Google Calendar (calendar.google.com → Settings → Import), or set two repeating alarms in the Clock app instead. On iPhone you can also use Shortcuts → Automation → Time of Day → Open URL to open Compass automatically.</small></p></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Context tags</h3><button class="btn small" data-act="addFactor">+ Add tag</button></div>
   <p class="muted"><small>Add tags for anything you want to test, including specific people, e.g. "Time with ___". Removing a tag hides it but keeps its history in the data.</small></p>
@@ -1512,13 +1543,18 @@ const ACT={
     if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
     dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
   cancelPlan(){planEditing=false;render()},
+  useTodo(el){const x=(state.todos||[]).find(y=>y.id===el.dataset.id);if(!x) return;const g=plan();const j=!g[0].t?0:g.findIndex((q,k)=>k>0&&!q.t);
+    if(j<0){$('#startMsg').innerHTML='<small>All three are full. Clear one first.</small>';return}g[j]={t:x.t,a:g[j].a||'',todo:x.id};touchDay();save();render()},
+  todoDone(el){const x=(state.todos||[]).find(y=>y.id===el.dataset.id);if(!x) return;x.done=!x.done;x.doneOn=x.done?today():null;x.u=Date.now();
+    (state.days[today()]?.goals||[]).forEach(q=>{if(q.todo===x.id){q.done=x.done;touchDay()}});save();render()},
+  todoDel(el){state.todos=state.todos.filter(y=>y.id!==el.dataset.id);tomb(el.dataset.id);save();render()},
   editSleep(){sleepOpen=true;render()},
   finishReview(el){const ws=el.dataset.w,m=el.closest('.card').querySelector('.rvMsg');
     if(answered(ws)<3){m.innerHTML='<small>Answer at least three questions first. A line each is plenty.</small>';return}
     if(tab==='today'&&!state.sleep[today()]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night’s sleep first, even just the quality score. (Tap again to go without.)</small>';return}
     setPath(state,'reviews.w:'+ws+'.done','1');save();render();scrollTo(0,0)},
   editPlan(){planEditing=true;ciDate=today();render();scrollTo(0,0)},
-  goalDone(el){const g=plan(),i=+el.dataset.i;g[i].done=!g[i].done;touchDay();save();render()},
+  goalDone(el){const g=plan(),i=+el.dataset.i;g[i].done=!g[i].done;const x=g[i].todo&&(state.todos||[]).find(y=>y.id===g[i].todo);if(x){x.done=g[i].done;x.doneOn=x.done?today():null;x.u=Date.now()}touchDay();save();render()},
   eveningNow(){dayRec().evening=true;touchDay();save();render()},
   setScale(el){const m=el.dataset.m,v=+el.dataset.v,c=cur();c[m]=c[m]===v?null:v;if(c[m]==null) delete c[m];
     $$(`[data-act="setScale"][data-m="${m}"]`).forEach(b=>{const on=+b.dataset.v===c[m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -1555,6 +1591,9 @@ const ACT={
     const ev=(id,title,start,rule,desc)=>['BEGIN:VEVENT','UID:compass-'+id+'@local','DTSTAMP:'+dt(today(),'00:00'),'DTSTART:'+start,'DURATION:PT5M','RRULE:'+rule,'SUMMARY:'+title,'DESCRIPTION:'+desc+' '+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n');
     const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Compass//EN',ev('sleep','Compass: sleep log',dt(t1,m),'FREQ=DAILY','20 seconds: how did you sleep?'),ev('checkin','Compass: evening check-in',dt(t1,e),'FREQ=DAILY','1 minute, before your wind-down.'),ev('review','Compass: weekly review',dt(sun,r),'FREQ=WEEKLY;BYDAY=SU','5 minutes.'),...($('#remDon').checked?[ev('drill','Compass: how’s your day? (practise an answer)',dt(t1,$('#remD').value||'12:30'),'FREQ=DAILY','Answer it out loud in a new way.')]:[]),'END:VCALENDAR'].join('\r\n');
     download('compass-reminders.ics',ics,'text/calendar')},
+  downloadPostureICS(){const tm=($('#remP').value||'11:00').replace(':','')+'00',url=location.href.split('#')[0],d=addDays(today(),1).replace(/-/g,'');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Compass//EN','BEGIN:VEVENT','UID:compass-posture@local','DTSTAMP:'+today().replace(/-/g,'')+'T000000','DTSTART:'+d+'T'+tm,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Posture: stretches & breathing','DESCRIPTION:5 minutes: chin tucks, wall angels, doorway chest stretch, hip flexors, 6 slow breaths. Tick it in Compass: '+url,'URL:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Posture: stretches & breathing','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    download('compass-posture.ics',ics,'text/calendar')},
   addThread(){threadForm()},editThread(el){threadForm(state.identity.threads.find(x=>x.id===el.dataset.id))},
   addAdv(){advForm()},editAdv(el){advForm(state.identity.adventures.find(x=>x.id===el.dataset.id))},
   advStory(el){const a=state.identity.adventures.find(x=>x.id===el.dataset.id);a.storied=true;storyForm();setTimeout(()=>{const f=$('#mform [name="title"]');if(f) f.value=a.title},0)},
@@ -1636,6 +1675,9 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act2;
   else if(a==='lag'){moodLag=+t.value;render()}
   else if(a==='evhour'){state.eveningHour=+t.value;save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden) closeModal()});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form!=='todo') return;e.preventDefault();const v=f.t.value.trim();if(!v) return;
+  (state.todos||(state.todos=[])).push({id:uid(),t:v,d:today(),done:false,u:Date.now()});save();render();$('[data-form="todo"] input')?.focus()});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.fold;if(k) fold[k]=e.target.open},true);
 window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);save()}});
 
 /* ---------- render ---------- */

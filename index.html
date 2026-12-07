@@ -1110,7 +1110,10 @@ function todayMode(){const t=today(),r=state.days[t]||{},h=new Date().getHours()
 const isSunday=d=>parse(d).getDay()===0;
 const answered=ws=>WQ.filter(([k])=>String(state.reviews['w:'+ws]?.[k]||'').trim()).length;
 const reviewDone=ws=>state.reviews['w:'+ws]?.done==='1';
-function moodStreak(){let d=today();if(state.checkins[d]?.mood==null) d=addDays(d,-1);let n=0;while(state.checkins[d]?.mood!=null){n++;d=addDays(d,-1)}return n}
+function runOf(has){let d=today();if(!has(d)) d=addDays(d,-1);let n=0;while(has(d)){n++;d=addDays(d,-1)}return n}
+const moodStreak=()=>runOf(d=>state.checkins[d]?.mood!=null);
+const sleepStreak=()=>runOf(d=>{const x=state.sleep[d];return !!(x&&(x.q||x.bed||x.wake))});
+function streakText(){const m=moodStreak(),sl=sleepStreak(),f=n=>n+' day'+(n===1?'':'s');return m||sl?`Streaks: mood <b>${f(m)}</b> · sleep <b>${f(sl)}</b>`:''}
 function weekFocus(){const ks=Object.keys(state.reviews).filter(k=>k.startsWith('w:')&&k.slice(2)<=weekStart(today())&&AREAS.some(([a])=>String(state.reviews[k]['f_'+a]||'').trim())).sort();
   const r=state.reviews[ks.pop()];return r?AREAS.filter(([a])=>String(r['f_'+a]||'').trim()).map(([a,l])=>[l,r['f_'+a]]):[]}
 function weekReviewForm(ws){const key='w:'+ws,R=state.reviews[key]||{};const fld=(k,l,rows)=>`<div class="qa"><label>${l}</label><textarea rows="${rows}" data-bind="reviews.${key}.${k}">${esc(R[k]||'')}</textarea></div>`;
@@ -1129,8 +1132,8 @@ function goalHint(g){const t=today(),recent=new Set();let hist=false;
   if(hist&&miss.length) out.push(`Not on your list in the last 3 days: <b>${miss.join(', ')}</b>. Could one of today’s come from there?`);
   return out.map(x=>`<p style="margin:6px 0 0"><small>${x}</small></p>`).join('')}
 function morningView(){const t=today();ciDate=t;const g=state.days[t]?.goals||defaultGoals(t);const carry=carryList(g);const ws=weekStart(t);
-  const late=new Date().getHours()>=state.eveningHour,st=moodStreak(),fo=weekFocus();
-  const streak=st?` Check-in streak: <b>${st} day${st>1?'s':''}</b>. Tonight’s check-in opens once this is done.`:' Tonight’s check-in opens once this is done.';
+  const late=new Date().getHours()>=state.eveningHour,st=streakText(),fo=weekFocus();
+  const streak=` Tonight’s check-in opens once this is done.${st?'<br>'+st:''}`;
   if(isSunday(t)&&!reviewDone(ws)&&!planEditing) return `<div class="card"><h2 style="margin:0 0 4px">Sunday: review the week</h2><p class="muted" style="margin:0"><small>Last night’s sleep, then the weekly review (about five minutes; short answers are fine), then today’s three.${streak}</small></p></div>
   <div class="grid g2" style="margin-top:14px">${sleepCard()}
   <div class="card"><h3>Week of ${fmtShort(ws)}</h3>${weekSummaryHTML(ws)}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">${weekReviewForm(ws)}</div></div>`;
@@ -1148,8 +1151,8 @@ function morningView(){const t=today();ciDate=t;const g=state.days[t]?.goals||de
 function weekThree(){const ws=weekStart(today());let n=0,dn=0,f=0,fd=0;const ac={};
   for(let k=0;k<7;k++){const day=addDays(ws,k);if(day>today()) break;const g=state.days[day]?.goals||[];
     g.forEach(x=>{if(!x.t) return;n++;if(x.done){dn++;if(x.a) ac[x.a]=(ac[x.a]||0)+1}});if(g[0]?.t){f++;if(g[0].done) fd++}}
-  const st=moodStreak();
-  return n?`<p class="muted" style="margin:8px 0 0"><small>${st?`Check-in streak: ${st} day${st>1?'s':''} · `:''}This week: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}</small></p>`:''}
+  const st=streakText();
+  return n?`<p class="muted" style="margin:8px 0 0"><small>${st?st+' · ':''}This week: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}</small></p>`:''}
 function threeCard(evening){const r=state.days[today()]||{},g=r.goals||[];
   if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():''}</div>`;
   return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Edit</button></div>

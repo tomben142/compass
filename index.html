@@ -835,20 +835,20 @@ function missionCard(){
   ${m?`<span class="pill">${m[1]}</span><p style="font-size:16px;margin:8px 0 10px">${esc(m[2])}</p><div class="row"><button class="btn primary small" data-act="missionDone">Done: log it</button><button class="btn small" data-act="drawMission" data-lv="${m[1]}">Swap</button><button class="link" data-act="dropMission">Drop</button></div>`
   :`<p><small>Draw a random mission to make this more of a game. There’s no deadline, and you can swap it if it doesn’t fit your week.</small></p><div class="row">${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}</div>`;
 }
-const KINDS=['Fresh topic','Thought game','Story','Opinion','Question to ask'];
+const KINDS=['Story question','Fresh topic','Thought game','Story','Opinion','Question to ask'];
 const FRESH=k=>k==='Fresh topic'||k==='Thought game';
 const WHYQ=['What made you choose that?','What’s the best part of it for you?','How did you get into that?','Is it what you expected?','What would you be doing if you weren’t doing this?','What’s the story behind that?','What are you looking forward to at the moment?','What’s something you’ve changed your mind about recently?','What does a really good week look like for you?','What’s been the surprising part?'];
 const EARLY=[['','–'],['yes','Spoke in the first few minutes'],['late','Took a while to join in'],['quiet','Stayed mostly quiet']];
 const isGroup=w=>/^Group/.test(w||'');
 function topicSplit(){const st=state.convo.stories,cut=addDays(today(),-14);
   return {fresh:st.filter(s=>FRESH(s.kind)&&(s.d||'')>=cut).sort((a,b)=>(b.d||'')>(a.d||'')?1:-1),old:st.filter(s=>FRESH(s.kind)&&(s.d||'')<cut),ever:st.filter(s=>!FRESH(s.kind))}}
-const topicLi=s=>`<li><button class="link" data-act="editStory" data-id="${s.id}"><b>${esc(s.title)}</b></button> <span class="pill">${esc(s.kind||'Story')}</span>${s.body?`<br><small class="muted">${esc(s.body.slice(0,140))}</small>`:''}</li>`;
+const topicLi=s=>{const q=s.kind==='Story question';return `<li><button class="link" data-act="editStory" data-id="${s.id}"><b>${q?'“'+esc(s.title)+'”':esc(s.title)}</b></button> <span class="pill">${esc(s.kind||'Story')}</span>${s.body?`<br><small class="muted">${q?'Your story: ':''}${esc(s.body.slice(0,140))}</small>`:''}</li>`};
 function talkPrepCard(){
-  const {fresh,ever}=topicSplit();const dn=parse(today()).getDate();const pick=ever.length?ever[dn%ever.length]:null;
+  const {fresh,ever}=topicSplit();const dn=parse(today()).getDate();const sq=ever.filter(x=>x.kind==='Story question'),pool=sq.length?sq:ever;const pick=pool.length?pool[dn%pool.length]:null;
   return `<div class="card"><div class="row"><h3 class="grow">Talk prep</h3><button class="btn small" data-act="addTopic">+ Topic</button></div>
   <p class="muted"><small>Before you go out, glance at this for 30 seconds. Duhigg cites research showing that people who jot down a few topics in advance have noticeably better conversations, and they rarely end up needing the list.</small></p>
   ${fresh.length?`<ul class="list">${fresh.slice(0,4).map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing fresh this fortnight. Add anything interesting that happened, a thought game someone tried on you, or something from your book.</small></p>'}
-  ${pick?`<p style="margin-top:6px"><small><span class="muted">From your bank:</span> <b>${esc(pick.title)}</b></small></p>`:''}
+  ${pick?`<p style="margin-top:6px"><small><span class="muted">${pick.kind==='Story question'?'Question to try':'From your bank'}:</span> <b>${pick.kind==='Story question'?'“'+esc(pick.title)+'”':esc(pick.title)}</b>${pick.kind==='Story question'&&pick.body?`<br><span class="muted">Your story if it stalls:</span> ${esc(pick.body.slice(0,120))}`:''}</small></p>`:''}
   <p style="margin-top:6px"><small><span class="muted">A why question to try:</span> "${esc(WHYQ[dn%WHYQ.length])}"</small></p>
   <a class="link" href="#plan/talk">Whole bank →</a></div>`;
 }
@@ -865,7 +865,7 @@ function practiceCard(){
 }
 function quickLogCard(){
   const b=(act,label)=>`<button class="btn small" data-act="${act}">${label}</button>`;
-  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('drill','🗣 Practise an answer')}</div></div>`;
+  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('quickName','👤 Name')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('drill','🗣 Practise an answer')}</div></div>`;
 }
 function convoGuideView(){
   const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
@@ -886,6 +886,7 @@ function convoGuideView(){
   <p class="muted"><small>Log group conversations as "Group I don’t know" and note whether you spoke early. That’s the number to move.</small></p></div></div></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">Talk bank</h3><button class="btn small" data-act="addTopic">+ Add</button></div>
   <p class="muted"><small><b>Fresh</b> topics and thought games stay at the top for two weeks, then move to the archive. Stories, opinions and questions stay permanently. Adding one takes 20 seconds, so do it whenever something interesting happens.</small></p>
+  <p><small><b>Story questions</b> are the main type: a question you’re genuinely curious about, with your own story ready behind it. Ask, and let them answer first. If they run with it, follow their story. If it stalls, tell yours in under a minute and hand it back. Build them from things you’ve done and want to do.</small></p>
   <h4>Fresh (last two weeks)</h4>${fresh.length?`<ul class="list">${fresh.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing yet: something that happened, a thought game, a news story, an idea from a book.</small></p>'}
   <h4>Stories, opinions &amp; questions</h4>${ever.length?`<ul class="list">${ever.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Starter prompts: a travel mishap · your worst climbing fall · a teacher or boss who changed your mind · something you believe that most people don’t · the best tea you’ve had and where · a work moment that went wrong.</small></p>'}
   ${old.length?`<details><summary>Older fresh topics (${old.length})</summary><ul class="list">${old.map(topicLi).join('')}</ul></details>`:''}</div>
@@ -992,7 +993,7 @@ function progressView(){
   ${done.length?`<ul class="list">${done.map(b=>`<li>✓ ${esc(b[1])}</li>`).join('')}</ul>`:'<p class="muted"><small>None yet.</small></p>'}
   ${todo.length?`<details><summary>Still ahead (${todo.length})</summary><ul class="list">${todo.map(b=>`<li class="muted"><small>${esc(b[1])}</small></li>`).join('')}</ul></details>`:''}</div></div>`;
 }
-function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Fresh topic',...(preset||{})},fields:[{k:'title',label:'Short title',req:1,ph:'e.g. The "would you rather" from Sam'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'The gist (for a story: setting → problem → what happened → so what → question back)',type:'textarea',rows:3}],
+function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Story question',...(preset||{})},fields:[{k:'title',label:'The question you’d ask (or a short title for other types)',req:1,ph:'e.g. Do you like roller coasters?'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'Your answer: the story behind it in under a minute, then a hand-back',type:'textarea',rows:3,ph:'e.g. Stealth at Thorpe Park, screamed the whole 2 seconds, then queued again. So: yes, or a firm no?'}],
   onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),d:today(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
 const DRILLQ=['How’s your day been?','How was your weekend?','What have you been up to?','How’s work going?','Anything exciting coming up?','So what do you do?','How’s the new house?','What did you get up to last night?','How are you finding Cambridge?','Busy week?','What are you reading at the moment?','Done anything fun recently?'];
 function dayMaterial(){
@@ -1624,7 +1625,9 @@ const ACT={
   editLog(el){challengeForm(state.challengeLog.find(l=>l.id===el.dataset.id))},
   addChallenge(){formModal({title:'Custom challenge',fields:[{k:'text',label:'Challenge',req:1},{k:'level',label:'Level',type:'select',options:[1,2,3,4,5].map(v=>[v,v+' · '+LEVELNAMES[v]]),num:1,def:state.confLevel},{k:'cat',label:'Type',type:'select',options:Object.entries(CATS)}],onSave(v){state.ladder.push({id:uid(),...v})}})},
   setLevel(el){state.confLevel=+el.dataset.lv;save();render()},
-  addPerson(){personForm()},editPerson(el){personForm(state.people.find(p=>p.id===el.dataset.id))},
+  addPerson(){personForm()},
+  quickName(){formModal({title:'Add a name',values:{},fields:[{k:'name',label:'Name',req:1},{k:'details',label:'One thing to remember',ph:'e.g. Sam’s housemate, nurse, into bouldering'}],
+    onSave(v){state.people.push({id:uid(),name:v.name.trim(),where:'',details:v.details||'',met:today(),box:0,due:addDays(today(),1),hits:0,misses:0})}})},editPerson(el){personForm(state.people.find(p=>p.id===el.dataset.id))},
   addCareer(){careerForm()},editCareer(el){careerForm(state.career.items.find(i=>i.id===el.dataset.id))},
   addBook(){bookForm()},editBook(el){bookForm(state.books.find(b=>b.id===el.dataset.id))},
   rwPrev(){revWeek=addDays(revWeek,-7);render()},rwNext(){revWeek=addDays(revWeek,7);render()},

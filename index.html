@@ -343,6 +343,7 @@ function migrate(s){
       s.factorDefs=s.factorDefs.filter(f=>!dup.includes(f.id));s.deleted=s.deleted||{};dup.forEach(id=>{s.deleted[id]=s.deleted[id]||Date.now()})}}
   if(s.version<13){s.todos=s.todos||[];if(!s.habits.some(h=>/posture/i.test(h.name))) s.habits.push(H('Posture: stretches & breathing','Foundation',5,'5 min: chin tucks, wall angels, doorway chest stretch, hip flexors, then 6 slow breaths'));s.version=13}
   if(s.version<14) s.version=14;
+  if(s.version<15){s.lifts=s.lifts||DEFAULT_LIFTS();s.gymLog=s.gymLog||[];s.version=15}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -355,6 +356,7 @@ const DEFAULT_GOALS=()=>{const t=today();const G=(title,area,months,next,extra={
    G('Finish the quant risk course','next',0,'Set a finish date and a weekly time target'),
    G('A successful OT cyber rotation','job',0,'Agree with my manager what success looks like')]};
 const DEFAULT_TIME=()=>[['Job hunting',120,'limit'],['Quant risk course',180,'target'],['Reading',150,'target'],['Speaking practice',60,'target']].map(([name,target,kind])=>({id:'tc-'+slug(name),name,target,kind,active:true}));
+const DEFAULT_LIFTS=()=>[['Bench press',6,10],['Squat',6,10],['Lat pulldown',8,12],['Overhead press',6,10],['Seated cable row',8,12],['Romanian deadlift',6,10]].map(([name,lo,hi])=>({id:'l-'+slug(name),name,lo,hi,active:true}));
 const DEFAULT_WORK=()=>({direction:'',line:'',quarter:'',avoid:[],log:[]});
 const READING_ORDER=[
  ['Supercommunicators','Charles Duhigg','Communication'],['The Places in Between','Rory Stewart','Travel'],['Talk','Alison Wood Brooks','Communication'],['How to Know a Person','David Brooks','Communication'],
@@ -447,7 +449,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:14,todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:15,lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -547,7 +549,7 @@ function mergeState(L,I){
   out.identity.threads=mergeArr(out.identity.threads,I.identity?.threads,x=>lc(x.name));out.identity.adventures=mergeArr(out.identity.adventures,I.identity?.adventures,x=>lc(x.title));
   out.work.avoid=mergeArr(out.work.avoid,I.work?.avoid,x=>lc(x.text));out.work.log=mergeArr(out.work.log,I.work?.log);
   ['direction','line','quarter'].forEach(k=>{if(!out.work[k]) out.work[k]=I.work?.[k]||''});
-  out.drills=mergeArr(out.drills||[],I.drills);out.todos=mergeArr(out.todos||[],I.todos);out.goals=mergeArr(out.goals||[],I.goals,x=>lc(x.title));out.timeCats=mergeArr(out.timeCats||[],I.timeCats,x=>lc(x.name));out.timeLog=mergeArr(out.timeLog||[],I.timeLog);
+  out.drills=mergeArr(out.drills||[],I.drills);out.todos=mergeArr(out.todos||[],I.todos);out.goals=mergeArr(out.goals||[],I.goals,x=>lc(x.title));out.timeCats=mergeArr(out.timeCats||[],I.timeCats,x=>lc(x.name));out.timeLog=mergeArr(out.timeLog||[],I.timeLog);out.lifts=mergeArr(out.lifts||[],I.lifts,x=>lc(x.name));out.gymLog=mergeArr(out.gymLog||[],I.gymLog);
   out.convo.log=mergeArr(out.convo.log,I.convo?.log);out.convo.stories=mergeArr(out.convo.stories,I.convo?.stories,x=>lc(x.title));
   const remapHabits=rec=>{const r={};for(const k in rec) r[hmap[k]||k]=rec[k];return r};
   const days=(key,p,fix,counter)=>{const A=out[key],B=I[key]||{};for(const d in B){const rec=fix?fix(B[d]):B[d];const sa=ls[p+d]||0,sb=is[p+d]||0;
@@ -1292,6 +1294,46 @@ function speakingCard(){const k=Math.floor((parse(today())-parse('2026-01-05'))/
   <p style="margin-top:0"><small><span class="muted">Today’s drill (5–10 min):</span> <b>${d[0]}</b>. ${d[1]}</small></p>
   <details><summary>All drills</summary><ol class="steps">${SPEAK.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ol></details>
   <p class="muted" style="margin:8px 0 0"><small>Drills build the skills, and real reps build the confidence. Two ways to get reps: volunteer for one update in a team meeting each week, and try a Toastmasters club, where you practise speaking in front of a supportive group. Record yourself. It’s uncomfortable at first, and it’s the fastest feedback there is.</small></p></div>`}
+/* ---------- gym ---------- */
+const EFFORT=[['','Effort'],['easy','Easy (3+ reps left)'],['solid','Solid (1–2 left)'],['hard','Near failure']];
+const liftsOn=()=>(state.lifts||[]).filter(l=>l.active!==false);
+const liftLog=id=>(state.gymLog||[]).filter(e=>e.lift===id).sort((a,b)=>a.d.localeCompare(b.d));
+const lastLift=(id,before)=>{const L=liftLog(id).filter(e=>!before||e.d<before);return L[L.length-1]};
+const setStr=e=>`${e.sets||'?'}×${e.reps||'?'} @ ${e.w??'?'} kg`;
+function liftHint(l,e){if(!e) return `First session: choose a weight you could lift about ${l.hi+2} times, and do ${l.lo}–${l.hi} reps.`;
+  if(e.effort==='hard') return `Last time was close to failure. Repeat ${e.w} kg and leave 1–2 reps in the tank.`;
+  if(+e.reps>=l.hi) return `You hit ${l.hi} reps: go up to ${+e.w+2.5} kg and start again at ${l.lo} reps.`;
+  if(+e.reps<l.lo) return `Under ${l.lo} reps: stay at ${e.w} kg (or drop 2.5 kg) until ${l.lo} feels solid.`;
+  return `Stay at ${e.w} kg and aim for ${Math.min(l.hi,+e.reps+1)} reps per set.`}
+function liftChart(L){if(L.length<2) return '';const W=300,H=64,p=6;const ws=L.map(e=>+e.w||0),lo=Math.min(...ws),hi=Math.max(...ws),rg=hi-lo||1;
+  const x=i=>p+i*(W-2*p)/(L.length-1),y=v=>H-p-(v-lo)/rg*(H-2*p);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px;display:block;margin-top:6px" role="img" aria-label="Working weight over ${L.length} sessions, from ${ws[0]} to ${ws[ws.length-1]} kg">
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${L.map((e,i)=>x(i)+','+y(+e.w||0)).join(' ')}"/>
+  ${L.map((e,i)=>`<circle cx="${x(i)}" cy="${y(+e.w||0)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"><title>${fmtShort(e.d)}: ${setStr(e)}</title></circle>`).join('')}</svg>`}
+function gymView(){const t=today(),on=liftsOn();
+  const sessions=[...new Set((state.gymLog||[]).map(e=>e.d))].sort().reverse();const nm=Object.fromEntries((state.lifts||[]).map(l=>[l.id,l.name]));
+  const wk=sessions.filter(d=>d>=weekStart(t)).length,m30=sessions.filter(d=>d>=addDays(t,-29)).length;
+  return `<h2>Gym</h2>
+  <div class="card"><div class="row"><h3 class="grow" style="margin:0">Log a session</h3><input type="date" id="gymD" value="${t}" style="width:auto"></div>
+  <p class="muted" style="margin:4px 0 10px"><small>Fill in the lifts you did. Leave a lift blank to skip it. Any box you leave empty uses last time’s number (shown faintly), so you only type what changed.</small></p>
+  ${on.map(l=>{const e=lastLift(l.id);return `<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row"><b class="grow">${esc(l.name)}</b><small class="muted">${e?'Last: '+setStr(e):'Not logged yet'}</small></div>
+  <div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:6px"><input type="number" inputmode="decimal" step="0.5" min="0" data-gl="w" data-id="${l.id}" placeholder="${e?.w??'kg'}" aria-label="${esc(l.name)} weight in kg"><input type="number" inputmode="numeric" min="1" data-gl="sets" data-id="${l.id}" placeholder="${e?.sets??'sets'}" aria-label="${esc(l.name)} sets"><input type="number" inputmode="numeric" min="1" data-gl="reps" data-id="${l.id}" placeholder="${e?.reps??'reps'}" aria-label="${esc(l.name)} reps per set">
+  <select data-gl="effort" data-id="${l.id}" aria-label="${esc(l.name)} effort">${EFFORT.map(([v,lb])=>`<option value="${v}">${lb}</option>`).join('')}</select></div></div>`}).join('')}
+  <div class="row" style="margin-top:10px"><button class="btn primary" data-act="saveGym">Save session</button><span class="grow"></span><small class="muted">kg · sets · reps · effort</small></div><p id="gymMsg" style="margin:6px 0 0"><small></small></p></div>
+  <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${wk}</b><span>sessions this week</span></div><div class="kpi"><b>${m30}</b><span>in the last 30 days</span></div></div>
+  <div class="grid g2" style="margin-top:14px">${on.map(l=>{const L=liftLog(l.id),e=L[L.length-1],f=L[0];const ch=e&&f&&L.length>1?(+e.w)-(+f.w):null;
+    return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${esc(l.name)}</h3><button class="link" data-act="editLift" data-id="${l.id}">Edit</button></div>
+    ${e?`<p style="margin:6px 0 0"><b>${setStr(e)}</b> <small class="muted">· ${fmtShort(e.d)}${ch!=null?` · ${ch>=0?'+':''}${ch} kg since ${fmtShort(f.d)}`:''}</small></p>${liftChart(L.slice(-12))}`:'<p class="muted" style="margin:6px 0 0"><small>No sessions yet.</small></p>'}
+    <p style="margin:6px 0 0"><small><span class="muted">Next time:</span> ${esc(liftHint(l,e))}</small></p></div>`}).join('')}</div>
+  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">History</h3><button class="link" data-act="addLift">+ Lift</button></div>
+  ${sessions.length?`<ul class="list">${sessions.slice(0,20).map(d=>`<li><small><b>${fmtDate(d)}</b></small><br>${(state.gymLog||[]).filter(e=>e.d===d).map(e=>`<button class="link" data-act="editGym" data-id="${e.id}"><small>${esc(nm[e.lift]||'?')} ${setStr(e)}</small></button>`).join(' · ')}</li>`).join('')}</ul>`:'<p class="muted"><small>No sessions yet.</small></p>'}
+  <p class="muted" style="margin-top:8px"><small><b>How progress works here (double progression):</b> stay at a weight until you reach the top of the rep range on every set with 1–2 reps left, then add 2.5 kg and drop back to the bottom of the range. Stopping short of failure fits your plan and still builds strength. Rep ranges are set per lift (Edit).</small></p></div>`}
+function gymForm(e){formModal({title:'Edit lift entry',values:e,fields:[{k:'d',label:'Date',type:'date'},{k:'lift',label:'Lift',type:'select',options:(state.lifts||[]).map(l=>[l.id,l.name])},
+  {k:'w',label:'Weight (kg)',type:'number',num:1,min:0},{k:'sets',label:'Sets',type:'number',num:1,min:1},{k:'reps',label:'Reps per set',type:'number',num:1,min:1},{k:'effort',label:'Effort',type:'select',options:EFFORT}],
+  onSave(v){Object.assign(e,v)},onDelete:()=>{state.gymLog=state.gymLog.filter(x=>x.id!==e.id)}})}
+function liftForm(l){formModal({title:l?l.name:'New lift',values:l||{lo:6,hi:10,active:'1'},fields:[{k:'name',label:'Lift',req:1,ph:'e.g. Incline dumbbell press'},
+  {k:'lo',label:'Bottom of rep range',type:'number',num:1,min:1},{k:'hi',label:'Top of rep range',type:'number',num:1,min:1},{k:'active',label:'Show it',type:'select',options:[['1','Yes'],['0','No, hide it']]}],
+  onSave(v){v.active=v.active!=='0'&&v.active!==false;if(l) Object.assign(l,v);else state.lifts.push({id:uid(),...v})},onDelete:l?()=>{state.lifts=state.lifts.filter(x=>x.id!==l.id)}:null})}
 function sideCards(up,reading,obs){return `  <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addPlan">+ Add</button></div>
   ${up.length?`<ul class="list">${up.slice(0,6).map(x=>`<li class="row"><span class="grow"><button class="link" style="color:var(--text)" data-act="editAdv" data-id="${x.id}">${esc(x.title)}</button> <span class="muted">· ${fmtShort(x.date)}</span></span><span class="pill">${esc(x.status)}</span></li>`).join('')}</ul>`:'<p class="muted">Nothing dated yet. Having one thing to look forward to each week is worth more than it sounds.</p>'}
   <p class="muted" style="margin-top:6px"><small>Dated plans and adventures. Undated ideas live in <a class="link" href="#plan/interests">Plan › Interests</a>.</small></p></div>
@@ -1625,6 +1667,14 @@ const ACT={
     if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
     dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
   cancelPlan(){planEditing=false;render()},
+  saveGym(){const d=$('#gymD').value||today();let n=0;
+    liftsOn().forEach(l=>{const f=k=>$(`[data-gl="${k}"][data-id="${l.id}"]`);const typed=['w','sets','reps'].some(k=>f(k).value!=='');if(!typed) return;
+      const last=lastLift(l.id,d)||lastLift(l.id)||{};const val=k=>f(k).value!==''?Number(f(k).value):(last[k]??null);
+      state.gymLog.push({id:uid(),d,lift:l.id,w:val('w'),sets:val('sets'),reps:val('reps'),effort:f('effort').value||''});n++});
+    if(!n){$('#gymMsg').innerHTML='<small>Type at least one number for a lift you did.</small>';return}
+    const h=state.habits.find(x=>x.active&&/^gym/i.test(x.name));if(h){state.habitLog[d]=state.habitLog[d]||{};state.habitLog[d][h.id]='done';stamp('h:',d)}
+    save();render();scrollTo(0,0)},
+  editGym(el){gymForm(state.gymLog.find(e=>e.id===el.dataset.id))},addLift(){liftForm()},editLift(el){liftForm(state.lifts.find(l=>l.id===el.dataset.id))},
   useGoal(el){const x=(state.goals||[]).find(y=>y.id===el.dataset.id);if(!x) return;const g=plan();const j=!g[0].t?0:g.findIndex((q,k)=>k>0&&!q.t);
     if(j<0){$('#startMsg').innerHTML='<small>All three are full. Clear one first.</small>';return}g[j]={t:x.next,a:g[j].a||x.area||''};touchDay();save();render()},
   addGoal(){goalForm()},editGoal(el){goalForm(state.goals.find(g=>g.id===el.dataset.id))},
@@ -1773,10 +1823,10 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.fold;if(k) fold
 window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer);save()}});
 
 /* ---------- render ---------- */
-const NAV=[['today','Today'],['insights','Insights'],['review','Review'],['plan','Plan'],['data','Data']];
+const NAV=[['today','Today'],['insights','Insights'],['gym','Gym'],['review','Review'],['plan','Plan'],['data','Data']];
 const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['conversations','Conversations'],['work','Work'],['progress','Progress']],
   plan:[['priorities','Heading'],['talk','Conversation'],['nothing','Nothing to say?'],['presence','Presence & mood'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
-const ROUTES={today:()=>VIEWS.today(),'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':progressView,
+const ROUTES={today:()=>VIEWS.today(),gym:gymView,'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':progressView,
   review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/presence':presenceView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
 const ALIASES={dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
 const resolveTab=h=>{h=ALIASES[h]||h;return ROUTES[h]?h:'today'};

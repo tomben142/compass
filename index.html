@@ -392,6 +392,11 @@ function migrate(s){
      ['Dry ski lesson','Try something new','2027-02-28','Arc 1 · February. Step one towards a ski trip.']]
     .forEach(([t,ty,d,n])=>{if(!s.identity.adventures.some(a=>a.title.toLowerCase()===t.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(t),title:t,type:ty,status:'Planned',date:d,notes:n})});
     s.version=16}
+  if(s.version<17){const now=Date.now();
+    s.habits.forEach(h=>{const nm=h.name||'';
+      if(/^mindfulness$/i.test(nm)){h.name='Meditation';h.active=true;h.u=now}
+      else if(/initiate something social|hydration|worry list|calisthenics|^climbing|career learning|^spanish/i.test(nm)&&h.active){h.active=false;h.u=now}});
+    s.version=17}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -497,7 +502,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:16,lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:17,lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}

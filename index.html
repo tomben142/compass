@@ -344,6 +344,14 @@ function migrate(s){
   if(s.version<13){s.todos=s.todos||[];if(!s.habits.some(h=>/posture/i.test(h.name))) s.habits.push(H('Posture: stretches & breathing','Foundation',5,'5 min: chin tucks, wall angels, doorway chest stretch, hip flexors, then 6 slow breaths'));s.version=13}
   if(s.version<14) s.version=14;
   if(s.version<15){s.lifts=s.lifts||DEFAULT_LIFTS();s.gymLog=s.gymLog||[];s.version=15}
+  if(s.version<16){
+    [['Barber & a couple of new clothes','Try something new','2027-01-31','Arc 1 · January. The date is a “by”: change it once it’s booked.'],
+     ['Martial arts: two trial classes, then join one','Club / class','2027-01-31','Arc 1 · January. Shortlist: BJJ and kickboxing. Pick the gym where the people and coaching feel right.'],
+     ['Host a poker & cocktails night','Event','2027-02-28','Arc 1 · February. Learn two or three cocktails first.'],
+     ['Speed dating','Event','2027-02-28','Arc 1 · February.'],
+     ['Dry ski lesson','Try something new','2027-02-28','Arc 1 · February. Step one towards a ski trip.']]
+    .forEach(([t,ty,d,n])=>{if(!s.identity.adventures.some(a=>a.title.toLowerCase()===t.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(t),title:t,type:ty,status:'Planned',date:d,notes:n})});
+    s.version=16}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -449,7 +457,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:15,lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:16,lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}

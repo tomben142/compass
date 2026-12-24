@@ -1414,12 +1414,16 @@ const FIELD=[
    {id:'d-mobility',name:'Mobility',freq:3,how:'10 minutes: deep squat hold, hip flexor stretch, thoracic rotations, hang from a bar. Pairs well with the posture habit.',where:'Home'},
    {id:'d-carry',name:'Loaded carries',freq:1,how:'Farmer’s carry: heavy dumbbells, walk 30–40 m, 4 rounds. Grip, core and posture in one.',where:'Gym'},
    {id:'d-hike',name:'Long walk or hike with a pack',how:'A few hours with 5–10 kg on your back. Builds endurance for trips and doubles as an adventure.',where:'Countryside, a day trip'},
+   {id:'d-ski',name:'Skiing',how:'Dry slope or indoor snow sessions until you’re ready for a trip: lessons first, then practice sessions to make the turns automatic.',where:'Your nearest dry slope or indoor snow centre'},
+   {id:'d-climb',name:'Climbing',habit:'Climbing',freq:1,how:'Bouldering for strength and problem-solving; roped climbing once you can belay. Fear management on a lead climb is composure training too.',where:'A local climbing wall'},
    {id:'d-swim',name:'Swim',how:'Front crawl technique: 20 × 50 m with rests. Worth having before any water-based adventure.',where:'Local pool'}],
   tests:[
    {id:'t-5k',name:'5k time',u:'time',how:'parkrun is the ideal test: free, timed for you, same course every Saturday at 9am. Register once at parkrun.org.uk and bring the barcode.'},
    {id:'t-push',name:'Max push-ups (one set)',u:'num',how:'Chest to a fist’s height from the floor, full lockout, body straight. Stop when form breaks.'},
    {id:'t-pull',name:'Max strict pull-ups',u:'num',how:'From a dead hang, chin over the bar, no swinging.'},
    {id:'t-plank',name:'Plank hold',u:'secs',how:'Forearms, straight line from head to heels. Stop when the hips sag.'},
+   {id:'t-ski',name:'Ski level',u:'score',how:'1 snowplough to a stop · 2 snowplough turns both ways · 3 linked turns on a gentle slope · 4 parallel turns · 5 confident on red runs.'},
+   {id:'t-boulder',name:'Hardest boulder (V grade)',u:'num',how:'The hardest problem you’ve sent this quarter, as a V grade (V0, V1…). If your wall uses Font grades, roughly 4 ≈ V0, 5 ≈ V1, 6A ≈ V3.'},
    {id:'t-rhr',name:'Resting heart rate',u:'bpm',how:'On waking, before getting up: count your pulse for 60 seconds (or use a watch). Take the average of three mornings.'},
    {id:'t-bench',name:'Bench press (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30). No max-out needed.',auto:()=>e1rmSeries(/bench/i)},
    {id:'t-squat',name:'Squat (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30).',auto:()=>e1rmSeries(/squat/i)}]},
@@ -1441,10 +1445,13 @@ const FIELD=[
    {id:'d-plates',name:'Number plates',how:'On a walk, memorise the last three number plates you passed; recall them at the next corner.',where:'Walks'},
    {id:'d-describe',name:'Witness description',how:'After a brief encounter, write three lines like a witness statement: height, build, clothing, one distinctive feature, what they said.',where:'Notes app, after any encounter'},
    {id:'d-names',name:'Names + one detail',how:'Use Quick log → Name straight after meeting someone, and review names that are due.',where:'Events, work'},
+   {id:'d-nametech',name:'The name technique',how:'When you hear a name: say it back (“Good to meet you, Sam”), link it to something visual about them or someone you know with the same name, use it once more before you part, then log it. Most names are lost in the first 10 seconds because you were thinking about what to say next.',where:'Every introduction'},
+   {id:'d-tvnames',name:'Names from a new series',freq:1,how:'Start a new series (Breaking Bad is ideal: lots of characters arrive early). After each episode, write every character’s name with one detail, without looking. Then check the cast list on Wikipedia and use the result for the “TV cast recall” test. Same technique as above: link each name to a face or trait.',where:'Sofa; notes app'},
    {id:'d-palace',name:'Memory palace',how:'Place items along a route through your house (front door, hallway, kitchen…). Practise with a shopping list, then with your hardest flashcards.',where:'Anywhere'}],
   tests:[
    {id:'t-kim',name:'Kim’s game score',u:'pct',game:'kim',how:'The built-in game logs this automatically. For a real tray, log the percentage you recalled.'},
    {id:'t-names',name:'Names recalled after an event',u:'pct',how:'The day after a party, meetup or new group: what percentage of the people you met can you name, with one detail each?'},
+   {id:'t-tvnames',name:'TV cast recall',u:'pct',how:'After an episode of a new series, what percentage of the named characters can you name, each with one detail, before checking the cast list?'},
    {id:'t-digits',name:'Digit span',u:'num',how:'The longest number you can repeat back. Free test with no account: humanbenchmark.com → Number Memory.'}]},
  {id:'comms',icon:'🗣️',name:'Communication & explanation',why:'Being able to explain complex things simply and stay articulate when it matters is the most transferable skill in any lead role.',
   drills:[
@@ -1501,6 +1508,8 @@ const FIELD_COURSES=[
  {id:'c-toast',cap:'Communication',name:'Toastmasters club',what:'Weekly or fortnightly speaking practice with feedback. Exposure, not theory.',where:'toastmasters.org → Find a club',len:'Ongoing'},
  {id:'c-improv',cap:'Composure',name:'Improv course',what:'Thinking on your feet in front of people, in a supportive room.',where:'Local improv schools and theatres',len:'6–8 weekly sessions'},
  {id:'c-martial',cap:'Combat',name:'Martial arts trial classes',what:'Two trial classes at different gyms, then join the one where the people and coaching feel right (Arc 1).',where:'Local BJJ and kickboxing gyms',len:'2 sessions'},
+ {id:'c-belay',cap:'Physical',name:'Learn to belay (intro to roped climbing)',what:'Most climbing walls run a short course that teaches tying in and belaying, then signs you off to climb on ropes on your own with a partner. A good one to do with a friend; it also means you can join social climbing nights.',where:'Your local climbing wall (ask at the desk or check their courses page)',len:'1–2 sessions'},
+ {id:'c-lead',cap:'Physical',name:'Lead climbing course',what:'The next step after belaying: clipping the rope as you climb. More exposure and fear management, which is exactly the composure training you want.',where:'Climbing walls with lead walls',len:'2–4 sessions'},
  {id:'c-ski',cap:'Physical',name:'Dry slope lessons',what:'Learn to ski before a trip (Arc 1).',where:'Your nearest dry slope or indoor snow centre',len:'A few 1-hour lessons'},
  {id:'c-sail',cap:'Practical',name:'RYA Competent Crew',what:'Learn to crew a yacht: knots, helming, night watches. An adventure and a skill.',where:'RYA-recognised sailing schools (rya.org.uk)',len:'5 days or 2–3 weekends'},
  {id:'c-dele',cap:'Communication',name:'Spanish DELE exam',what:'An official level (A2, then B1) gives the Spanish goal a finish line.',where:'Instituto Cervantes and approved exam centres',len:'Exam day; book months ahead'},
@@ -1511,17 +1520,15 @@ const FIELD_COURSES=[
  {id:'c-cbt',cap:'Practical',name:'Motorbike CBT',what:'Optional, and the riskiest thing here: only if it genuinely appeals.',where:'Approved motorcycle training schools',len:'1 day'},
  {id:'c-photo',cap:'Practical',name:'Photography course',what:'Your side project, done properly: manual settings and composition.',where:'Adult education centres and camera shops',len:'1 day or a few evenings'}];
 const FIELD_TESTS=Object.fromEntries(FIELD.flatMap(c=>c.tests.map(t=>[t.id,{...t,cap:c.id}])));
-const RANKS=[[0,'Recruit'],[10,'Trainee'],[25,'Officer'],[50,'Field operative'],[90,'Senior officer'],[140,'Head of station'],[200,'Controller']];
 const KIM=[['🔑','key'],['⌚','watch|wristwatch'],['🕶️','sunglasses|shades'],['📎','paperclip|clip|paper clip'],['✏️','pencil'],['🖊️','pen'],['📱','phone|mobile|smartphone'],['💡','lightbulb|bulb|light bulb'],['🔋','battery'],['🧲','magnet'],['🪙','coin'],['💳','bank card|credit card|card'],['🔦','torch|flashlight'],['🧭','compass'],['📷','camera'],['🎧','headphones'],['⏰','alarm clock|clock|alarm'],['🔒','padlock|lock'],['✂️','scissors'],['📏','ruler'],['🔨','hammer'],['🪛','screwdriver'],['🔧','spanner|wrench'],['🕯️','candle'],['🧸','teddy bear|teddy|bear'],['🎲','dice|die'],['♟️','chess piece|pawn|chess'],['🍎','apple'],['🍋','lemon'],['🍌','banana'],['🥕','carrot'],['🧀','cheese'],['🥚','egg'],['☕','coffee|mug|cup'],['🍷','wine glass|wine|glass'],['🥄','spoon'],['🧤','gloves|glove'],['🧣','scarf'],['🎩','top hat|hat'],['💍','ring'],['👞','shoe|shoes'],['🧦','socks|sock'],['🎈','balloon'],['📚','books|book'],['✉️','envelope|letter'],['🗺️','map'],['💊','pill|tablet|capsule'],['🩹','plaster|bandage'],['🪥','toothbrush'],['🧽','sponge'],['🪣','bucket'],['⚽','football|ball'],['🎸','guitar'],['🔔','bell'],['📌','pin|drawing pin|pushpin'],['🪞','mirror'],['🪴','plant|pot plant'],['🌂','umbrella'],['⚓','anchor'],['🧯','fire extinguisher|extinguisher']];
 let fieldShowHidden=false,fieldGame=null,fieldTick=null;
 const fHid=id=>!!(state.field?.hidden||{})[id];
 function testSeries(t){return t.auto?t.auto():(state.field.log||[]).filter(e=>e.test===t.id).sort((a,b)=>a.d.localeCompare(b.d))}
 const better=(t,a,b)=>FU[t.u].b>0?a>b:a<b;
 function bestOf(t,S){return S.reduce((b,e)=>b==null||better(t,e.v,b)?e.v:b,null)}
-function fieldPoints(){let p=0;const best={},wk={};
-  (state.field.log||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(e=>{const t=FIELD_TESTS[e.test];if(!t) return;const k=e.test+weekStart(e.d);if(!wk[k]){wk[k]=1;p+=1}
-    if(best[e.test]!=null&&better(t,e.v,best[e.test])) p+=3;if(best[e.test]==null||better(t,e.v,best[e.test])) best[e.test]=e.v});
-  Object.values(state.field.courses||{}).forEach(c=>{if(c&&c.s==='Done') p+=5});return p}
+function fieldPBs(from){let n=0;const best={};
+  (state.field.log||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(e=>{const t=FIELD_TESTS[e.test];if(!t) return;
+    if(best[e.test]!=null&&better(t,e.v,best[e.test])&&e.d>=from) n++;if(best[e.test]==null||better(t,e.v,best[e.test])) best[e.test]=e.v});return n}
 function parseResult(t,s){s=String(s||'').trim();if(t.u==='time'){if(!s) return null;const p=s.split(':').map(Number);if(p.some(isNaN)) return null;return p.length===1?p[0]*60:p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2]}
   const v=Number(s.replace('%',''));return s===''||isNaN(v)?null:v}
 function logField(test,v,note,d=today()){const t=FIELD_TESTS[test],prev=bestOf(t,testSeries(t));const e={id:uid(),test,v,d,note:note||''};state.field.log.push(e);return prev!=null&&better(t,v,prev)}
@@ -1549,7 +1556,7 @@ function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.len
   ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div>`}
 function coursesCard(){const C=state.field.courses||{},L=FIELD_COURSES.filter(vis);
-  return `<div class="card"><h3>🎓 Courses &amp; one-offs</h3><p class="muted" style="margin-top:-4px"><small>Mark what you’re considering, booked or done (5 points each when done). “→ Adventures” puts it on your Interests list so you can give it a date.</small></p>
+  return `<div class="card"><h3>🎓 Courses &amp; one-offs</h3><p class="muted" style="margin-top:-4px"><small>Mark what you’re considering, booked or done. “→ Adventures” puts it on your Interests list so you can give it a date.</small></p>
   <ul class="list">${L.map(c=>{const s=C[c.id]?.s||'';return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b> <span class="pill">${c.cap}</span><br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>
     <div class="chips" style="margin:6px 0 0">${['Idea','Booked','Done'].map(x=>`<button class="chip ${s===x?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${x}" aria-pressed="${s===x}">${x}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button></div></div>
     <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div>`}
@@ -1594,12 +1601,12 @@ function fgTickFn(){const g=fieldGame,el=$('#fgClock');if(!g||!el||(g.phase!=='s
 function fgMathsEnd(){const g=fieldGame;if(!g||g.phase!=='run') return;g.pb=logField('t-maths',g.score,g.skipped+' skipped');g.phase='result';save();render()}
 function fieldView(){const F=state.field,qs=quarterStart(today());
   const tests=FIELD.flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
-  const pts=fieldPoints();let ri=0;RANKS.forEach((r,i)=>{if(pts>=r[0]) ri=i});const nx=RANKS[ri+1];
+  const pbs=fieldPBs(qs);
   const nHidden=Object.values(F.hidden||{}).filter(Boolean).length,cDone=Object.values(F.courses||{}).filter(c=>c&&c.s==='Done').length;
   return `<h2>Field file</h2>${fieldGame?gameCard():''}
-  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${RANKS[ri][1]}</b><span>${pts} points${nx?` · ${nx[0]-pts} to ${nx[1]}`:' · top rank'}</span></div><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>courses done</span></div></div>
-  ${nx?bar((pts-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):''}
-  <p style="margin:10px 0 6px"><small><b>How it works:</b> drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct works well) and watch the numbers move. Hide anything that isn’t for you with ×. Points: 1 per test logged (once a week per test), 3 for a personal best, 5 per course done.</small></p>
+  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>courses done</span></div></div>
+  ${bar(tests.length?doneQ/tests.length*100:0)}
+  <p style="margin:10px 0 6px"><small><b>How it works:</b> drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct works well) and watch the numbers move. Hide anything that isn’t for you with ×.</small></p>
   <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">▶ Kim’s game</button><label class="row" style="gap:4px"><small class="muted">objects</small><select data-act2="kimN" style="width:auto;padding:3px 6px">${[12,16,20,24].map(n=>`<option ${n===F.kim.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="row" style="gap:4px"><small class="muted">seconds</small><select data-act2="kimT" style="width:auto;padding:3px 6px">${[90,60,45,30].map(n=>`<option ${n===F.kim.t?'selected':''}>${n}</option>`).join('')}</select></label>
   <button class="btn small primary" data-act="fgStart" data-g="maths">▶ Maths sprint</button><span class="grow"></span>${nHidden?`<button class="link" data-act="fieldShowHidden">${fieldShowHidden?'Hide the hidden ones':'Show hidden ('+nHidden+')'}</button>`:''}</div></div>
   <div class="grid g2">${FIELD.map(capCard).join('')}${coursesCard()}</div>`}
@@ -2009,7 +2016,7 @@ const ACT={
   fieldShowHidden(){fieldShowHidden=!fieldShowHidden;render()},
   fieldHabit(el){const d=FIELD.flatMap(c=>c.drills).find(x=>x.id===el.dataset.id);if(!d||drillHabit(d)) return;
     state.habits.push({...H(d.name,'Active',d.freq||1,d.how.length>90?d.how.slice(0,88)+'…':d.how),u:Date.now()});save();render();showToast('Added to your habits: '+d.name)},
-  fieldCourse(el){const C=state.field.courses,id=el.dataset.id,v=el.dataset.v;C[id]={s:C[id]?.s===v?'':v,u:Date.now()};save();render();if(C[id].s==='Done') showToast('Course done ✓ +5 points')},
+  fieldCourse(el){const C=state.field.courses,id=el.dataset.id,v=el.dataset.v;C[id]={s:C[id]?.s===v?'':v,u:Date.now()};save();render();if(C[id].s==='Done') showToast('Course done ✓')},
   fieldAdv(el){const c=FIELD_COURSES.find(x=>x.id===el.dataset.id);if(!c) return;if(state.identity.adventures.some(a=>a.title.toLowerCase()===c.name.toLowerCase())){showToast('Already in Adventures');return}
     state.identity.adventures.push({id:uid(),title:c.name,type:'Club / class',status:'Idea',date:'',notes:c.where+' · '+c.len,u:Date.now()});save();showToast('Added to Adventures (Plan › Interests)')},
   saveGym(){const d=$('#gymD').value||today();let n=0;

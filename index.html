@@ -432,6 +432,14 @@ function migrate(s){
     const tk=s.books.find(b=>b.title.toLowerCase()==='talk'),p=tk&&tk.priority!=null?tk.priority+1:4;
     ins('The Art of Explanation','Lee LeFever','Communication',p);ins('The Spy and the Traitor','Ben Macintyre','Espionage / history',p+1);
     s.version=19}
+  if(s.version<20){const now=Date.now(),has=t=>s.books.some(b=>b.title.toLowerCase()===t.toLowerCase());
+    [['How Big Things Get Done','Bent Flyvbjerg & Dan Gardner','Risk / projects'],['Gone Fishing','Bob Mortimer & Paul Whitehouse','Enjoyment / memoir'],['Beyond Happy','','Wellbeing']]
+      .forEach(([t,a,c])=>{if(!has(t)) s.books.push({id:'b-'+slug(t),title:t,author:a,category:c,status:'Planned',position:'',notes:'On Kindle',recommend:'',priority:999,key:KEYNOTES[t.toLowerCase()]||'',u:now})});
+    const want=['talk','the spy and the traitor','supercommunicators','gone fishing','the art of explanation','beyond happy','how big things get done','the places in between','how to know a person','chip war','influence without authority','the trading game'];
+    const rest=s.books.filter(b=>!want.includes(b.title.toLowerCase())).sort((a,b)=>(a.priority??999)-(b.priority??999));
+    want.forEach((t,k)=>{const b=s.books.find(x=>x.title.toLowerCase()===t);if(b){b.priority=k+1;b.u=now}});
+    rest.forEach((b,k)=>{b.priority=want.length+k+1;b.u=now});
+    s.version=20}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -535,7 +543,12 @@ const KEYNOTES={
 • At work, try every update as “why this matters → the big picture → the one detail they need”.`,
 'the spy and the traitor':`• Read it for composure and preparation: a plan rehearsed for years, then carried out under enormous pressure.
 • Notice the tradecraft: routine, attention to small details, and looking ordinary on the surface.
-• Good story material for conversations.`
+• Good story material for conversations.`,
+'how big things get done':`• Most big projects run over time and budget, and the few that don’t share habits: think slow, act fast.
+• Plan thoroughly (cheap) before delivering (expensive); test and simulate before you build.
+• Reference-class forecasting: judge a plan against how similar projects actually went, not the best case. Directly useful for risk work.`,
+'gone fishing':`• Light and funny, but underneath it’s about two friends deciding to spend time well after serious health scares.
+• Read it for the Mortimer way of living: curiosity, small pleasures, saying yes.`
 };
 function applyReadingOrder(s){
   READING_ORDER.forEach(([t,a,c],i)=>{let b=s.books.find(x=>x.title.toLowerCase()===t.toLowerCase());
@@ -543,7 +556,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:19,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:20,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -1498,16 +1511,17 @@ const FIELD=[
    {id:'t-anki',name:'Anki retention',u:'pct',how:'In Anki: Stats → “Answer buttons” or “True retention” for the last month. Aim for about 85–90%.'},
    {id:'t-books',name:'Books finished this quarter',u:'num',how:'Counted automatically from your reading list.',auto:()=>qSeries((a,b)=>state.books.filter(x=>x.status==='Finished'&&x.finished&&x.finished>=a&&x.finished<=b).length)},
    {id:'t-chess',name:'Puzzle rating',u:'num',how:'Optional: needs a free Lichess account. Log your puzzle rating once a quarter.'}]},
- {id:'social',icon:'🍸',name:'Social craft & presence',why:'Hosting well, dressing well and being at ease with people is the visible part of competence, and it’s all learnable.',
+ {id:'social',icon:'🍸',name:'Social craft & presence',why:'Hosting well, dressing well, dancing and being at ease with people is the visible part of competence, and it’s all learnable.',
   drills:[
    {id:'d-host',name:'Host something',how:'Once a month: poker & cocktails, a dinner, a film night. Hosting makes you the person with the plan.',where:'Home'},
    {id:'d-cocktail',name:'Learn a cocktail',how:'One new classic a fortnight until you can make five from memory: Old Fashioned, Negroni, Martini, Daiquiri, Margarita.',where:'Home'},
    {id:'d-ladder',name:'Confidence ladder challenge',freq:1,how:'One challenge from your current level (Plan › People › Confidence).',where:'Anywhere'},
    {id:'d-posture',name:'Posture',habit:'Posture: stretches & breathing',freq:5,how:'Your stretches and breathing. Posture is the first thing people read.',where:'Home or work'},
    {id:'d-style',name:'Style basics',how:'Barber every 4–6 weeks, clothes that fit (tailoring is cheap), one considered outfit for going out. Arc 1 starts this.',where:'Barber, a tailor for alterations'},
-   {id:'d-dance',name:'Salsa class',how:'Social, physical and slightly exposing: composure, leading, and Spanish-adjacent. Beginner classes rarely need a partner.',where:'Local salsa nights (many have a beginners’ lesson first)'}],
+   {id:'d-dance',name:'Dance',freq:1,how:'A weekly class (salsa or swing), plus 10 minutes at home to music: find the beat, basic step, then add a turn. Dancing trains rhythm, balance and how you carry yourself, and it’s the quickest route to being at ease on a dance floor.',where:'Local salsa or swing classes (no partner needed); your kitchen'}],
   tests:[
    {id:'t-hosted',name:'Events hosted this quarter',u:'num',how:'Anything where you were the organiser.'},
+   {id:'t-dance',name:'Dance-floor ease',u:'score',how:'1 avoid it · 2 sway at the edge · 3 basic steps, can dance with a partner · 4 lead a few moves confidently · 5 enjoy it and get others up.'},
    {id:'t-cocktails',name:'Cocktails you can make from memory',u:'num',how:'Count the ones you could make for a guest without looking anything up.'},
    {id:'t-challenges',name:'Confidence challenges this quarter',u:'num',how:'Counted automatically from your Confidence log.',auto:()=>qSeries((a,b)=>(state.challengeLog||[]).filter(x=>x.date>=a&&x.date<=b).length)}]},
  {id:'practical',icon:'🧭',name:'Practical skills',why:'Being the person who knows what to do (first aid, navigation, driving, cooking) is real-world competence. Most of it comes from one-off courses: see the list below.',
@@ -1520,25 +1534,6 @@ const FIELD=[
    {id:'t-wpm',name:'Typing speed',u:'wpm',how:'monkeytype.com, 60-second test, English 200 words. Log your words per minute.'},
    {id:'t-dishes',name:'Dishes you can cook for guests',u:'num',how:'Without a recipe, to a standard you’d serve.'},
    {id:'t-navwalks',name:'Phone-free navigation walks',u:'num',how:'Running total.'}]}];
-const FIELD_COURSES=[
- {id:'c-firstaid',cap:'Practical',name:'First aid',what:'The most useful one-off course there is. Start by asking at work: most sites need trained First Aiders, so the 3-day First Aid at Work course is often free if you volunteer, and it puts you in a position of responsibility. Otherwise, a one-day public course.',where:'Your site’s HSE or first aid coordinator; or St John Ambulance or British Red Cross public courses (search their sites for your town)',len:'1–3 days'},
- {id:'c-mhfa',cap:'Social',name:'Mental Health First Aid',what:'How to spot and respond when someone is struggling. Good for any future lead role, and often run by employers.',where:'Ask HR first; or MHFA England courses',len:'2 days'},
- {id:'c-nav',cap:'Practical',name:'Navigation award (NNAS Bronze)',what:'Map and compass skills to a recognised standard. Pairs with the phone-free walks.',where:'National Navigation Award Scheme (nnas.org.uk) lists approved outdoor providers',len:'1–2 days'},
- {id:'c-drive',cap:'Practical',name:'Advanced driving',what:'Observation, planning and car control. IAM RoadSmart’s Advanced Driver course ends in a test; a skid-pan session is a fun one-off alternative.',where:'IAM RoadSmart (iam.org.uk) local groups; skid-pan centres',len:'Several sessions, or a half-day'},
- {id:'c-toast',cap:'Communication',name:'Toastmasters club',what:'Weekly or fortnightly speaking practice with feedback. Exposure, not theory.',where:'toastmasters.org → Find a club',len:'Ongoing'},
- {id:'c-improv',cap:'Composure',name:'Improv course',what:'Thinking on your feet in front of people, in a supportive room.',where:'Local improv schools and theatres',len:'6–8 weekly sessions'},
- {id:'c-martial',cap:'Combat',name:'Martial arts trial classes',what:'Two trial classes at different gyms, then join the one where the people and coaching feel right (Arc 1).',where:'Local BJJ and kickboxing gyms',len:'2 sessions'},
- {id:'c-belay',cap:'Physical',name:'Learn to belay (intro to roped climbing)',what:'Most climbing walls run a short course that teaches tying in and belaying, then signs you off to climb on ropes on your own with a partner. A good one to do with a friend; it also means you can join social climbing nights.',where:'Your local climbing wall (ask at the desk or check their courses page)',len:'1–2 sessions'},
- {id:'c-lead',cap:'Physical',name:'Lead climbing course',what:'The next step after belaying: clipping the rope as you climb. More exposure and fear management, which is exactly the composure training you want.',where:'Climbing walls with lead walls',len:'2–4 sessions'},
- {id:'c-ski',cap:'Physical',name:'Dry slope lessons',what:'Learn to ski before a trip (Arc 1).',where:'Your nearest dry slope or indoor snow centre',len:'A few 1-hour lessons'},
- {id:'c-sail',cap:'Practical',name:'RYA Competent Crew',what:'Learn to crew a yacht: knots, helming, night watches. An adventure and a skill.',where:'RYA-recognised sailing schools (rya.org.uk)',len:'5 days or 2–3 weekends'},
- {id:'c-dele',cap:'Communication',name:'Spanish DELE exam',what:'An official level (A2, then B1) gives the Spanish goal a finish line.',where:'Instituto Cervantes and approved exam centres',len:'Exam day; book months ahead'},
- {id:'c-cocktail',cap:'Social',name:'Cocktail class',what:'Learn technique properly before hosting the poker night.',where:'Bars and cocktail schools run 2-hour classes',len:'2 hours'},
- {id:'c-cook',cap:'Practical',name:'Cookery class',what:'Knife skills or one cuisine. Builds your signature dishes faster.',where:'Local cookery schools',len:'Half or full day'},
- {id:'c-bushcraft',cap:'Practical',name:'Bushcraft day',what:'Fire, shelter, water and knife skills outdoors. Practical, and a good story.',where:'Bushcraft schools run one-day introductions',len:'1 day'},
- {id:'c-swim',cap:'Physical',name:'Swim technique or open-water intro',what:'Coached front crawl, or a guided open-water session.',where:'Leisure centre adult improvers’ courses; lakes with open-water clubs',len:'A few sessions'},
- {id:'c-cbt',cap:'Practical',name:'Motorbike CBT',what:'Optional, and the riskiest thing here: only if it genuinely appeals.',where:'Approved motorcycle training schools',len:'1 day'},
- {id:'c-photo',cap:'Practical',name:'Photography course',what:'Your side project, done properly: manual settings and composition.',where:'Adult education centres and camera shops',len:'1 day or a few evenings'}];
 const FIELD_TESTS=Object.fromEntries(FIELD.flatMap(c=>c.tests.map(t=>[t.id,{...t,cap:c.id}])));
 const KIM=[['🔑','key'],['⌚','watch|wristwatch'],['🕶️','sunglasses|shades'],['📎','paperclip|clip|paper clip'],['✏️','pencil'],['🖊️','pen'],['📱','phone|mobile|smartphone'],['💡','lightbulb|bulb|light bulb'],['🔋','battery'],['🧲','magnet'],['🪙','coin'],['💳','bank card|credit card|card'],['🔦','torch|flashlight'],['🧭','compass'],['📷','camera'],['🎧','headphones'],['⏰','alarm clock|clock|alarm'],['🔒','padlock|lock'],['✂️','scissors'],['📏','ruler'],['🔨','hammer'],['🪛','screwdriver'],['🔧','spanner|wrench'],['🕯️','candle'],['🧸','teddy bear|teddy|bear'],['🎲','dice|die'],['♟️','chess piece|pawn|chess'],['🍎','apple'],['🍋','lemon'],['🍌','banana'],['🥕','carrot'],['🧀','cheese'],['🥚','egg'],['☕','coffee|mug|cup'],['🍷','wine glass|wine|glass'],['🥄','spoon'],['🧤','gloves|glove'],['🧣','scarf'],['🎩','top hat|hat'],['💍','ring'],['👞','shoe|shoes'],['🧦','socks|sock'],['🎈','balloon'],['📚','books|book'],['✉️','envelope|letter'],['🗺️','map'],['💊','pill|tablet|capsule'],['🩹','plaster|bandage'],['🪥','toothbrush'],['🧽','sponge'],['🪣','bucket'],['⚽','football|ball'],['🎸','guitar'],['🔔','bell'],['📌','pin|drawing pin|pushpin'],['🪞','mirror'],['🪴','plant|pot plant'],['🌂','umbrella'],['⚓','anchor'],['🧯','fire extinguisher|extinguisher']];
 let fieldShowHidden=false,fieldGame=null,fieldTick=null;
@@ -1577,12 +1572,59 @@ function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.len
   <div class="capbody"><p class="muted" style="margin-top:0"><small>${c.why}</small></p>
   ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div></details>`}
-function coursesCard(){const C=state.field.courses||{},L=FIELD_COURSES.filter(vis);
-  const nb=L.filter(c=>C[c.id]?.s==='Booked').length,nd=L.filter(c=>C[c.id]?.s==='Done').length;
-  return `<details class="fold capf" data-fold="cap-courses" ${fold['cap-courses']?'open':''}><summary><span class="capi" aria-hidden="true">🎓</span><b>Courses &amp; one-offs</b><span class="grow"></span><small class="muted">${nb} booked · ${nd} done</small></summary><div class="capbody"><p class="muted" style="margin-top:0"><small>Mark what you’re considering, booked or done. “→ Adventures” puts it on your Interests list so you can give it a date.</small></p>
-  <ul class="list">${L.map(c=>{const s=C[c.id]?.s||'';return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b> <span class="pill">${c.cap}</span><br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>
-    <div class="chips" style="margin:6px 0 0">${['Idea','Booked','Done'].map(x=>`<button class="chip ${s===x?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${x}" aria-pressed="${s===x}">${x}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button></div></div>
-    <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div></details>`}
+const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
+const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
+const FIELD_COURSES=[
+ {id:'c-dance-salsa',cat:'move',name:'Salsa',what:'A partner dance with simple basics and a big, friendly social scene. You learn to lead, hold a frame and move to music, and it carries straight over to how you stand and move in a room.',where:'Local salsa nights usually start with a beginners’ lesson; you don’t need a partner',len:'Weekly'},
+ {id:'c-dance-swing',cat:'move',name:'Swing / lindy hop',what:'Upbeat, playful and very welcoming to beginners. Great for rhythm and for loosening up.',where:'Local swing dance classes (search “lindy hop” + your town)',len:'Weekly, often in 4–6 week blocks'},
+ {id:'c-dance-basic',cat:'move',name:'Party & wedding dancing',what:'Enough to be at ease on any dance floor: moving to the beat, a simple two-step, leading a slow dance, ceilidh basics.',where:'A couple of private lessons or a one-day workshop at a dance school',len:'1–3 sessions'},
+ {id:'c-alexander',cat:'move',name:'Alexander Technique',what:'Lessons in how you hold and use your body: posture, unnecessary tension and ease of movement. Directly useful for presence, and for neck and back strain from desk work.',where:'Find a registered teacher through STAT (alexandertechnique.co.uk)',len:'Usually 5–10 lessons'},
+ {id:'c-yoga',cat:'move',name:'Yoga or mobility',what:'Body awareness, flexibility and breathing. Pairs well with the posture habit and with martial arts.',where:'Gym classes or a local studio',len:'Weekly'},
+ {id:'c-martial',cat:'move',name:'Martial arts',what:'Two trial classes at different gyms, then join the one where the people and coaching feel right (Arc 1).',where:'Local BJJ and kickboxing gyms',len:'Ongoing'},
+ {id:'c-belay',cat:'move',name:'Belaying (intro to roped climbing)',what:'Most climbing walls run a short course that teaches tying in and belaying, then signs you off to climb on ropes with a partner. A good one to do with a friend, and it opens up social climbing nights.',where:'Your local climbing wall',len:'1–2 sessions'},
+ {id:'c-lead',cat:'move',name:'Lead climbing',what:'The step after belaying: clipping the rope as you climb. More exposure and fear management, which is composure training.',where:'Climbing walls with lead walls',len:'2–4 sessions'},
+ {id:'c-ski',cat:'move',name:'Skiing',what:'Lessons on a dry slope or indoor snow before a trip, so the trip is fun from day one.',where:'Your nearest dry slope or indoor snow centre',len:'A few 1-hour lessons'},
+ {id:'c-swim',cat:'move',name:'Strong swimming',what:'Coached front crawl, then open water. Needed for surfing, sailing and any water-based trip.',where:'Leisure centre adult improvers’ courses; lakes with open-water clubs',len:'A few sessions'},
+ {id:'c-surf',cat:'move',name:'Surfing',what:'A few lessons before the surf trip make it far more fun.',where:'Surf schools in Cornwall, Devon or Wales',len:'2–3 lessons'},
+ {id:'c-racket',cat:'move',name:'Padel or tennis',what:'Sociable, easy to start and a good way to meet people. You’ve already tried padel.',where:'Local clubs, many with social sessions for improvers',len:'Ongoing'},
+ {id:'c-golf',cat:'move',name:'Golf basics',what:'Optional, but still a networking sport in many industries, energy and banking included.',where:'Lessons at a driving range',len:'3–6 lessons'},
+ {id:'c-nav',cat:'out',name:'Map & compass navigation',what:'Navigation to a recognised standard. Pairs with the phone-free walks.',where:'National Navigation Award Scheme Bronze (nnas.org.uk lists providers)',len:'1–2 days'},
+ {id:'c-sail',cat:'out',name:'Sailing (RYA Competent Crew)',what:'Crew a yacht: knots, helming, night watches. An adventure and a skill.',where:'RYA-recognised sailing schools (rya.org.uk)',len:'5 days or 2–3 weekends'},
+ {id:'c-bushcraft',cat:'out',name:'Bushcraft',what:'Fire, shelter, water and knife skills outdoors.',where:'Bushcraft schools run one-day introductions',len:'1 day'},
+ {id:'c-camp',cat:'out',name:'Camping & outdoor cooking',what:'Plan and run a night out: kit, pitching a tent, a stove meal, leaving no trace.',where:'A trip with friends, or a weekend course at an outdoor centre',len:'A weekend'},
+ {id:'c-knots',cat:'out',name:'Knots',what:'Bowline, clove hitch, figure-of-eight, trucker’s hitch. Useful for climbing, sailing and camping.',where:'A knots app or videos, then practice with a length of rope',len:'An evening'},
+ {id:'c-firstaid',cat:'prac',name:'First aid',what:'The most useful one-off course there is. Ask at work first: most sites need trained First Aiders, so the 3-day First Aid at Work course is often free if you volunteer. Otherwise, a one-day public course.',where:'Your site’s first aid coordinator; or St John Ambulance or British Red Cross public courses',len:'1–3 days'},
+ {id:'c-drive',cat:'prac',name:'Advanced driving',what:'Observation, planning and car control. IAM RoadSmart’s course ends in a test; a skid-pan session is a fun one-off alternative.',where:'IAM RoadSmart (iam.org.uk) local groups; skid-pan centres',len:'Several sessions, or a half-day'},
+ {id:'c-car',cat:'prac',name:'Basic car care',what:'Change a tyre, jump-start a battery, check oil, coolant and tyre pressures.',where:'Do each once on your own car with a video guide',len:'An afternoon'},
+ {id:'c-diy',cat:'prac',name:'Basic DIY',what:'Drill into a wall safely, put up a shelf, fix a dripping tap, bleed a radiator.',where:'An adult education DIY course, or a handy friend',len:'A few sessions'},
+ {id:'c-bike',cat:'prac',name:'Bike maintenance',what:'Fix a puncture, adjust brakes and gears.',where:'Bike shop workshops or a community bike kitchen',len:'An evening'},
+ {id:'c-cook',cat:'prac',name:'Cooking',what:'Knife skills and two or three dishes you can cook brilliantly for guests.',where:'A cookery school class, then practice at home',len:'Half or full day, then ongoing'},
+ {id:'c-clothes',cat:'prac',name:'Clothes care',what:'Iron a shirt, polish shoes, tie a tie well and a bow tie, know your measurements for tailoring.',where:'Home, with video guides',len:'An evening'},
+ {id:'c-cbt',cat:'prac',name:'Motorbike CBT',what:'Optional, and the riskiest thing here: only if it genuinely appeals.',where:'Approved motorcycle training schools',len:'1 day'},
+ {id:'c-toast',cat:'social',name:'Public speaking (Toastmasters)',what:'Weekly or fortnightly speaking practice with feedback. Exposure, not theory.',where:'toastmasters.org → Find a club',len:'Ongoing'},
+ {id:'c-speech',cat:'social',name:'Giving a toast or speech',what:'Best-man, leaving-do or birthday: a clear structure, one story, a callback, raise the glass.',where:'Practise on video; Toastmasters',len:'Practice'},
+ {id:'c-improv',cat:'social',name:'Improv',what:'Thinking on your feet in front of people, in a supportive room.',where:'Local improv schools and theatres',len:'6–8 weekly sessions'},
+ {id:'c-voice',cat:'social',name:'Voice & delivery',what:'Projection, pace, pausing and tone: how you sound when it matters.',where:'A voice coach or a short delivery workshop',len:'A few sessions'},
+ {id:'c-host',cat:'social',name:'Hosting a dinner party',what:'Plan, cook and host six people calmly, with drinks sorted and conversation flowing.',where:'Home: start small and build up',len:'Practice'},
+ {id:'c-cocktail',cat:'social',name:'Cocktails',what:'Proper technique and five classics from memory before the poker night.',where:'A 2-hour class at a bar or cocktail school',len:'2 hours'},
+ {id:'c-wine',cat:'social',name:'Wine basics',what:'Enough to order confidently and match wine with food.',where:'A tasting evening at a wine shop, or WSET Level 1 (one day)',len:'An evening or a day'},
+ {id:'c-negot',cat:'social',name:'Negotiation',what:'Salary, deals and everyday asks: preparation, anchoring, labelling, silence.',where:'Practise on small asks; a workshop through work; “Never Split the Difference” for the theory',len:'Ongoing'},
+ {id:'c-mhfa',cat:'social',name:'Mental Health First Aid',what:'Spotting and responding when someone is struggling. Good for any future lead role.',where:'Ask HR first; or MHFA England courses',len:'2 days'},
+ {id:'c-dele',cat:'mind',name:'Spanish (DELE exam)',what:'An official level (A2, then B1) gives the Spanish goal a finish line.',where:'Instituto Cervantes and approved exam centres',len:'Exam day; book months ahead'},
+ {id:'c-money',cat:'mind',name:'Personal finance & investing',what:'Pensions, ISAs, index funds and tax basics, so money decisions are calm and quick.',where:'MoneySavingExpert guides and a good introductory book',len:'A few evenings'},
+ {id:'c-poker',cat:'mind',name:'Poker strategy',what:'You’re already good: ranges, pot odds and reading tells make you better at deciding under uncertainty.',where:'Home games and a strategy book',len:'Ongoing'},
+ {id:'c-chess',cat:'mind',name:'Chess',what:'Calculation and patience. Puzzles first, then a local club for over-the-board games.',where:'lichess.org; local chess clubs',len:'Ongoing'},
+ {id:'c-music',cat:'mind',name:'A musical instrument',what:'Guitar or piano: a lifelong skill and very good for a busy mind.',where:'Adult lessons, or an app plus a teacher once a month',len:'Ongoing'},
+ {id:'c-photo',cat:'mind',name:'Photography',what:'Your side project, done properly: manual settings and composition.',where:'Adult education centres and camera shops',len:'1 day or a few evenings'}];
+function skillsView(){const C=state.field.courses||{},st=id=>C[id]?.s||'';
+  const lab=Object.fromEntries(SKILL_STATUS);
+  return `<p class="muted" style="margin:0 0 10px"><small>Skills worth having, with where to learn each one. Mark each as Interested, Learning or Can do, hide anything that isn’t for you, and use “→ Adventures” to give one a date.</small></p>
+  <div class="capgrid">${SKILL_CATS.map(([k,ic,name])=>{const L=FIELD_COURSES.filter(c=>c.cat===k&&vis(c));if(!L.length) return '';
+    const nl=L.filter(c=>st(c.id)==='Booked').length,nd=L.filter(c=>st(c.id)==='Done').length;
+    return `<details class="fold capf" data-fold="sk-${k}" ${fold['sk-'+k]?'open':''}><summary><span class="capi" aria-hidden="true">${ic}</span><b>${name}</b><span class="grow"></span><small class="muted">${nd?nd+' can do · ':''}${nl?nl+' learning · ':''}${L.length}</small></summary><div class="capbody">
+    <ul class="list">${L.map(c=>{const s=st(c.id);return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b>${s?` <span class="pill">${lab[s]}</span>`:''}<br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>
+      <div class="chips" style="margin:6px 0 0">${SKILL_STATUS.map(([v,l])=>`<button class="chip ${s===v?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${v}" aria-pressed="${s===v}">${l}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button></div></div>
+      <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div></details>`}).join('')}</div>`}
 function mathQ(){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),k=r(0,4);
   if(k===0){const a=r(12,99),b=r(12,99);return {text:a+' + '+b,ans:a+b}}
   if(k===1){const a=r(40,150),b=r(11,a-5);return {text:a+' − '+b,ans:a-b}}
@@ -1625,19 +1667,20 @@ function fgMathsEnd(){const g=fieldGame;if(!g||g.phase!=='run') return;g.pb=logF
 function fieldView(){const F=state.field,qs=quarterStart(today());
   const tests=FIELD.flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
   const pbs=fieldPBs(qs);
-  const nHidden=Object.values(F.hidden||{}).filter(Boolean).length,cDone=Object.values(F.courses||{}).filter(c=>c&&c.s==='Done').length;
+  const nHidden=Object.values(F.hidden||{}).filter(Boolean).length,cDone=FIELD_COURSES.filter(c=>F.courses?.[c.id]?.s==='Done').length,sec=secSel.training||'caps';
   return `<h2>Training</h2>${fieldGame?gameCard():''}
-  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>courses done</span></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>skills you can do</span></div></div>
   ${bar(tests.length?doneQ/tests.length*100:0)}
   <p style="margin:10px 0 8px"><small>Drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct) and watch the numbers move. Hide anything that isn’t for you with ×.</small></p>
   <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">▶ Kim’s game</button><label class="row" style="gap:4px"><small class="muted">objects</small><select data-act2="kimN" style="width:auto;padding:3px 6px">${[12,16,20,24].map(n=>`<option ${n===F.kim.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="row" style="gap:4px"><small class="muted">seconds</small><select data-act2="kimT" style="width:auto;padding:3px 6px">${[90,60,45,30].map(n=>`<option ${n===F.kim.t?'selected':''}>${n}</option>`).join('')}</select></label>
   <button class="btn small primary" data-act="fgStart" data-g="maths">▶ Maths sprint</button><span class="grow"></span>${nHidden?`<button class="link" data-act="fieldShowHidden">${fieldShowHidden?'Hide the hidden ones':'Show hidden ('+nHidden+')'}</button>`:''}</div></div>
-  <div class="capgrid">${FIELD.map(capCard).join('')}${coursesCard()}</div>`}
+  <div class="seg2" role="tablist" aria-label="Training sections">${[['caps','Capabilities & tests'],['skills','Skills to learn']].map(([id,l])=>`<button class="segb ${sec===id?'on':''}" role="tab" aria-selected="${sec===id}" data-act="secSel" data-k="training" data-v="${id}">${l}</button>`).join('')}</div>
+  ${sec==='skills'?skillsView():`<div class="capgrid">${FIELD.map(capCard).join('')}</div>`}`}
 
 /* ---------- in-page sections ---------- */
 const SECTIONS={people:[['talk','Conversation',()=>convoGuideView()],['nothing','Things to say',()=>nothingView()],['presence','Presence',()=>presenceView()],['confidence','Confidence',()=>VIEWS.confidence()]],
   progress:[['overview','Consistency',()=>progressView()],['convo','Conversations',()=>convoStatsView()],['worklog','Work log',()=>workStatsView()]]};
-const secSel={people:'talk',progress:'overview'};
+const secSel={people:'talk',progress:'overview',training:'caps'};
 function sectionView(key,title){const L=SECTIONS[key],cur=L.find(x=>x[0]===secSel[key])||L[0];
   return `<h2>${title}</h2><div class="seg2" role="tablist" aria-label="${title} sections">${L.map(([id,l])=>`<button class="segb ${id===cur[0]?'on':''}" role="tab" aria-selected="${id===cur[0]}" data-act="secSel" data-k="${key}" data-v="${id}">${l}</button>`).join('')}</div>${cur[2]().replace(/^\s*<h2>[\s\S]*?<\/h2>/,'')}`}
 /* ---------- speaking practice ---------- */
@@ -1815,7 +1858,9 @@ VIEWS.development=()=>{
   const id=state.identity,t=today(),qs=quarterStart(t),ms=t.slice(0,7)+'-01';
   const order={Reading:0,Planned:1,Paused:2,Finished:3};
   const books=state.books.slice().sort((a,b)=>((order[a.status]??9)-(order[b.status]??9))||((a.priority??999)-(b.priority??999)));
-  let rank=0;
+  const pl=books.filter(b=>b.status==='Planned'),rk=Object.fromEntries(pl.map((b,k)=>[b.id,k+1]));
+  const top=books.filter(b=>b.status==='Reading'||(b.status==='Planned'&&rk[b.id]<=6)),fin=books.filter(b=>b.status==='Finished'),later=books.filter(b=>!top.includes(b)&&!fin.includes(b));
+  const bookRow=b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small>${b.key?`<details><summary><small>Key ideas</small></summary><div style="white-space:pre-line;font-size:13px;margin-top:6px">${esc(b.key)}</div></details>`:''}</td><td><span class="pill">${esc(b.status)}</span>${b.status==='Planned'?`<br><small class="muted">#${rk[b.id]} up next</small>`:''}${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`;
   const so={Booked:0,Planned:1,Idea:2,Done:3};
   const adv=id.adventures.slice().sort((a,b)=>(so[a.status]-so[b.status])||(a.date||'9').localeCompare(b.date||'9'));
   const doneQ=id.adventures.filter(a=>a.status==='Done'&&(a.date||'')>=qs),newM=id.adventures.filter(a=>a.status==='Done'&&a.type!=='Trip'&&(a.date||'')>=ms);
@@ -1839,7 +1884,7 @@ VIEWS.development=()=>{
   <div>${filmsCard().replace('style="margin-top:14px"','')}</div></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Reading</h3><button class="btn small" data-act="addBook">+ Book</button></div>
   <table><thead><tr><th>Book</th><th>Status</th><th>Where I am</th><th>Notes</th></tr></thead><tbody>
-  ${books.map(b=>`<tr><td><button class="link" data-act="editBook" data-id="${b.id}"><b>${esc(b.title)}</b></button><br><small class="muted">${esc(b.author)} · ${esc(b.category)}</small>${b.key?`<details><summary><small>Key ideas</small></summary><div style="white-space:pre-line;font-size:13px;margin-top:6px">${esc(b.key)}</div></details>`:''}</td><td><span class="pill">${esc(b.status)}</span>${b.status==='Planned'?`<br><small class="muted">#${++rank} up next</small>`:''}${b.recommend?`<br><small class="muted">Recommend: ${esc(b.recommend)}</small>`:''}</td><td><small>${esc(b.position)}</small></td><td><small>${esc((b.notes||'').slice(0,160))}${(b.notes||'').length>160?'…':''}</small></td></tr>`).join('')}</tbody></table>
+  ${top.map(bookRow).join('')}</tbody></table>${later.length?`<details data-fold="bk-later" ${fold['bk-later']?'open':''}><summary>Later (${later.length})</summary><table><tbody>${later.map(bookRow).join('')}</tbody></table></details>`:''}${fin.length?`<details data-fold="bk-fin" ${fold['bk-fin']?'open':''}><summary>Finished (${fin.length})</summary><table><tbody>${fin.map(bookRow).join('')}</tbody></table></details>`:''}
   <p class="muted" style="margin-top:8px"><small><b>Two at a time:</b> one for growth and one purely for enjoyment, taking the next of each kind from the top of the list. Drop a book that drags; that’s allowed. No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>`;
 };
 const WTYPES=[['win','Win / did something well'],['spoke','Spoke up with a view'],['advice','Asked for advice / had a coffee'],['update','Sent my weekly update'],['feedback','Asked for feedback'],['helped','Helped someone / shared something useful'],['owned','Took ownership of something'],['avoided','Noticed I was avoiding something']];
@@ -2048,7 +2093,7 @@ const ACT={
   fieldShowHidden(){fieldShowHidden=!fieldShowHidden;render()},
   fieldHabit(el){const d=FIELD.flatMap(c=>c.drills).find(x=>x.id===el.dataset.id);if(!d||drillHabit(d)) return;
     state.habits.push({...H(d.name,'Active',d.freq||1,d.how.length>90?d.how.slice(0,88)+'…':d.how),u:Date.now()});save();render();showToast('Added to your habits: '+d.name)},
-  fieldCourse(el){const C=state.field.courses,id=el.dataset.id,v=el.dataset.v;C[id]={s:C[id]?.s===v?'':v,u:Date.now()};save();render();if(C[id].s==='Done') showToast('Course done ✓')},
+  fieldCourse(el){const C=state.field.courses,id=el.dataset.id,v=el.dataset.v;C[id]={s:C[id]?.s===v?'':v,u:Date.now()};save();render();if(C[id].s==='Done') showToast('Marked as something you can do ✓')},
   fieldAdv(el){const c=FIELD_COURSES.find(x=>x.id===el.dataset.id);if(!c) return;if(state.identity.adventures.some(a=>a.title.toLowerCase()===c.name.toLowerCase())){showToast('Already in Adventures');return}
     state.identity.adventures.push({id:uid(),title:c.name,type:'Club / class',status:'Idea',date:'',notes:c.where+' · '+c.len,u:Date.now()});save();showToast('Added to Adventures (Plan › Interests)')},
   saveGym(){const d=$('#gymD').value||today();let n=0;

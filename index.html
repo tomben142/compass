@@ -172,6 +172,13 @@ header{padding-top:env(safe-area-inset-top)}
 .hnote.warn{color:var(--warn);font-weight:600}
 .hcount{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 nav a svg{display:none}
+.kimgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kimgrid div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.kimgrid span{display:block;font-size:28px;line-height:1.25}
+.kimgrid small{color:var(--muted);font-size:11.5px}
+details.how{border-top:0;padding-top:0;margin-top:2px}
+details.how summary{font-size:12.5px}
+details.how .list li{padding:4px 0}
 @media(max-width:700px){
   nav{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:none;background:var(--surface);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom);justify-content:space-around;gap:0;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
   nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:8px 0 7px;border-bottom:0}
@@ -397,6 +404,14 @@ function migrate(s){
       if(/^mindfulness$/i.test(nm)){h.name='Meditation';h.active=true;h.u=now}
       else if(/initiate something social|hydration|worry list|calisthenics|^climbing|career learning|^spanish/i.test(nm)&&h.active){h.active=false;h.u=now}});
     s.version=17}
+  if(s.version<18){if(!s.habits.some(h=>/flashcard/i.test(h.name))) s.habits.push({...H('Flashcards (Anki)','Active',5,'Open Anki and clear what’s due: usually under 5 minutes'),u:Date.now()});s.version=18}
+  if(s.version<19){s.field=s.field||{log:[],hidden:{},courses:{},kim:{n:16,t:60}};
+    const now=Date.now(),ins=(t,a,c,p)=>{if(s.books.some(b=>b.title.toLowerCase()===t.toLowerCase())) return;
+      s.books.forEach(b=>{if(b.priority!=null&&b.priority>=p){b.priority++;b.u=now}});
+      s.books.push({id:'b-'+slug(t),title:t,author:a,category:c,status:'Planned',position:'',notes:'',recommend:'',priority:p,key:KEYNOTES[t.toLowerCase()]||'',u:now})};
+    const tk=s.books.find(b=>b.title.toLowerCase()==='talk'),p=tk&&tk.priority!=null?tk.priority+1:4;
+    ins('The Art of Explanation','Lee LeFever','Communication',p);ins('The Spy and the Traitor','Ben Macintyre','Espionage / history',p+1);
+    s.version=19}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -494,7 +509,13 @@ const KEYNOTES={
 • Calibrated questions: open "how" and "what" questions ("How am I supposed to do that?") make the other person solve your problem.
 • Aim for "That's right": it means they feel understood. "You're right" usually means they want you to stop talking.
 • "No" is the start of a negotiation, not the end.
-• For you: labelling and mirroring are low-effort ways to keep a conversation going without asking another question.`
+• For you: labelling and mirroring are low-effort ways to keep a conversation going without asking another question.`,
+'the art of explanation':`• Context before detail: say why it matters and give the big picture before any specifics.
+• Start from where your listener is, not from where you are. Pitch it to their level of knowledge.
+• At work, try every update as “why this matters → the big picture → the one detail they need”.`,
+'the spy and the traitor':`• Read it for composure and preparation: a plan rehearsed for years, then carried out under enormous pressure.
+• Notice the tradecraft: routine, attention to small details, and looking ordinary on the surface.
+• Good story material for conversations.`
 };
 function applyReadingOrder(s){
   READING_ORDER.forEach(([t,a,c],i)=>{let b=s.books.find(x=>x.title.toLowerCase()===t.toLowerCase());
@@ -502,7 +523,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:17,lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:19,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -602,7 +623,7 @@ function mergeState(L,I){
   out.identity.threads=mergeArr(out.identity.threads,I.identity?.threads,x=>lc(x.name));out.identity.adventures=mergeArr(out.identity.adventures,I.identity?.adventures,x=>lc(x.title));
   out.work.avoid=mergeArr(out.work.avoid,I.work?.avoid,x=>lc(x.text));out.work.log=mergeArr(out.work.log,I.work?.log);
   ['direction','line','quarter'].forEach(k=>{if(!out.work[k]) out.work[k]=I.work?.[k]||''});
-  out.drills=mergeArr(out.drills||[],I.drills);out.todos=mergeArr(out.todos||[],I.todos);out.goals=mergeArr(out.goals||[],I.goals,x=>lc(x.title));out.timeCats=mergeArr(out.timeCats||[],I.timeCats,x=>lc(x.name));out.timeLog=mergeArr(out.timeLog||[],I.timeLog);out.lifts=mergeArr(out.lifts||[],I.lifts,x=>lc(x.name));out.gymLog=mergeArr(out.gymLog||[],I.gymLog);
+  out.drills=mergeArr(out.drills||[],I.drills);out.todos=mergeArr(out.todos||[],I.todos);out.goals=mergeArr(out.goals||[],I.goals,x=>lc(x.title));out.timeCats=mergeArr(out.timeCats||[],I.timeCats,x=>lc(x.name));out.timeLog=mergeArr(out.timeLog||[],I.timeLog);out.lifts=mergeArr(out.lifts||[],I.lifts,x=>lc(x.name));out.gymLog=mergeArr(out.gymLog||[],I.gymLog);out.field=out.field||{log:[],hidden:{},courses:{},kim:{n:16,t:60}};out.field.log=mergeArr(out.field.log||[],I.field?.log);out.field.hidden={...(I.field?.hidden||{}),...(out.field.hidden||{})};Object.entries(I.field?.courses||{}).forEach(([k,v])=>{const m=out.field.courses[k];if(!m||(v&&(v.u||0)>(m.u||0))) out.field.courses[k]=v});
   out.convo.log=mergeArr(out.convo.log,I.convo?.log);out.convo.stories=mergeArr(out.convo.stories,I.convo?.stories,x=>lc(x.title));
   const remapHabits=rec=>{const r={};for(const k in rec) r[hmap[k]||k]=rec[k];return r};
   const days=(key,p,fix,counter)=>{const A=out[key],B=I[key]||{};for(const d in B){const rec=fix?fix(B[d]):B[d];const sa=ls[p+d]||0,sb=is[p+d]||0;
@@ -935,7 +956,7 @@ function practiceCard(){
 }
 function quickLogCard(){
   const b=(act,label)=>`<button class="btn small" data-act="${act}">${label}</button>`;
-  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('quickName','👤 Name')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logTime','⏱ Time')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('drill','🗣 Practise an answer')}</div></div>`;
+  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('quickName','👤 Name')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logTime','⏱ Time')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('drill','🗣 Practise an answer')}${b('openField','🕵 Field file')}</div></div>`;
 }
 function convoGuideView(){
   const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
@@ -1363,6 +1384,226 @@ function addTimeCatForm(c){formModal({title:c?c.name:'New activity',values:c||{k
   onSave(v){v.active=v.active!=='0';if(c) Object.assign(c,v);else state.timeCats.push({id:uid(),...v})},onDelete:c?()=>{state.timeCats=state.timeCats.filter(x=>x.id!==c.id)}:null})}
 function weekTimeLine(ws){const rows=timeRows(ws).filter(r=>r.m||r.c.target);if(!rows.length) return '';const ov=timeSummary(ws);
   return `<p class="muted" style="margin:6px 0 0"><small>Time that week: ${rows.map(r=>`${esc(r.c.name)} ${fmtMin(r.m)} (${r.pct}%${r.lim?' of limit':''})`).join(' · ')}${ov!=null?` · <b>${ov}% of targets overall</b>`:''}</small></p>`}
+/* ---------- field file ---------- */
+const FU={time:{f:v=>{v=Math.round(v);const h=Math.floor(v/3600),m=Math.floor(v%3600/60),s=v%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')},b:-1,ph:'mm:ss, e.g. 27:40'},
+  secs:{f:v=>v+' s',b:1,ph:'seconds'},num:{f:v=>String(v),b:1,ph:'number'},numlow:{f:v=>String(v),b:-1,ph:'number'},
+  kg:{f:v=>(Math.round(v*2)/2)+' kg',b:1,ph:'kg'},pct:{f:v=>Math.round(v)+'%',b:1,ph:'%'},score:{f:v=>v+'/5',b:1,ph:''},
+  bpm:{f:v=>v+' bpm',b:-1,ph:'beats per minute'},wpm:{f:v=>v+' wpm',b:1,ph:'words per minute'},mins:{f:v=>v+' min',b:1,ph:'minutes'}};
+function e1rmSeries(re){const l=(state.lifts||[]).find(x=>re.test(x.name));if(!l) return [];const by={};
+  (state.gymLog||[]).filter(e=>e.lift===l.id&&e.w&&e.reps).forEach(e=>{const v=Math.round(e.w*(1+e.reps/30)*2)/2;if(!by[e.d]||v>by[e.d]) by[e.d]=v});
+  return Object.keys(by).sort().map(d=>({d,v:by[d]}))}
+function qSeries(count){const out=[];let q=quarterStart(today());for(let i=0;i<4;i++){const qe=addDays(plusMonths(q,3),-1);out.unshift({d:q,v:count(q,qe)});q=plusMonths(q,-3)}return out.filter((x,i)=>x.v||i===out.length-1)}
+const FIELD=[
+ {id:'composure',icon:'🧊',name:'Composure under pressure',why:'Calm is trained, not born. Repeated, controlled doses of stress (stress inoculation) make the next one feel smaller. Exposure beats reading here.',
+  drills:[
+   {id:'d-meditate',name:'Meditation',habit:'Meditation',freq:4,how:'10 minutes: sit, breathe, notice when you’ve drifted and come back. That noticing is the rep. Medito is free and has no ads.',where:'Home, first thing or before bed'},
+   {id:'d-box',name:'Box breathing before stress',how:'4 seconds in, hold 4, out 4, hold 4, for 2 minutes before a meeting, presentation, sparring or a difficult call. Practise it when calm so it’s automatic when you’re not.',where:'Anywhere: toilets before a meeting work fine'},
+   {id:'d-cold',name:'Cold finish',freq:3,how:'Last 30–60 seconds of your shower on full cold. Stay still, breathe out slowly, relax your shoulders. The skill is staying calm while your body wants to panic. Skip it if you have a heart condition.',where:'Home'},
+   {id:'d-speak',name:'Speak first',freq:2,how:'Be the first or second person to say something in a meeting: a question, a view, a summary. Early contributions get easier; waiting makes it harder.',where:'Work meetings'},
+   {id:'d-discomfort',name:'Weekly discomfort rep',freq:1,how:'One thing that makes you a bit nervous: ask a stranger for a recommendation, send the message you’re putting off, ask a question in a big room. The Confidence ladder has a list.',where:'Anywhere'},
+   {id:'d-improv',name:'Improv class',freq:1,how:'Beginners’ improv trains thinking on your feet when you don’t know what comes next, with people who are all equally exposed. Most courses are 6–8 weekly sessions.',where:'A local improv school or theatre (search “improv beginners course” + your town)'},
+   {id:'d-sparcomp',name:'Calm sparring',how:'Once you’ve started a martial art: in each round, focus on slow breathing out and loose shoulders rather than winning. Composure under physical pressure carries over to everything else.',where:'Your martial arts gym'}],
+  tests:[
+   {id:'t-talk3',name:'Unscripted 3-minute talk',u:'score',how:'Pick a random topic (Talk bank or “Nothing to say?”), start a phone recording with no prep, talk for 3 minutes. On playback rate composure 1–5: steady pace, few fillers, kept the thread, recovered from stumbles.'},
+   {id:'t-fillers',name:'Filler words in that talk',u:'numlow',how:'Count every “um”, “er”, “like” and “you know” in the same 3-minute recording. Fewer is better.'},
+   {id:'t-cold',name:'Full-cold shower, held calmly',u:'secs',how:'Seconds on full cold while keeping your breathing slow and controlled. Stop when the breathing goes ragged; that’s the score. Skip it if you have a heart condition.'}]},
+ {id:'physical',icon:'🏃',name:'Physical capability',why:'Fitness is the base for everything under pressure: fitter people stay clearer-headed when their heart rate goes up.',
+  drills:[
+   {id:'d-gym',name:'Strength sessions',habit:'Gym (strength)',freq:2,how:'Your key lifts with double progression (Gym tab).',where:'Gym'},
+   {id:'d-run',name:'Run',freq:2,how:'One easy conversational run and one faster session (e.g. 6 × 2 minutes hard, 2 minutes easy). Easy runs build the engine; the fast one builds speed.',where:'Outside, or parkrun on Saturdays'},
+   {id:'d-mobility',name:'Mobility',freq:3,how:'10 minutes: deep squat hold, hip flexor stretch, thoracic rotations, hang from a bar. Pairs well with the posture habit.',where:'Home'},
+   {id:'d-carry',name:'Loaded carries',freq:1,how:'Farmer’s carry: heavy dumbbells, walk 30–40 m, 4 rounds. Grip, core and posture in one.',where:'Gym'},
+   {id:'d-hike',name:'Long walk or hike with a pack',how:'A few hours with 5–10 kg on your back. Builds endurance for trips and doubles as an adventure.',where:'Countryside, a day trip'},
+   {id:'d-swim',name:'Swim',how:'Front crawl technique: 20 × 50 m with rests. Worth having before any water-based adventure.',where:'Local pool'}],
+  tests:[
+   {id:'t-5k',name:'5k time',u:'time',how:'parkrun is the ideal test: free, timed for you, same course every Saturday at 9am. Register once at parkrun.org.uk and bring the barcode.'},
+   {id:'t-push',name:'Max push-ups (one set)',u:'num',how:'Chest to a fist’s height from the floor, full lockout, body straight. Stop when form breaks.'},
+   {id:'t-pull',name:'Max strict pull-ups',u:'num',how:'From a dead hang, chin over the bar, no swinging.'},
+   {id:'t-plank',name:'Plank hold',u:'secs',how:'Forearms, straight line from head to heels. Stop when the hips sag.'},
+   {id:'t-rhr',name:'Resting heart rate',u:'bpm',how:'On waking, before getting up: count your pulse for 60 seconds (or use a watch). Take the average of three mornings.'},
+   {id:'t-bench',name:'Bench press (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30). No max-out needed.',auto:()=>e1rmSeries(/bench/i)},
+   {id:'t-squat',name:'Squat (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30).',auto:()=>e1rmSeries(/squat/i)}]},
+ {id:'combat',icon:'🥋',name:'Combat & self-defence',why:'Martial arts are controlled pressure with immediate feedback. They build composure, fitness and a calm confidence that shows in how you carry yourself.',
+  drills:[
+   {id:'d-class',name:'Martial arts class',freq:2,how:'BJJ or kickboxing (Arc 1: two trial classes, then join one). Turn up consistently and ask questions.',where:'A local gym or club'},
+   {id:'d-shadow',name:'Shadow boxing',freq:2,how:'3 × 2-minute rounds at home: guard up, move your feet, breathe out on every strike.',where:'Home'},
+   {id:'d-drill',name:'Technique reps',freq:1,how:'Pick one technique from class and do 20 slow, perfect reps each side. Slow is smooth, smooth is fast.',where:'Home or open mat'},
+   {id:'d-aware',name:'Situational awareness',how:'Walking at night or somewhere new: phone away, head up, notice who’s around and where you’d go. Awareness avoids far more trouble than fighting.',where:'Anywhere'}],
+  tests:[
+   {id:'t-rounds',name:'Sparring rounds, composure',u:'score',how:'After a sparring session, rate 1–5: breathing under control, thinking clearly, not panicking when stuck.'},
+   {id:'t-pads',name:'3-minute pad rounds before you fade',u:'num',how:'Count full-effort 3-minute rounds on pads or bag (1 minute rest) before your technique falls apart.'},
+   {id:'t-grade',name:'Grade / stripes',u:'num',how:'Log each stripe or grading passed (1 per stripe).'}]},
+ {id:'observe',icon:'👁️',name:'Observation & memory',why:'Noticing more and remembering it accurately is trainable, and it’s the basis of reading people and rooms. Kim’s game is the classic scout and sniper training exercise.',
+  drills:[
+   {id:'d-kim',name:'Kim’s game',game:'kim',freq:3,how:'Built in here so every attempt is logged in the same format: study a set of objects for 60 seconds, then type everything you remember. About 3 minutes. Raise the number of objects or cut the time as you improve.',where:'In the app, anywhere'},
+   {id:'d-kimreal',name:'Kim’s game with real objects',how:'Someone (or you, with a random grab) puts 15 small objects on a tray under a tea towel. Look for 60 seconds, cover, list them. Log the score with “Log” on the Kim’s game test.',where:'Home, with family or housemates; it’s a good party game'},
+   {id:'d-room',name:'Room scan',freq:3,how:'Entering a café, pub or meeting room: exits, how many people, who’s in charge, one unusual detail. Check yourself on the way out.',where:'Anywhere you walk into'},
+   {id:'d-plates',name:'Number plates',how:'On a walk, memorise the last three number plates you passed; recall them at the next corner.',where:'Walks'},
+   {id:'d-describe',name:'Witness description',how:'After a brief encounter, write three lines like a witness statement: height, build, clothing, one distinctive feature, what they said.',where:'Notes app, after any encounter'},
+   {id:'d-names',name:'Names + one detail',how:'Use Quick log → Name straight after meeting someone, and review names that are due.',where:'Events, work'},
+   {id:'d-palace',name:'Memory palace',how:'Place items along a route through your house (front door, hallway, kitchen…). Practise with a shopping list, then with your hardest flashcards.',where:'Anywhere'}],
+  tests:[
+   {id:'t-kim',name:'Kim’s game score',u:'pct',game:'kim',how:'The built-in game logs this automatically. For a real tray, log the percentage you recalled.'},
+   {id:'t-names',name:'Names recalled after an event',u:'pct',how:'The day after a party, meetup or new group: what percentage of the people you met can you name, with one detail each?'},
+   {id:'t-digits',name:'Digit span',u:'num',how:'The longest number you can repeat back. Free test with no account: humanbenchmark.com → Number Memory.'}]},
+ {id:'comms',icon:'🗣️',name:'Communication & explanation',why:'Being able to explain complex things simply and stay articulate when it matters is the most transferable skill in any lead role.',
+  drills:[
+   {id:'d-explain',name:'60-second explain',freq:2,how:'Pick a work topic and explain it in 60 seconds: why it matters, the big picture, then one detail (The Art of Explanation). Record it. More drills in Plan › Work.',where:'Anywhere you can talk out loud'},
+   {id:'d-story',name:'Tell one story',freq:1,how:'Tell one story from your story bank in a real conversation this week. It gets better every telling.',where:'Social settings'},
+   {id:'d-spanish',name:'Spanish speaking',habit:'Spanish',freq:3,how:'15 minutes of speaking, not just apps: talk to yourself, shadow a podcast, or use a conversation partner.',where:'Home; intercambio meetups'},
+   {id:'d-toast',name:'Toastmasters',freq:1,how:'Public-speaking clubs that meet every week or fortnight. You give short prepared speeches and 1–2 minute impromptu “Table Topics” answers, and get feedback. Visitors can usually attend a couple of meetings free.',where:'Find a club at toastmasters.org (most UK cities have several)'},
+   {id:'d-update',name:'Weekly 3-line update',freq:1,how:'Send your manager: what you did, what’s next, anything blocked. Clear, short writing is explanation practice too.',where:'Work'}],
+  tests:[
+   {id:'t-explain',name:'Explain your work to a stranger',u:'score',how:'In 60 seconds, to someone outside your field. Rate 1–5: did they get it, ask a good follow-up, stay interested?'},
+   {id:'t-spanish',name:'Spanish conversation length',u:'mins',how:'Minutes of real conversation before you have to switch to English.'},
+   {id:'t-speeches',name:'Speeches given',u:'num',how:'Running total of prepared speeches or presentations given to a group.'}]},
+ {id:'mind',icon:'🧠',name:'Knowledge & analysis',why:'Thinking clearly and quickly under time pressure, and knowing your material cold, is what competence looks like from the outside.',
+  drills:[
+   {id:'d-cards',name:'Flashcards',habit:'Flashcards (Anki)',freq:5,how:'Clear what’s due in Anki each day.',where:'Phone'},
+   {id:'d-read',name:'Reading',habit:'Reading',freq:4,how:'One growth book and one enjoyment book on the go.',where:'Bed instead of the phone'},
+   {id:'d-maths',name:'Maths sprint',game:'maths',freq:2,how:'Built in: 60 seconds of mental arithmetic and percentages against the clock. Fast, accurate numbers under time pressure come in handy in any risk role.',where:'In the app'},
+   {id:'d-chess',name:'Chess puzzles',freq:2,how:'10 minutes of tactics puzzles: calculation under a little pressure. Lichess is free and needs no account for puzzles.',where:'lichess.org/training'},
+   {id:'d-fermi',name:'Estimation (Fermi) questions',freq:1,how:'Estimate something unknowable in 2 minutes and show your reasoning: how many coffees are sold in Cambridge a day? How much does an hour of downtime cost at a plant? Then check whatever you can.',where:'Anywhere'},
+   {id:'d-risk',name:'Risk read of the news',freq:1,how:'Pick one news story and write three lines: what could go wrong, how likely, how bad. Your risk thinking, in practice.',where:'Notes app'},
+   {id:'d-poker',name:'Poker',how:'Decisions under uncertainty with real stakes and incomplete information. Home games with friends count (Arc 1: poker & cocktails night).',where:'Home games'}],
+  tests:[
+   {id:'t-maths',name:'Maths sprint score',u:'num',game:'maths',how:'Correct answers in 60 seconds. Logged automatically.'},
+   {id:'t-anki',name:'Anki retention',u:'pct',how:'In Anki: Stats → “Answer buttons” or “True retention” for the last month. Aim for about 85–90%.'},
+   {id:'t-books',name:'Books finished this quarter',u:'num',how:'Counted automatically from your reading list.',auto:()=>qSeries((a,b)=>state.books.filter(x=>x.status==='Finished'&&x.finished&&x.finished>=a&&x.finished<=b).length)},
+   {id:'t-chess',name:'Puzzle rating',u:'num',how:'Optional: needs a free Lichess account. Log your puzzle rating once a quarter.'}]},
+ {id:'social',icon:'🍸',name:'Social craft & presence',why:'Hosting well, dressing well and being at ease with people is the visible part of competence, and it’s all learnable.',
+  drills:[
+   {id:'d-host',name:'Host something',how:'Once a month: poker & cocktails, a dinner, a film night. Hosting makes you the person with the plan.',where:'Home'},
+   {id:'d-cocktail',name:'Learn a cocktail',how:'One new classic a fortnight until you can make five from memory: Old Fashioned, Negroni, Martini, Daiquiri, Margarita.',where:'Home'},
+   {id:'d-ladder',name:'Confidence ladder challenge',freq:1,how:'One challenge from your current level (Plan › Confidence).',where:'Anywhere'},
+   {id:'d-posture',name:'Posture',habit:'Posture: stretches & breathing',freq:5,how:'Your stretches and breathing. Posture is the first thing people read.',where:'Home or work'},
+   {id:'d-style',name:'Style basics',how:'Barber every 4–6 weeks, clothes that fit (tailoring is cheap), one considered outfit for going out. Arc 1 starts this.',where:'Barber, a tailor for alterations'},
+   {id:'d-dance',name:'Salsa class',how:'Social, physical and slightly exposing: composure, leading, and Spanish-adjacent. Beginner classes rarely need a partner.',where:'Local salsa nights (many have a beginners’ lesson first)'}],
+  tests:[
+   {id:'t-hosted',name:'Events hosted this quarter',u:'num',how:'Anything where you were the organiser.'},
+   {id:'t-cocktails',name:'Cocktails you can make from memory',u:'num',how:'Count the ones you could make for a guest without looking anything up.'},
+   {id:'t-challenges',name:'Confidence challenges this quarter',u:'num',how:'Counted automatically from your Confidence log.',auto:()=>qSeries((a,b)=>(state.challengeLog||[]).filter(x=>x.date>=a&&x.date<=b).length)}]},
+ {id:'practical',icon:'🧭',name:'Practical skills',why:'Being the person who knows what to do (first aid, navigation, driving, cooking) is real-world competence. Most of it comes from one-off courses: see the list below.',
+  drills:[
+   {id:'d-nav',name:'Navigate without the phone',how:'Once a month, do a walk using an OS map and compass only (OS Maps app has the free OS map key; their website has free “how to read a map” guides). Keep the phone for emergencies.',where:'Countryside walks'},
+   {id:'d-cook',name:'Signature dish',how:'Cook one dish until you can do it brilliantly for guests without a recipe. Then a second.',where:'Home'},
+   {id:'d-typing',name:'Touch typing',freq:3,how:'10 minutes on keybr.com or monkeytype.com (no account needed).',where:'Laptop'},
+   {id:'d-drive',name:'Commentary driving',how:'On a familiar drive, say out loud what you see and what you’re planning: hazards, mirrors, the next move. It’s how advanced drivers train their observation.',where:'Any drive'}],
+  tests:[
+   {id:'t-wpm',name:'Typing speed',u:'wpm',how:'monkeytype.com, 60-second test, English 200 words. Log your words per minute.'},
+   {id:'t-dishes',name:'Dishes you can cook for guests',u:'num',how:'Without a recipe, to a standard you’d serve.'},
+   {id:'t-navwalks',name:'Phone-free navigation walks',u:'num',how:'Running total.'}]}];
+const FIELD_COURSES=[
+ {id:'c-firstaid',cap:'Practical',name:'First aid',what:'The most useful one-off course there is. Start by asking at work: most sites need trained First Aiders, so the 3-day First Aid at Work course is often free if you volunteer, and it puts you in a position of responsibility. Otherwise, a one-day public course.',where:'Your site’s HSE or first aid coordinator; or St John Ambulance or British Red Cross public courses (search their sites for your town)',len:'1–3 days'},
+ {id:'c-mhfa',cap:'Social',name:'Mental Health First Aid',what:'How to spot and respond when someone is struggling. Good for any future lead role, and often run by employers.',where:'Ask HR first; or MHFA England courses',len:'2 days'},
+ {id:'c-nav',cap:'Practical',name:'Navigation award (NNAS Bronze)',what:'Map and compass skills to a recognised standard. Pairs with the phone-free walks.',where:'National Navigation Award Scheme (nnas.org.uk) lists approved outdoor providers',len:'1–2 days'},
+ {id:'c-drive',cap:'Practical',name:'Advanced driving',what:'Observation, planning and car control. IAM RoadSmart’s Advanced Driver course ends in a test; a skid-pan session is a fun one-off alternative.',where:'IAM RoadSmart (iam.org.uk) local groups; skid-pan centres',len:'Several sessions, or a half-day'},
+ {id:'c-toast',cap:'Communication',name:'Toastmasters club',what:'Weekly or fortnightly speaking practice with feedback. Exposure, not theory.',where:'toastmasters.org → Find a club',len:'Ongoing'},
+ {id:'c-improv',cap:'Composure',name:'Improv course',what:'Thinking on your feet in front of people, in a supportive room.',where:'Local improv schools and theatres',len:'6–8 weekly sessions'},
+ {id:'c-martial',cap:'Combat',name:'Martial arts trial classes',what:'Two trial classes at different gyms, then join the one where the people and coaching feel right (Arc 1).',where:'Local BJJ and kickboxing gyms',len:'2 sessions'},
+ {id:'c-ski',cap:'Physical',name:'Dry slope lessons',what:'Learn to ski before a trip (Arc 1).',where:'Your nearest dry slope or indoor snow centre',len:'A few 1-hour lessons'},
+ {id:'c-sail',cap:'Practical',name:'RYA Competent Crew',what:'Learn to crew a yacht: knots, helming, night watches. An adventure and a skill.',where:'RYA-recognised sailing schools (rya.org.uk)',len:'5 days or 2–3 weekends'},
+ {id:'c-dele',cap:'Communication',name:'Spanish DELE exam',what:'An official level (A2, then B1) gives the Spanish goal a finish line.',where:'Instituto Cervantes and approved exam centres',len:'Exam day; book months ahead'},
+ {id:'c-cocktail',cap:'Social',name:'Cocktail class',what:'Learn technique properly before hosting the poker night.',where:'Bars and cocktail schools run 2-hour classes',len:'2 hours'},
+ {id:'c-cook',cap:'Practical',name:'Cookery class',what:'Knife skills or one cuisine. Builds your signature dishes faster.',where:'Local cookery schools',len:'Half or full day'},
+ {id:'c-bushcraft',cap:'Practical',name:'Bushcraft day',what:'Fire, shelter, water and knife skills outdoors. Practical, and a good story.',where:'Bushcraft schools run one-day introductions',len:'1 day'},
+ {id:'c-swim',cap:'Physical',name:'Swim technique or open-water intro',what:'Coached front crawl, or a guided open-water session.',where:'Leisure centre adult improvers’ courses; lakes with open-water clubs',len:'A few sessions'},
+ {id:'c-cbt',cap:'Practical',name:'Motorbike CBT',what:'Optional, and the riskiest thing here: only if it genuinely appeals.',where:'Approved motorcycle training schools',len:'1 day'},
+ {id:'c-photo',cap:'Practical',name:'Photography course',what:'Your side project, done properly: manual settings and composition.',where:'Adult education centres and camera shops',len:'1 day or a few evenings'}];
+const FIELD_TESTS=Object.fromEntries(FIELD.flatMap(c=>c.tests.map(t=>[t.id,{...t,cap:c.id}])));
+const RANKS=[[0,'Recruit'],[10,'Trainee'],[25,'Officer'],[50,'Field operative'],[90,'Senior officer'],[140,'Head of station'],[200,'Controller']];
+const KIM=[['🔑','key'],['⌚','watch|wristwatch'],['🕶️','sunglasses|shades'],['📎','paperclip|clip|paper clip'],['✏️','pencil'],['🖊️','pen'],['📱','phone|mobile|smartphone'],['💡','lightbulb|bulb|light bulb'],['🔋','battery'],['🧲','magnet'],['🪙','coin'],['💳','bank card|credit card|card'],['🔦','torch|flashlight'],['🧭','compass'],['📷','camera'],['🎧','headphones'],['⏰','alarm clock|clock|alarm'],['🔒','padlock|lock'],['✂️','scissors'],['📏','ruler'],['🔨','hammer'],['🪛','screwdriver'],['🔧','spanner|wrench'],['🕯️','candle'],['🧸','teddy bear|teddy|bear'],['🎲','dice|die'],['♟️','chess piece|pawn|chess'],['🍎','apple'],['🍋','lemon'],['🍌','banana'],['🥕','carrot'],['🧀','cheese'],['🥚','egg'],['☕','coffee|mug|cup'],['🍷','wine glass|wine|glass'],['🥄','spoon'],['🧤','gloves|glove'],['🧣','scarf'],['🎩','top hat|hat'],['💍','ring'],['👞','shoe|shoes'],['🧦','socks|sock'],['🎈','balloon'],['📚','books|book'],['✉️','envelope|letter'],['🗺️','map'],['💊','pill|tablet|capsule'],['🩹','plaster|bandage'],['🪥','toothbrush'],['🧽','sponge'],['🪣','bucket'],['⚽','football|ball'],['🎸','guitar'],['🔔','bell'],['📌','pin|drawing pin|pushpin'],['🪞','mirror'],['🪴','plant|pot plant'],['🌂','umbrella'],['⚓','anchor'],['🧯','fire extinguisher|extinguisher']];
+let fieldShowHidden=false,fieldGame=null,fieldTick=null;
+const fHid=id=>!!(state.field?.hidden||{})[id];
+function testSeries(t){return t.auto?t.auto():(state.field.log||[]).filter(e=>e.test===t.id).sort((a,b)=>a.d.localeCompare(b.d))}
+const better=(t,a,b)=>FU[t.u].b>0?a>b:a<b;
+function bestOf(t,S){return S.reduce((b,e)=>b==null||better(t,e.v,b)?e.v:b,null)}
+function fieldPoints(){let p=0;const best={},wk={};
+  (state.field.log||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(e=>{const t=FIELD_TESTS[e.test];if(!t) return;const k=e.test+weekStart(e.d);if(!wk[k]){wk[k]=1;p+=1}
+    if(best[e.test]!=null&&better(t,e.v,best[e.test])) p+=3;if(best[e.test]==null||better(t,e.v,best[e.test])) best[e.test]=e.v});
+  Object.values(state.field.courses||{}).forEach(c=>{if(c&&c.s==='Done') p+=5});return p}
+function parseResult(t,s){s=String(s||'').trim();if(t.u==='time'){if(!s) return null;const p=s.split(':').map(Number);if(p.some(isNaN)) return null;return p.length===1?p[0]*60:p.length===2?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2]}
+  const v=Number(s.replace('%',''));return s===''||isNaN(v)?null:v}
+function logField(test,v,note,d=today()){const t=FIELD_TESTS[test],prev=bestOf(t,testSeries(t));const e={id:uid(),test,v,d,note:note||''};state.field.log.push(e);return prev!=null&&better(t,v,prev)}
+function fieldLogForm(t,e){const U=FU[t.u];
+  formModal({title:e?'Edit: '+t.name:t.name,intro:`<p class="muted"><small>${t.how}</small></p>`,values:e?{id:e.id,v:t.u==='time'?U.f(e.v):String(e.v),d:e.d,note:e.note||''}:{d:today()},
+    fields:[t.u==='score'?{k:'v',label:'Rating',type:'select',options:[['1','1'],['2','2'],['3','3'],['4','4'],['5','5']]}:{k:'v',label:'Result'+(U.ph?' ('+U.ph+')':''),req:1,ph:U.ph},{k:'d',label:'Date',type:'date'},{k:'note',label:'Note (optional)',ph:'e.g. windy, felt rough, new PB'}],
+    onSave(v){const val=parseResult(t,v.v);if(val==null){setTimeout(()=>showToast('Couldn’t read that result, so nothing was saved.'),50);return}
+      if(e){Object.assign(e,{v:val,d:v.d||e.d,note:v.note,u:Date.now()})}else{const pb=logField(t.id,val,v.note,v.d||today());setTimeout(()=>showToast(pb?'New personal best: '+U.f(val)+' ✓':'Logged: '+U.f(val)),50)}},
+    onDelete:e?()=>{state.field.log=state.field.log.filter(x=>x.id!==e.id)}:null})}
+function testLi(t){const S=testSeries(t),U=FU[t.u],qs=quarterStart(today()),last=S[S.length-1],best=bestOf(t,S),thisQ=S.some(e=>e.d>=qs&&(!t.auto||e.v));
+  const hist=!t.auto&&S.length?`<ul class="list">${S.slice().reverse().map(e=>`<li><button class="link" data-act="fieldEdit" data-id="${e.id}">${fmtShort(e.d)} · ${U.f(e.v)}${e.note?' · '+esc(e.note):''}</button></li>`).join('')}</ul>`:'';
+  return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(t.name)}</b> ${thisQ?'<span class="pill">✓ this quarter</span>':''}
+  <br><small class="muted">${last?`Latest ${U.f(last.v)} (${fmtShort(last.d)})${S.length>1?` · best ${U.f(best)} · ${U.f(S[0].v)} → ${U.f(last.v)}`:''}`:t.auto?'Fills in automatically.':'Not tested yet.'}</small>
+  <details class="how"><summary>How${hist?' & history':''}</summary><small>${t.how}</small>${hist}</details></div>
+  ${t.auto?'':t.game?`<button class="btn small primary" data-act="fgStart" data-g="${t.game}">Play</button><button class="link" style="margin-left:8px" data-act="fieldLog" data-t="${t.id}">Log</button>`:`<button class="btn small" data-act="fieldLog" data-t="${t.id}">Log</button>`}
+  <button class="link" style="color:var(--muted);margin-left:6px" data-act="fieldHide" data-id="${t.id}" title="${fHid(t.id)?'Show again':'Hide: not for me'}" aria-label="${fHid(t.id)?'Show':'Hide'} ${esc(t.name)}">${fHid(t.id)?'Show':'×'}</button></div></li>`}
+const drillHabit=d=>state.habits.find(h=>h.name.toLowerCase()===(d.habit||d.name).toLowerCase());
+function drillLi(d){const h=drillHabit(d);
+  return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(d.name)}</b>${d.freq?` <span class="pill">${d.freq}×/week</span>`:''}<br><small>${d.how}</small>${d.where?`<br><small class="muted">Where: ${d.where}</small>`:''}
+  <div style="margin-top:4px">${h?`<small class="muted">${h.active?'✓ In your habits':'In your habits, paused'}</small>`:`<button class="link" data-act="fieldHabit" data-id="${d.id}">+ Track as a habit</button>`}${d.game?` · <button class="link" data-act="fgStart" data-g="${d.game}">▶ Play</button>`:''}</div></div>
+  <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${d.id}" title="${fHid(d.id)?'Show again':'Hide: not for me'}" aria-label="${fHid(d.id)?'Show':'Hide'} ${esc(d.name)}">${fHid(d.id)?'Show':'×'}</button></div></li>`}
+const vis=x=>fieldShowHidden||!fHid(x.id);
+function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.length&&!D.length) return '';
+  return `<div class="card"><h3>${c.icon} ${esc(c.name)}</h3><p class="muted" style="margin-top:-4px"><small>${c.why}</small></p>
+  ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
+  ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div>`}
+function coursesCard(){const C=state.field.courses||{},L=FIELD_COURSES.filter(vis);
+  return `<div class="card"><h3>🎓 Courses &amp; one-offs</h3><p class="muted" style="margin-top:-4px"><small>Mark what you’re considering, booked or done (5 points each when done). “→ Adventures” puts it on your Interests list so you can give it a date.</small></p>
+  <ul class="list">${L.map(c=>{const s=C[c.id]?.s||'';return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b> <span class="pill">${c.cap}</span><br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>
+    <div class="chips" style="margin:6px 0 0">${['Idea','Booked','Done'].map(x=>`<button class="chip ${s===x?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${x}" aria-pressed="${s===x}">${x}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button></div></div>
+    <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div>`}
+function mathQ(){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),k=r(0,4);
+  if(k===0){const a=r(12,99),b=r(12,99);return {text:a+' + '+b,ans:a+b}}
+  if(k===1){const a=r(40,150),b=r(11,a-5);return {text:a+' − '+b,ans:a-b}}
+  if(k===2){const a=r(3,12),b=r(11,25);return {text:a+' × '+b,ans:a*b}}
+  if(k===3){const p=[5,10,15,20,25,50,75][r(0,6)],n=r(1,20)*20;return {text:p+'% of '+n,ans:n*p/100}}
+  const a=r(3,12),b=r(4,15);return {text:(a*b)+' ÷ '+a,ans:b}}
+const kNorm=w=>w.toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/\s+/g,' ');
+const kSing=w=>w.length>3?w.replace(/(es|s)$/,''):w;
+function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function kimMatch(text,items){const left=[...items],hits=[],wrong=[];
+  const syn=i=>KIM[i][1].split('|').map(s=>kSing(kNorm(s)));
+  const find=w=>{const sw=kSing(w);return left.findIndex(i=>syn(i).some(s=>s===sw||(sw.length>=5&&lev(s,sw)<=1)))};
+  const take=w=>{const i=find(w);if(i>=0){hits.push(left[i]);left.splice(i,1);return true}return false};
+  text.split(/[\n,;]+/).map(kNorm).filter(Boolean).forEach(ph=>{if(take(ph)) return;const ws=ph.split(' ');if(ws.length>1){ws.forEach(w=>{if(w&&!take(w)&&!hits.some(h=>syn(h).includes(kSing(w)))) wrong.push(w)})}else if(!hits.some(h=>syn(h).includes(kSing(ph)))) wrong.push(ph)});
+  return {hits,missed:left,wrong}}
+function gameCard(){const g=fieldGame,secs=()=>Math.max(0,Math.ceil((g.end-Date.now())/1000));
+  const quit=`<button class="link" data-act="fgQuit">${g.phase==='result'?'Close':'Quit'}</button>`;
+  if(g.kind==='kim'){
+    if(g.phase==='study') return `<div class="card warm" id="fgame"><div class="row"><h3 class="grow" style="margin:0">Kim’s game · memorise</h3><b id="fgClock" style="font-size:1.3rem">${secs()}</b></div><p class="muted" style="margin:4px 0 10px"><small>${g.n} objects. No writing anything down.</small></p>
+      <div class="kimgrid">${g.items.map(i=>`<div><span>${KIM[i][0]}</span><small>${KIM[i][1].split('|')[0]}</small></div>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-act="fgKimDone">I’m ready</button><span class="grow"></span>${quit}</div></div>`;
+    if(g.phase==='recall') return `<div class="card warm" id="fgame"><h3>Kim’s game · recall</h3><p class="muted" style="margin-top:-4px"><small>Type everything you remember, separated by commas or new lines. Spelling doesn’t need to be perfect, and order doesn’t matter.</small></p>
+      <textarea id="fgRecall" rows="5" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Objects you remember"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="fgKimCheck">Check</button><span class="grow"></span>${quit}</div></div>`;
+    const pct=Math.round(g.hits.length/g.n*100);
+    return `<div class="card" id="fgame"><h3>Kim’s game: ${g.hits.length} of ${g.n} (${pct}%)</h3>${g.pb?'<p style="margin:0 0 6px"><b>New personal best ✓</b></p>':''}
+      <p style="margin:0 0 4px"><small><span class="muted">Missed:</span> ${g.missed.map(i=>KIM[i][0]+' '+KIM[i][1].split('|')[0]).join(', ')||'nothing'}</small></p>
+      ${g.wrong.length?`<p style="margin:0 0 4px"><small><span class="muted">Not in the set:</span> ${g.wrong.map(esc).join(', ')}</small></p>`:''}
+      <p class="muted" style="margin:0 0 8px"><small>Logged. Tip: group objects into a story or by type (kitchen, tools, clothes) while you study.</small></p>
+      <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">Play again</button><span class="grow"></span>${quit}</div></div>`}
+  if(g.phase==='run') return `<div class="card warm" id="fgame"><div class="row"><h3 class="grow" style="margin:0">Maths sprint</h3><b id="fgClock" style="font-size:1.3rem">${secs()}</b></div>
+    <p id="fgQ" style="font-size:2rem;font-weight:700;margin:10px 0;font-variant-numeric:tabular-nums">${g.q.text}</p>
+    <input id="fgAns" inputmode="numeric" autocomplete="off" aria-label="Answer" style="font-size:1.3rem">
+    <div class="row" style="margin-top:8px"><small class="muted grow" id="fgScore">Score ${g.score}. It moves on as soon as your answer is right.</small><button class="btn small" data-act="fgSkip">Skip</button>${quit}</div></div>`;
+  return `<div class="card" id="fgame"><h3>Maths sprint: ${g.score} correct</h3>${g.pb?'<p style="margin:0 0 6px"><b>New personal best ✓</b></p>':''}<p class="muted" style="margin:0 0 8px"><small>${g.skipped} skipped. Logged.</small></p>
+    <div class="row"><button class="btn small primary" data-act="fgStart" data-g="maths">Go again</button><span class="grow"></span>${quit}</div></div>`}
+function fgTickFn(){const g=fieldGame,el=$('#fgClock');if(!g||!el||(g.phase!=='study'&&g.phase!=='run')){clearInterval(fieldTick);fieldTick=null;return}
+  const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));el.textContent=left;
+  if(left<=0){clearInterval(fieldTick);fieldTick=null;if(g.kind==='kim'){g.phase='recall';render()}else fgMathsEnd()}}
+function fgMathsEnd(){const g=fieldGame;if(!g||g.phase!=='run') return;g.pb=logField('t-maths',g.score,g.skipped+' skipped');g.phase='result';save();render()}
+function fieldView(){const F=state.field,qs=quarterStart(today());
+  const tests=FIELD.flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
+  const pts=fieldPoints();let ri=0;RANKS.forEach((r,i)=>{if(pts>=r[0]) ri=i});const nx=RANKS[ri+1];
+  const nHidden=Object.values(F.hidden||{}).filter(Boolean).length,cDone=Object.values(F.courses||{}).filter(c=>c&&c.s==='Done').length;
+  return `<h2>Field file</h2>${fieldGame?gameCard():''}
+  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${RANKS[ri][1]}</b><span>${pts} points${nx?` · ${nx[0]-pts} to ${nx[1]}`:' · top rank'}</span></div><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>courses done</span></div></div>
+  ${nx?bar((pts-RANKS[ri][0])/(nx[0]-RANKS[ri][0])*100):''}
+  <p style="margin:10px 0 6px"><small><b>How it works:</b> drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct works well) and watch the numbers move. Hide anything that isn’t for you with ×. Points: 1 per test logged (once a week per test), 3 for a personal best, 5 per course done.</small></p>
+  <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">▶ Kim’s game</button><label class="row" style="gap:4px"><small class="muted">objects</small><select data-act2="kimN" style="width:auto;padding:3px 6px">${[12,16,20,24].map(n=>`<option ${n===F.kim.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="row" style="gap:4px"><small class="muted">seconds</small><select data-act2="kimT" style="width:auto;padding:3px 6px">${[90,60,45,30].map(n=>`<option ${n===F.kim.t?'selected':''}>${n}</option>`).join('')}</select></label>
+  <button class="btn small primary" data-act="fgStart" data-g="maths">▶ Maths sprint</button><span class="grow"></span>${nHidden?`<button class="link" data-act="fieldShowHidden">${fieldShowHidden?'Hide the hidden ones':'Show hidden ('+nHidden+')'}</button>`:''}</div></div>
+  <div class="grid g2">${FIELD.map(capCard).join('')}${coursesCard()}</div>`}
+
 /* ---------- speaking practice ---------- */
 const SPEAK=[['PREP minute','Pick a work topic and explain it in 60 seconds: Point, Reason, Example, Point. Record it.'],
  ['Pauses, not fillers','Talk for 2 minutes about your day. Replace every “um” with a silent pause. Count them on playback.'],
@@ -1752,6 +1993,25 @@ const ACT={
     if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
     dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
   cancelPlan(){planEditing=false;render()},
+  openField(){location.hash='#plan/field'},
+  fgStart(el){const k=el.dataset.g;clearInterval(fieldTick);fieldTick=null;
+    if(k==='kim'){const n=state.field.kim.n,t=state.field.kim.t,idx=[...KIM.keys()].sort(()=>Math.random()-.5).slice(0,n);fieldGame={kind:'kim',phase:'study',items:idx,n,t,end:Date.now()+t*1000}}
+    else fieldGame={kind:'maths',phase:'run',end:Date.now()+60000,q:mathQ(),score:0,skipped:0};
+    if(tab!=='plan/field') location.hash='#plan/field';else{render();$('#fgame')?.scrollIntoView({block:'start'})}},
+  fgKimDone(){if(fieldGame?.kind==='kim'){fieldGame.phase='recall';render()}},
+  fgKimCheck(){const g=fieldGame;if(!g||g.phase!=='recall') return;const r=kimMatch($('#fgRecall').value,g.items);
+    g.pb=logField('t-kim',Math.round(r.hits.length/g.n*100),r.hits.length+'/'+g.n+' objects, '+g.t+'s');Object.assign(g,r,{phase:'result'});save();render();$('#fgame')?.scrollIntoView({block:'start'})},
+  fgSkip(){const g=fieldGame;if(!g||g.phase!=='run') return;g.skipped++;g.q=mathQ();$('#fgQ').textContent=g.q.text;const a=$('#fgAns');a.value='';a.focus()},
+  fgQuit(){fieldGame=null;clearInterval(fieldTick);fieldTick=null;render()},
+  fieldLog(el){fieldLogForm(FIELD_TESTS[el.dataset.t])},
+  fieldEdit(el){const e=state.field.log.find(x=>x.id===el.dataset.id);if(e) fieldLogForm(FIELD_TESTS[e.test],e)},
+  fieldHide(el){const h=state.field.hidden,id=el.dataset.id;if(h[id]) delete h[id];else h[id]=1;save();render()},
+  fieldShowHidden(){fieldShowHidden=!fieldShowHidden;render()},
+  fieldHabit(el){const d=FIELD.flatMap(c=>c.drills).find(x=>x.id===el.dataset.id);if(!d||drillHabit(d)) return;
+    state.habits.push({...H(d.name,'Active',d.freq||1,d.how.length>90?d.how.slice(0,88)+'…':d.how),u:Date.now()});save();render();showToast('Added to your habits: '+d.name)},
+  fieldCourse(el){const C=state.field.courses,id=el.dataset.id,v=el.dataset.v;C[id]={s:C[id]?.s===v?'':v,u:Date.now()};save();render();if(C[id].s==='Done') showToast('Course done ✓ +5 points')},
+  fieldAdv(el){const c=FIELD_COURSES.find(x=>x.id===el.dataset.id);if(!c) return;if(state.identity.adventures.some(a=>a.title.toLowerCase()===c.name.toLowerCase())){showToast('Already in Adventures');return}
+    state.identity.adventures.push({id:uid(),title:c.name,type:'Club / class',status:'Idea',date:'',notes:c.where+' · '+c.len,u:Date.now()});save();showToast('Added to Adventures (Plan › Interests)')},
   saveGym(){const d=$('#gymD').value||today();let n=0;
     liftsOn().forEach(l=>{const f=k=>$(`[data-gl="${k}"][data-id="${l.id}"]`);const typed=['w','sets','reps'].some(k=>f(k).value!=='');if(!typed) return;
       const last=lastLift(l.id,d)||lastLift(l.id)||{};const val=k=>f(k).value!==''?Number(f(k).value):(last[k]??null);
@@ -1891,7 +2151,7 @@ function bookForm(b){formModal({title:b?b.title:'New book',values:b||{status:'Pl
   onSave(v){const was=b?.status;if(v.status==='Finished'&&was!=='Finished') v.finished=today();if(b) Object.assign(b,v);else state.books.push({id:uid(),...v})},onDelete:b?()=>{state.books=state.books.filter(x=>x.id!==b.id)}:null})}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled) return;const fn=ACT[el.dataset.act];if(fn){e.preventDefault();fn(el,e)}});
-document.addEventListener('input',e=>{const t=e.target;
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='fgAns'){const g=fieldGame;if(g&&g.phase==='run'&&t.value.trim()===String(g.q.ans)){g.score++;g.q=mathQ();t.value='';$('#fgQ').textContent=g.q.text;$('#fgScore').textContent='Score '+g.score}return}
   if(t.dataset.sleep){const s=curSleep();s[t.dataset.sleep]=t.value;if(!t.value) delete s[t.dataset.sleep];const du=sleepDur(s);$('#sdur').textContent=du!=null?fmtDur(du):'';const sw=$('#swarn');if(sw) sw.innerHTML='<small>'+sleepWarn(s)+'</small>';cleanSleep();saveSoon()}
   else if(t.dataset.ci){const c=cur();c[t.dataset.ci]=t.value;if(!t.value) delete c[t.dataset.ci];cleanDay(ciDate);saveSoon()}
   else if(t.dataset.goal!==undefined){plan()[+t.dataset.goal].t=t.value;touchDay();saveSoon()}
@@ -1901,7 +2161,8 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act2;
   if(a==='metric'){moodMetric=t.value;render()}else if(a==='range'){moodRange=+t.value;render()}else if(a==='import'&&t.files[0]){importJSON(t.files[0]);t.value=''}
   else if(a==='merge'&&t.files[0]){mergeJSON(t.files[0]);t.value=''}
   else if(a==='lag'){moodLag=+t.value;render()}
-  else if(a==='evhour'){state.eveningHour=+t.value;save();render()}});
+  else if(a==='evhour'){state.eveningHour=+t.value;save();render()}
+  else if(a==='kimN'){state.field.kim.n=+t.value;save()}else if(a==='kimT'){state.field.kim.t=+t.value;save()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden) closeModal()});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form!=='todo') return;e.preventDefault();const v=f.t.value.trim();if(!v) return;
   (state.todos||(state.todos=[])).push({id:uid(),t:v,d:today(),done:false,u:Date.now()});save();render();$('[data-form="todo"] input')?.focus()});
@@ -1911,10 +2172,10 @@ window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer
 /* ---------- render ---------- */
 const NAV=[['today','Today'],['insights','Insights'],['gym','Gym'],['review','Review'],['plan','Plan'],['data','Data']];
 const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['conversations','Conversations'],['work','Work'],['progress','Progress']],
-  plan:[['priorities','Heading'],['talk','Conversation'],['nothing','Nothing to say?'],['presence','Presence & mood'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
+  plan:[['priorities','Heading'],['field','Field file'],['talk','Conversation'],['nothing','Nothing to say?'],['presence','Presence & mood'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
 const ROUTES={today:()=>VIEWS.today(),gym:gymView,'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':progressView,
-  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/presence':presenceView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
-const ALIASES={dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
+  review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/field':fieldView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/presence':presenceView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
+const ALIASES={field:'plan/field',dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
 const resolveTab=h=>{h=ALIASES[h]||h;return ROUTES[h]?h:'today'};
 let tab=resolveTab(location.hash.slice(1));
 const NAV_ICON={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -1927,6 +2188,8 @@ function render(){
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===top));
   const sub=SUB[top]?`<div class="subnav">${SUB[top].map(([id,l])=>`<a href="#${top}/${id}" class="${tab===top+'/'+id?'on':''}">${l}</a>`).join('')}</div>`:'';
   $('#view').innerHTML=sub+ROUTES[tab]();drawLine();drawHeat();drawSleep();
+  if(fieldGame&&$('#fgClock')){if(!fieldTick) fieldTick=setInterval(fgTickFn,250);fgTickFn()}
+  if(fieldGame?.phase==='run') $('#fgAns')?.focus();else if(fieldGame?.phase==='recall') $('#fgRecall')?.focus();
   const p=$('#persist');if(p&&navigator.storage?.persisted) navigator.storage.persisted().then(ok=>p.textContent=ok?'Browser storage marked persistent.':'Browser storage not marked persistent, so the browser could evict it under storage pressure. Keep backups.');
 }
 window.addEventListener('hashchange',()=>{sleepOpen=false;tab=resolveTab(location.hash.slice(1));render();scrollTo(0,0)});

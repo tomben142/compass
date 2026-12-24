@@ -172,6 +172,26 @@ header{padding-top:env(safe-area-inset-top)}
 .hnote.warn{color:var(--warn);font-weight:600}
 .hcount{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 nav a svg{display:none}
+.seg2{display:flex;gap:2px;padding:3px;margin:0 0 14px;background:var(--surface-2);border-radius:10px;overflow-x:auto;scrollbar-width:none}
+.segb{flex:1 0 auto;white-space:nowrap;font:inherit;font-size:13.5px;padding:7px 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.segb.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.qlog{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
+.qlbtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:15px;font-weight:600;padding:11px 14px;background:none;border:0;color:var(--text);cursor:pointer;text-align:left}
+.qlbtn small{font-weight:400}
+.qlplus{flex:none;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1}
+.qlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;padding:0 12px 12px}
+.qlitem{display:flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left}
+.qlitem:hover,.qlitem:focus-visible{border-color:var(--accent)}
+.capgrid{display:grid;gap:10px}
+@media(min-width:820px){.capgrid{grid-template-columns:1fr 1fr;align-items:start}}
+details.capf{margin-top:0}
+details.capf>summary{display:flex;align-items:center;gap:10px;list-style:none}
+details.capf>summary::-webkit-details-marker{display:none}
+details.capf>summary::after{content:'›';color:var(--muted);font-size:18px;transition:transform .2s;margin-left:4px}
+details.capf[open]>summary::after{transform:rotate(90deg)}
+details.capf[open]>summary{border-radius:12px 12px 0 0;border-bottom-color:transparent}
+.capi{font-size:18px}
+.capbody{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 16px 14px}
 .kimgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .kimgrid div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
 .kimgrid span{display:block;font-size:28px;line-height:1.25}
@@ -954,16 +974,16 @@ function practiceCard(){
   :`<div class="row" style="margin-bottom:8px"><small class="muted">Draw a side quest:</small>${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}
   ${sug?`<p style="margin:0"><small><span class="muted">Confidence ladder:</span> ${esc(sug.text)}</small> <button class="link" data-act="logChallenge" data-id="${sug.id}">I did this</button></p>`:''}</div>`;
 }
-function quickLogCard(){
-  const b=(act,label)=>`<button class="btn small" data-act="${act}">${label}</button>`;
-  return `<div class="card"><h3>Quick log</h3><div class="row">${b('logConvo','💬 Conversation')}${b('quickName','👤 Name')}${b('addTopic','💡 Topic')}${b('logWork','🛠 Work')}${b('logTime','⏱ Time')}${b('logChallenge','🪜 Challenge')}${b('logWalk','🚶 Walk')}${b('addFilm','🎬 Film')}${b('addPlan','📅 Plan / adventure')}${b('drill','🗣 Practise an answer')}${b('openField','🕵 Field file')}</div></div>`;
-}
+const QL=[['logConvo','💬','Conversation'],['quickName','👤','Name'],['addTopic','💡','Topic or story'],['logWalk','🚶','Walk'],['logTime','⏱','Time'],['logWork','🛠','Work win'],['logChallenge','🪜','Challenge'],['drill','🗣','Practise an answer'],['addFilm','🎬','Film or TV'],['addPlan','📅','Plan or adventure'],['openField','🎯','Field test']];
+let qlOpen=false;
+function quickLogCard(){return `<div class="qlog"><button class="qlbtn" data-act="qlToggle" aria-expanded="${qlOpen}"><span class="qlplus" aria-hidden="true">${qlOpen?'×':'+'}</span>Quick log<span class="grow"></span><small class="muted">${qlOpen?'Close':'Conversation, name, walk, time…'}</small></button>
+  ${qlOpen?`<div class="qlgrid">${QL.map(([a,ic,l])=>`<button class="qlitem" data-act="ql" data-a="${a}"><span aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>`:''}</div>`}
 function convoGuideView(){
   const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
   const recs=[['Supercommunicators','Charles Duhigg','How good conversations work: matching, deep questions, looping. Start here.'],['How to Know a Person','David Brooks','Written by someone who was emotionally reserved himself. About seeing people and being seen.'],['The Like Switch','Jack Schafer & Marvin Karlins','Friend signals, the friendship formula, empathic statements. Practical and game-like.'],['Models','Mark Manson','Attraction through honesty and openness. The anti-pickup book.'],['The Charisma Myth','Olivia Fox Cabane','Charisma as presence, warmth and power: learnable, not innate.'],['Influence','Robert Cialdini','The seven principles behind why people say yes. Read it as a lens, not a bag of tricks.'],['Influence Without Authority','Allan Cohen & David Bradford','How to get things done at work without a title. Very relevant to a grad scheme.'],['Never Split the Difference','Chris Voss','Labelling and mirroring. Useful for negotiation and tense meetings.'],['How to Win Friends and Influence People','Dale Carnegie','Old but still right about interest in others.'],['Improv Wisdom','Patricia Ryan Madson','Spontaneity, saying yes, not over-preparing.']];
   const have=new Set(state.books.map(b=>b.title.toLowerCase()));
   return `<h2>Conversation guide</h2>
-  <div class="card"><p><b>Your pattern:</b> with people you know, you’re funny and at ease. With people you don’t (strangers, or a group you don’t know), you hold back, and in a 1:1 you ask a lot but give little back. The familiar-group version of you is the real one. The goal is getting to him sooner, by <b>giving more of yourself</b>, <b>joining in early</b>, and <b>asking about the why</b> instead of the what. Log conversations from the Today page; the stats are in Insights.</p></div>
+  <div class="card"><p><b>Your pattern:</b> with people you know, you’re funny and at ease. With people you don’t (strangers, or a group you don’t know), you hold back, and in a 1:1 you ask a lot but give little back. The familiar-group version of you is the real one. The goal is getting to him sooner, by <b>giving more of yourself</b>, <b>joining in early</b>, and <b>asking about the why</b> instead of the what. Log conversations from the Today page; the stats are in Insights › Progress › Conversations.</p></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><button class="btn small" data-act="focusPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">This week’s focus: ${esc(t.name)}</h3><button class="btn small" data-act="focusNext">›</button></div>
   <p class="muted" style="text-align:center"><small>Technique ${cv.focus%TECH.length+1} of ${TECH.length}. Move on weekly, or stay longer if it hasn’t clicked.</small></p>
   <p>${t.idea}</p><p><b>Practise:</b> ${t.practise}</p><p><b>Example:</b> ${t.example}</p><p><b>At work:</b> ${t.work}</p></div>
@@ -1008,7 +1028,7 @@ function convoGuideView(){
   <li><b>Say it back straight away:</b> "Nice to meet you, Sam." Most names are lost in the first five seconds because you’re thinking about what to say next.</li>
   <li><b>Use it once more</b> before the conversation ends.</li>
   <li><b>Link it to something:</b> Sam who sails, Priya from the pub quiz.</li>
-  <li><b>Log it:</b> put their name in the conversation’s “With” field, or add extra names in Plan › Confidence › People. Compass then quizzes you the next day, after 3 days, a week, three weeks and two months. That spacing is what makes names stick.</li>
+  <li><b>Log it:</b> put their name in the conversation’s “With” field, or add extra names in Plan › People › Confidence › People. Compass then quizzes you the next day, after 3 days, a week, three weeks and two months. That spacing is what makes names stick.</li>
   <li><b>If you’ve forgotten, ask:</b> "Remind me of your name?" It’s far better than avoiding them.</li></ol></div>
   <div class="card" style="margin-top:14px"><h3>All techniques</h3>${TECH.map((x,i)=>`<details><summary style="color:var(--text)">${i+1}. ${esc(x.name)}</summary><p style="margin-top:6px">${x.idea}</p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p><button class="link" data-act="setFocus" data-i="${i}">Make this week’s focus</button></details>`).join('')}</div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Reading</h3><ul class="list">${recs.map(([ti,au,why])=>`<li class="row"><span class="grow"><b>${esc(ti)}</b> <span class="muted">· ${esc(au)}</span><br><small>${esc(why)}</small></span>${have.has(ti.toLowerCase())?'<span class="pill">on list</span>':`<button class="btn small" data-act="addRec" data-t="${esc(ti)}" data-a="${esc(au)}">+ List</button>`}</li>`).join('')}</ul>
@@ -1404,7 +1424,7 @@ const FIELD=[
    {id:'d-improv',name:'Improv class',freq:1,how:'Beginners’ improv trains thinking on your feet when you don’t know what comes next, with people who are all equally exposed. Most courses are 6–8 weekly sessions.',where:'A local improv school or theatre (search “improv beginners course” + your town)'},
    {id:'d-sparcomp',name:'Calm sparring',how:'Once you’ve started a martial art: in each round, focus on slow breathing out and loose shoulders rather than winning. Composure under physical pressure carries over to everything else.',where:'Your martial arts gym'}],
   tests:[
-   {id:'t-talk3',name:'Unscripted 3-minute talk',u:'score',how:'Pick a random topic (Talk bank or “Nothing to say?”), start a phone recording with no prep, talk for 3 minutes. On playback rate composure 1–5: steady pace, few fillers, kept the thread, recovered from stumbles.'},
+   {id:'t-talk3',name:'Unscripted 3-minute talk',u:'score',how:'Pick a random topic (Talk bank, or People › Things to say), start a phone recording with no prep, talk for 3 minutes. On playback rate composure 1–5: steady pace, few fillers, kept the thread, recovered from stumbles.'},
    {id:'t-fillers',name:'Filler words in that talk',u:'numlow',how:'Count every “um”, “er”, “like” and “you know” in the same 3-minute recording. Fewer is better.'},
    {id:'t-cold',name:'Full-cold shower, held calmly',u:'secs',how:'Seconds on full cold while keeping your breathing slow and controlled. Stop when the breathing goes ragged; that’s the score. Skip it if you have a heart condition.'}]},
  {id:'physical',icon:'🏃',name:'Physical capability',why:'Fitness is the base for everything under pressure: fitter people stay clearer-headed when their heart rate goes up.',
@@ -1482,7 +1502,7 @@ const FIELD=[
   drills:[
    {id:'d-host',name:'Host something',how:'Once a month: poker & cocktails, a dinner, a film night. Hosting makes you the person with the plan.',where:'Home'},
    {id:'d-cocktail',name:'Learn a cocktail',how:'One new classic a fortnight until you can make five from memory: Old Fashioned, Negroni, Martini, Daiquiri, Margarita.',where:'Home'},
-   {id:'d-ladder',name:'Confidence ladder challenge',freq:1,how:'One challenge from your current level (Plan › Confidence).',where:'Anywhere'},
+   {id:'d-ladder',name:'Confidence ladder challenge',freq:1,how:'One challenge from your current level (Plan › People › Confidence).',where:'Anywhere'},
    {id:'d-posture',name:'Posture',habit:'Posture: stretches & breathing',freq:5,how:'Your stretches and breathing. Posture is the first thing people read.',where:'Home or work'},
    {id:'d-style',name:'Style basics',how:'Barber every 4–6 weeks, clothes that fit (tailoring is cheap), one considered outfit for going out. Arc 1 starts this.',where:'Barber, a tailor for alterations'},
    {id:'d-dance',name:'Salsa class',how:'Social, physical and slightly exposing: composure, leading, and Spanish-adjacent. Beginner classes rarely need a partner.',where:'Local salsa nights (many have a beginners’ lesson first)'}],
@@ -1551,15 +1571,18 @@ function drillLi(d){const h=drillHabit(d);
   <div style="margin-top:4px">${h?`<small class="muted">${h.active?'✓ In your habits':'In your habits, paused'}</small>`:`<button class="link" data-act="fieldHabit" data-id="${d.id}">+ Track as a habit</button>`}${d.game?` · <button class="link" data-act="fgStart" data-g="${d.game}">▶ Play</button>`:''}</div></div>
   <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${d.id}" title="${fHid(d.id)?'Show again':'Hide: not for me'}" aria-label="${fHid(d.id)?'Show':'Hide'} ${esc(d.name)}">${fHid(d.id)?'Show':'×'}</button></div></li>`}
 const vis=x=>fieldShowHidden||!fHid(x.id);
-function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.length&&!D.length) return '';
-  return `<div class="card"><h3>${c.icon} ${esc(c.name)}</h3><p class="muted" style="margin-top:-4px"><small>${c.why}</small></p>
+function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.length&&!D.length) return '';const qs=quarterStart(today());
+  const tq=T.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
+  return `<details class="fold capf" data-fold="cap-${c.id}" ${fold['cap-'+c.id]?'open':''}><summary><span class="capi" aria-hidden="true">${c.icon}</span><b>${esc(c.name)}</b><span class="grow"></span><small class="muted">${tq}/${T.length} tested</small></summary>
+  <div class="capbody"><p class="muted" style="margin-top:0"><small>${c.why}</small></p>
   ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
-  ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div>`}
+  ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div></details>`}
 function coursesCard(){const C=state.field.courses||{},L=FIELD_COURSES.filter(vis);
-  return `<div class="card"><h3>🎓 Courses &amp; one-offs</h3><p class="muted" style="margin-top:-4px"><small>Mark what you’re considering, booked or done. “→ Adventures” puts it on your Interests list so you can give it a date.</small></p>
+  const nb=L.filter(c=>C[c.id]?.s==='Booked').length,nd=L.filter(c=>C[c.id]?.s==='Done').length;
+  return `<details class="fold capf" data-fold="cap-courses" ${fold['cap-courses']?'open':''}><summary><span class="capi" aria-hidden="true">🎓</span><b>Courses &amp; one-offs</b><span class="grow"></span><small class="muted">${nb} booked · ${nd} done</small></summary><div class="capbody"><p class="muted" style="margin-top:0"><small>Mark what you’re considering, booked or done. “→ Adventures” puts it on your Interests list so you can give it a date.</small></p>
   <ul class="list">${L.map(c=>{const s=C[c.id]?.s||'';return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b> <span class="pill">${c.cap}</span><br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>
     <div class="chips" style="margin:6px 0 0">${['Idea','Booked','Done'].map(x=>`<button class="chip ${s===x?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${x}" aria-pressed="${s===x}">${x}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button></div></div>
-    <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div>`}
+    <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div></details>`}
 function mathQ(){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),k=r(0,4);
   if(k===0){const a=r(12,99),b=r(12,99);return {text:a+' + '+b,ans:a+b}}
   if(k===1){const a=r(40,150),b=r(11,a-5);return {text:a+' − '+b,ans:a-b}}
@@ -1603,14 +1626,20 @@ function fieldView(){const F=state.field,qs=quarterStart(today());
   const tests=FIELD.flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
   const pbs=fieldPBs(qs);
   const nHidden=Object.values(F.hidden||{}).filter(Boolean).length,cDone=Object.values(F.courses||{}).filter(c=>c&&c.s==='Done').length;
-  return `<h2>Field file</h2>${fieldGame?gameCard():''}
+  return `<h2>Training</h2>${fieldGame?gameCard():''}
   <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>courses done</span></div></div>
   ${bar(tests.length?doneQ/tests.length*100:0)}
-  <p style="margin:10px 0 6px"><small><b>How it works:</b> drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct works well) and watch the numbers move. Hide anything that isn’t for you with ×.</small></p>
+  <p style="margin:10px 0 8px"><small>Drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct) and watch the numbers move. Hide anything that isn’t for you with ×.</small></p>
   <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">▶ Kim’s game</button><label class="row" style="gap:4px"><small class="muted">objects</small><select data-act2="kimN" style="width:auto;padding:3px 6px">${[12,16,20,24].map(n=>`<option ${n===F.kim.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="row" style="gap:4px"><small class="muted">seconds</small><select data-act2="kimT" style="width:auto;padding:3px 6px">${[90,60,45,30].map(n=>`<option ${n===F.kim.t?'selected':''}>${n}</option>`).join('')}</select></label>
   <button class="btn small primary" data-act="fgStart" data-g="maths">▶ Maths sprint</button><span class="grow"></span>${nHidden?`<button class="link" data-act="fieldShowHidden">${fieldShowHidden?'Hide the hidden ones':'Show hidden ('+nHidden+')'}</button>`:''}</div></div>
-  <div class="grid g2">${FIELD.map(capCard).join('')}${coursesCard()}</div>`}
+  <div class="capgrid">${FIELD.map(capCard).join('')}${coursesCard()}</div>`}
 
+/* ---------- in-page sections ---------- */
+const SECTIONS={people:[['talk','Conversation',()=>convoGuideView()],['nothing','Things to say',()=>nothingView()],['presence','Presence',()=>presenceView()],['confidence','Confidence',()=>VIEWS.confidence()]],
+  progress:[['overview','Consistency',()=>progressView()],['convo','Conversations',()=>convoStatsView()],['worklog','Work log',()=>workStatsView()]]};
+const secSel={people:'talk',progress:'overview'};
+function sectionView(key,title){const L=SECTIONS[key],cur=L.find(x=>x[0]===secSel[key])||L[0];
+  return `<h2>${title}</h2><div class="seg2" role="tablist" aria-label="${title} sections">${L.map(([id,l])=>`<button class="segb ${id===cur[0]?'on':''}" role="tab" aria-selected="${id===cur[0]}" data-act="secSel" data-k="${key}" data-v="${id}">${l}</button>`).join('')}</div>${cur[2]().replace(/^\s*<h2>[\s\S]*?<\/h2>/,'')}`}
 /* ---------- speaking practice ---------- */
 const SPEAK=[['PREP minute','Pick a work topic and explain it in 60 seconds: Point, Reason, Example, Point. Record it.'],
  ['Pauses, not fillers','Talk for 2 minutes about your day. Replace every “um” with a silent pause. Count them on playback.'],
@@ -1680,11 +1709,11 @@ VIEWS.today=()=>{
   const up=state.identity.adventures.filter(a=>a.status!=='Done'&&a.date&&a.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
   const obs=observations(addDays(t,-60));const mode=todayMode();
   const side=sideCards(up,reading,obs);
-  return `  ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
+  return `  ${mode!=='morning'?quickLogCard():''}${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
   ${mode==='morning'?morningView():mode==='day'?`<div class="grid g32"><div class="grid">${loopCard(false)}${threeCard(false)}${habitsCard()}${sleepSlot()}${todoCard()}</div>
-  <div class="grid">${quickLogCard()}${timeCard()}${WALK_MINI}</div></div>${folds(side)}`
+  <div class="grid">${timeCard()}${WALK_MINI}</div></div>${folds(side)}`
   :`<div class="grid g32"><div class="grid">${ciDate===t?loopCard(true)+threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${sleepSlot()}</div>
-  <div class="grid">${habitsCard()}${todoCard()}${quickLogCard()}${timeCard()}${WALK_MINI}</div></div>${folds(side)}`}`;
+  <div class="grid">${habitsCard()}${todoCard()}${timeCard()}${WALK_MINI}</div></div>${folds(side)}`}`;
 };
 
 let moodMetric='mood',moodRange=30,moodLag=0;
@@ -2000,6 +2029,9 @@ const ACT={
     if(!state.sleep[t]&&!m.dataset.warned){m.dataset.warned=1;m.innerHTML='<small>Log last night first, even just the quality score. (Tap Start again to go without.)</small>';return}
     dayRec().started=true;planEditing=false;touchDay();save();render();scrollTo(0,0)},
   cancelPlan(){planEditing=false;render()},
+  secSel(el){secSel[el.dataset.k]=el.dataset.v;render();scrollTo(0,0)},
+  qlToggle(){qlOpen=!qlOpen;render()},
+  ql(el){qlOpen=false;render();ACT[el.dataset.a](el)},
   openField(){location.hash='#plan/field'},
   fgStart(el){const k=el.dataset.g;clearInterval(fieldTick);fieldTick=null;
     if(k==='kim'){const n=state.field.kim.n,t=state.field.kim.t,idx=[...KIM.keys()].sort(()=>Math.random()-.5).slice(0,n);fieldGame={kind:'kim',phase:'study',items:idx,n,t,end:Date.now()+t*1000}}
@@ -2178,12 +2210,14 @@ window.addEventListener('beforeunload',()=>{if(saveTimer){clearTimeout(saveTimer
 
 /* ---------- render ---------- */
 const NAV=[['today','Today'],['insights','Insights'],['gym','Gym'],['review','Review'],['plan','Plan'],['data','Data']];
-const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['conversations','Conversations'],['work','Work'],['progress','Progress']],
-  plan:[['priorities','Heading'],['field','Field file'],['talk','Conversation'],['nothing','Nothing to say?'],['presence','Presence & mood'],['confidence','Confidence'],['work','Work'],['interests','Interests & reading']]};
-const ROUTES={today:()=>VIEWS.today(),gym:gymView,'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':progressView,
+const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['progress','Progress']],
+  plan:[['priorities','Direction'],['field','Training'],['people','People'],['work','Work'],['interests','Interests']]};
+const ROUTES={today:()=>VIEWS.today(),gym:gymView,'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':()=>sectionView('progress','Progress'),'plan/people':()=>sectionView('people','People'),
   review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/field':fieldView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/presence':presenceView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
 const ALIASES={field:'plan/field',dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
-const resolveTab=h=>{h=ALIASES[h]||h;return ROUTES[h]?h:'today'};
+const MOVED={'plan/talk':['plan/people','people','talk'],'plan/nothing':['plan/people','people','nothing'],'plan/presence':['plan/people','people','presence'],'plan/confidence':['plan/people','people','confidence'],
+  'insights/conversations':['insights/progress','progress','convo'],'insights/work':['insights/progress','progress','worklog']};
+const resolveTab=h=>{h=ALIASES[h]||h;const m=MOVED[h];if(m){secSel[m[1]]=m[2];h=m[0]}return ROUTES[h]?h:'today'};
 let tab=resolveTab(location.hash.slice(1));
 const NAV_ICON={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   insights:'<path d="M5 19v-7M11 19V5M17 19v-10M3 21h18"/>',gym:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',

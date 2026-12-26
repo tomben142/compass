@@ -440,8 +440,7 @@ function migrate(s){
     want.forEach((t,k)=>{const b=s.books.find(x=>x.title.toLowerCase()===t);if(b){b.priority=k+1;b.u=now}});
     rest.forEach((b,k)=>{b.priority=want.length+k+1;b.u=now});
     s.version=20}
-  if(s.version<21){const ids=new Set(s.factorDefs.map(f=>f.id)),add=F('Food & gut',[['gut','Stomach trouble'],['bloat','Bloated or uncomfortable'],['bread','Lots of bread or cereal'],['oilyfish','Oily fish'],['shake','Protein shake'],['latemeal','Big meal late'],['dairy','Lots of dairy'],['veg','Plenty of fruit & veg']]).filter(f=>!ids.has(f.id));
-    const pi=s.factorDefs.findIndex(f=>f.group==='Private');if(pi<0) s.factorDefs.push(...add);else s.factorDefs.splice(pi,0,...add);
+  if(s.version<21){
     s.field=s.field||{log:[],hidden:{},courses:{},kim:{n:16,t:60}};const now=Date.now();
     ['c-music','c-chess','c-poker'].forEach(id=>{if(!s.field.courses[id]?.s) s.field.courses[id]={...(s.field.courses[id]||{}),s:'Done',u:now}});
     s.version=21}
@@ -1426,10 +1425,11 @@ function weekTimeLine(ws){const rows=timeRows(ws).filter(r=>r.m||r.c.target);if(
 const FU={time:{f:v=>{v=Math.round(v);const h=Math.floor(v/3600),m=Math.floor(v%3600/60),s=v%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')},b:-1,ph:'mm:ss, e.g. 27:40'},
   secs:{f:v=>v+' s',b:1,ph:'seconds'},num:{f:v=>String(v),b:1,ph:'number'},numlow:{f:v=>String(v),b:-1,ph:'number'},
   kg:{f:v=>(Math.round(v*2)/2)+' kg',b:1,ph:'kg'},pct:{f:v=>Math.round(v)+'%',b:1,ph:'%'},score:{f:v=>v+'/5',b:1,ph:''},
-  bpm:{f:v=>v+' bpm',b:-1,ph:'beats per minute'},wpm:{f:v=>v+' wpm',b:1,ph:'words per minute'},mins:{f:v=>v+' min',b:1,ph:'minutes'}};
+  bpm:{f:v=>v+' bpm',b:-1,ph:'beats per minute'},avg:{f:v=>(+v).toFixed(1)+'/5',b:1,ph:''},minslow:{f:v=>v+' min',b:-1,ph:'minutes'},hrs:{f:v=>v+' h',b:1,ph:'hours'},brier:{f:v=>(+v).toFixed(2),b:-1,ph:'e.g. 0.18'},wpm:{f:v=>v+' wpm',b:1,ph:'words per minute'},mins:{f:v=>v+' min',b:1,ph:'minutes'}};
 function e1rmSeries(re){const l=(state.lifts||[]).find(x=>re.test(x.name));if(!l) return [];const by={};
   (state.gymLog||[]).filter(e=>e.lift===l.id&&e.w&&e.reps).forEach(e=>{const v=Math.round(e.w*(1+e.reps/30)*2)/2;if(!by[e.d]||v>by[e.d]) by[e.d]=v});
   return Object.keys(by).sort().map(d=>({d,v:by[d]}))}
+function monthAvg(metric){const out=[];let m=today().slice(0,7)+'-01';for(let i=0;i<6;i++){const v=avgBetween(m,addDays(plusMonths(m,1),-1),metric);if(v!=null) out.unshift({d:m,v:Math.round(v*10)/10});m=plusMonths(m,-1)}return out}
 function qSeries(count){const out=[];let q=quarterStart(today());for(let i=0;i<4;i++){const qe=addDays(plusMonths(q,3),-1);out.unshift({d:q,v:count(q,qe)});q=plusMonths(q,-3)}return out.filter((x,i)=>x.v||i===out.length-1)}
 const FIELD=[
  {id:'composure',icon:'🧊',name:'Composure under pressure',why:'Calm is trained, not born. Repeated, controlled doses of stress (stress inoculation) make the next one feel smaller. Exposure beats reading here.',
@@ -1465,6 +1465,15 @@ const FIELD=[
    {id:'t-rhr',name:'Resting heart rate',u:'bpm',how:'On waking, before getting up: count your pulse for 60 seconds (or use a watch). Take the average of three mornings.'},
    {id:'t-bench',name:'Bench press (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30). No max-out needed.',auto:()=>e1rmSeries(/bench/i)},
    {id:'t-squat',name:'Squat (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30).',auto:()=>e1rmSeries(/squat/i)}]},
+ {id:'fuel',icon:'🍳',name:'Fuel & recovery',why:'Steady energy comes mostly from regular meals, enough sleep and a varied diet. One huge meal and a couple of small ones is a classic cause of bloating and energy swings.',
+  drills:[
+   {id:'d-meals',name:'4–5 regular meals',freq:5,how:'Breakfast, lunch, dinner and one or two planned snacks, roughly every 3–4 hours, instead of one huge meal. Calorie-dense extras (peanut butter, nuts, whole milk or yoghurt, olive oil) get you to a surplus without more bread.',where:'Plan the snacks the night before'},
+   {id:'d-fish',name:'Oily fish twice a week',freq:2,how:'Tinned is cheap and counts: mackerel or sardines on toast with lemon; sardine or mackerel pasta with tomatoes, garlic and chilli; salmon fishcakes from tinned salmon and mash; smoked mackerel pâté (mackerel, cream cheese, lemon); mackerel with rice, soy sauce and greens. Tinned tuna doesn’t count as oily.',where:'Home'},
+   {id:'d-vitd',name:'Vitamin D (Oct–Mar)',freq:7,how:'10 micrograms a day through autumn and winter, as the NHS advises for everyone in the UK.',where:'With breakfast'},
+   {id:'d-batch',name:'Batch cook',freq:1,how:'One session a week: a big pot (chilli, curry, ragu, dal) portioned into boxes. Makes regular meals cheap and easy, and stops the one-big-meal pattern.',where:'Sunday'},
+   {id:'d-variety',name:'Variety',how:'Aim for around 30 different plants a week across veg, fruit, beans, nuts, seeds, grains and herbs. A rough count once a week is enough. Variety does more for your gut than any single “superfood”.',where:'Shopping list'}],
+  tests:[
+   {id:'t-energy',name:'Average energy (check-ins)',u:'avg',how:'Your monthly average energy score from the evening check-in, calculated automatically. The number to watch as you change meals.',auto:()=>monthAvg('energy')}]},
  {id:'combat',icon:'🥋',name:'Combat & self-defence',why:'Martial arts are controlled pressure with immediate feedback. They build composure, fitness and a calm confidence that shows in how you carry yourself.',
   drills:[
    {id:'d-class',name:'Martial arts class',freq:2,how:'BJJ or kickboxing (Arc 1: two trial classes, then join one). Turn up consistently and ask questions.',where:'A local gym or club'},
@@ -1502,6 +1511,15 @@ const FIELD=[
    {id:'t-explain',name:'Explain your work to a stranger',u:'score',how:'In 60 seconds, to someone outside your field. Rate 1–5: did they get it, ask a good follow-up, stay interested?'},
    {id:'t-spanish',name:'Spanish conversation length',u:'mins',how:'Minutes of real conversation before you have to switch to English.'},
    {id:'t-speeches',name:'Speeches given',u:'num',how:'Running total of prepared speeches or presentations given to a group.'}]},
+ {id:'emotion',icon:'💬',name:'Emotional range',why:'Being less reserved is a skill: noticing what you feel, naming it, and letting people see some of it. Naming an emotion (“affect labelling”) also measurably takes the edge off it.',
+  drills:[
+   {id:'d-name',name:'Name it precisely',freq:5,how:'A few times a day, put a specific word to what you feel: not “fine” or “stressed” but frustrated, flat, restless, proud, nervous, content. A bigger vocabulary means finer control.',where:'Anywhere; the evening check-in is a natural moment'},
+   {id:'d-share',name:'Share one real thing',freq:3,how:'Tell someone how something actually felt, not just what happened: “I was nervous about it, but it went well.” Small and ordinary is the point.',where:'Friends, family, colleagues you trust'},
+   {id:'d-close',name:'Go one level deeper',freq:1,how:'Once a week, with someone close, share something you’d normally keep back: a worry, a hope, something you’re proud of.',where:'1:1 with a friend or family member'},
+   {id:'d-reply',name:'Answer “how are you?” honestly',how:'Give a real answer plus one detail: “Bit tired, to be honest. Busy week, but I’m looking forward to Saturday.”',where:'Everyday conversations'}],
+  tests:[
+   {id:'t-opened',name:'Days you opened up (check-ins)',u:'num',how:'Days per quarter tagged “Opened up / expressed myself” in the evening check-in, counted automatically.',auto:()=>qSeries((a,b)=>Object.keys(state.checkins).filter(d=>d>=a&&d<=b&&(state.checkins[d].factors||[]).includes('opened')).length)},
+   {id:'t-express',name:'Ease expressing feelings',u:'score',how:'Rate 1–5: 1 I keep almost everything in · 3 I share with a couple of people when asked · 5 I share naturally and appropriately with most people.'}]},
  {id:'mind',icon:'🧠',name:'Knowledge & analysis',why:'Thinking clearly and quickly under time pressure, and knowing your material cold, is what competence looks like from the outside.',
   drills:[
    {id:'d-cards',name:'Flashcards',habit:'Flashcards (Anki)',freq:5,how:'Clear what’s due in Anki each day.',where:'Phone'},
@@ -1517,6 +1535,26 @@ const FIELD=[
    {id:'t-books',name:'Books finished this quarter',u:'num',how:'Counted automatically from your reading list.',auto:()=>qSeries((a,b)=>state.books.filter(x=>x.status==='Finished'&&x.finished&&x.finished>=a&&x.finished<=b).length)},
    {id:'t-piano',name:'Piano pieces you can play from memory',u:'num',how:'Pieces you could sit down and play for friends without the music.'},
    {id:'t-chess',name:'Puzzle rating',u:'num',how:'Optional: needs a free Lichess account. Log your puzzle rating once a quarter.'}]},
+ {id:'decide',icon:'🎯',name:'Decisions under uncertainty',why:'Good risk people think in probabilities, check their calibration and learn from outcomes without being fooled by luck. It links your poker, your risk course and how you make life decisions.',
+  drills:[
+   {id:'d-predict',name:'Calibration predictions',freq:1,how:'Each week, write 3–5 predictions with a confidence: “70%: the project slips past March”, “90%: I finish the book this month”. Score them at month end. You’re calibrated when your 70% predictions come true about 70% of the time.',where:'Notes app'},
+   {id:'d-premortem',name:'Pre-mortem',how:'Before a decision or project: “It’s six months later and this failed. Why?” List the reasons, then fix the top two now. The same idea as the tabletop exercise.',where:'Work and personal decisions'},
+   {id:'d-djournal',name:'Decision journal',how:'For bigger decisions: what you decided, why, what you expect, how confident you are. Review it later to separate bad decisions from bad luck.',where:'Notes app'},
+   {id:'d-base',name:'Start from the base rate',how:'Before judging anything, ask how often this usually happens: how long similar projects take, how often similar applications succeed. Then adjust for the specifics.',where:'Anywhere'},
+   {id:'d-handreview',name:'Poker hand review',how:'After a game, review two key hands: was the decision good given what you knew, regardless of the result?',where:'After home games'}],
+  tests:[
+   {id:'t-brier',name:'Calibration (Brier score)',u:'brier',how:'For each prediction: (confidence − outcome)², where outcome is 1 if it happened, 0 if not, and confidence is a decimal (0.7). Average them. 0.25 is guessing; under 0.2 is good; lower is better.'},
+   {id:'t-hit70',name:'70%-confident predictions that came true',u:'pct',how:'Of the predictions you made at 70%, what percentage happened? Closer to 70% is better calibrated.'}]},
+ {id:'focus',icon:'📵',name:'Focus & attention',why:'Constant cheap stimulation makes everything else feel flat. Protecting attention is what makes deep work, reading and being present with people possible.',
+  drills:[
+   {id:'d-firsthour',name:'Phone-free first hour',freq:5,how:'Phone charges outside the bedroom and stays off until after your first session or breakfast.',where:'Home'},
+   {id:'d-forest',name:'Focus sessions (Forest)',freq:5,how:'One or more timed sessions a day with the phone locked. Log the minutes with ⏱ Time.',where:'Desk, café or library'},
+   {id:'d-limits',name:'App limits',how:'Daily limits on social media and other time-sink apps (Digital Wellbeing on Android), and remove the worst ones from your home screen.',where:'Phone settings'},
+   {id:'d-boredom',name:'Let yourself be bored',freq:3,how:'Queues, walks and waiting rooms without the phone. Boredom is where ideas and calm come from, and it lowers your baseline need for stimulation.',where:'Everyday gaps'},
+   {id:'d-offline',name:'One offline evening a week',freq:1,how:'No phone or screens after dinner: read, cook, play the piano, see people.',where:'Home'}],
+  tests:[
+   {id:'t-screen',name:'Average daily screen time',u:'minslow',how:'From Digital Wellbeing (Android) or Screen Time (iPhone): the daily average for the last week, in minutes.'},
+   {id:'t-deep',name:'Focused hours in a week',u:'hrs',how:'Total Forest or focus-session hours in your best recent week.'}]},
  {id:'social',icon:'🍸',name:'Social craft & presence',why:'Hosting well, dressing well, dancing and being at ease with people is the visible part of competence, and it’s all learnable.',
   drills:[
    {id:'d-host',name:'Host something',how:'Once a month: poker & cocktails, a dinner, a film night. Hosting makes you the person with the plan.',where:'Home'},
@@ -1531,6 +1569,16 @@ const FIELD=[
    {id:'t-dance',name:'Dance-floor ease',u:'score',how:'1 avoid it · 2 sway at the edge · 3 basic steps, can dance with a partner · 4 lead a few moves confidently · 5 enjoy it and get others up.'},
    {id:'t-cocktails',name:'Cocktails you can make from memory',u:'num',how:'Count the ones you could make for a guest without looking anything up.'},
    {id:'t-challenges',name:'Confidence challenges this quarter',u:'num',how:'Counted automatically from your Confidence log.',auto:()=>qSeries((a,b)=>(state.challengeLog||[]).filter(x=>x.date>=a&&x.date<=b).length)}]},
+ {id:'lead',icon:'🧑‍✈️',name:'Leadership',why:'A lead role needs more than technical skill: running a room, giving and asking for feedback, and owning outcomes. All of it can be practised before you have the title.',
+  drills:[
+   {id:'d-runmeet',name:'Run a meeting well',how:'Agenda sent beforehand, a clear purpose, a timekeeper, and actions with owners sent within the hour.',where:'Work: volunteer for one a month'},
+   {id:'d-feedback',name:'Give useful feedback',freq:1,how:'Situation → behaviour → impact: “In Tuesday’s meeting, when you summarised the options, it helped us decide quickly.” Positive feedback counts and builds trust for the harder kind.',where:'Work, sport, anywhere'},
+   {id:'d-askfb',name:'Ask for feedback',how:'Once a month, ask one specific question: “What’s one thing I could do to make my updates more useful?”',where:'Manager, peers'},
+   {id:'d-mentor',name:'Help someone newer',how:'Offer to help a newer graduate or intern: explain how something works, review their work, introduce them to someone.',where:'Work'},
+   {id:'d-own',name:'Own it out loud',how:'When something you’re responsible for goes wrong, say so first and bring the fix. Extreme ownership is rare and noticed.',where:'Work'}],
+  tests:[
+   {id:'t-led',name:'Meetings or sessions you led',u:'num',how:'Running total: meetings you chaired, sessions you ran, exercises you facilitated (the tabletop counts).'},
+   {id:'t-fbasked',name:'Feedback asked for this quarter',u:'num',how:'Specific requests for feedback made this quarter.'}]},
  {id:'practical',icon:'🧭',name:'Practical skills',why:'Being the person who knows what to do (first aid, navigation, driving, cooking) is real-world competence. Most of it comes from one-off courses: see the list below.',
   drills:[
    {id:'d-nav',name:'Navigate without the phone',how:'Once a month, do a walk using an OS map and compass only (OS Maps app has the free OS map key; their website has free “how to read a map” guides). Keep the phone for emergencies.',where:'Countryside walks'},
@@ -1541,6 +1589,19 @@ const FIELD=[
    {id:'t-wpm',name:'Typing speed',u:'wpm',how:'monkeytype.com, 60-second test, English 200 words. Log your words per minute.'},
    {id:'t-dishes',name:'Dishes you can cook for guests',u:'num',how:'Without a recipe, to a standard you’d serve.'},
    {id:'t-navwalks',name:'Phone-free navigation walks',u:'num',how:'Running total.'}]}];
+const FIELD_READ={
+ composure:[['Choke','Sian Beilock','Why people freeze under pressure and how to train against it.'],['Endure','Alex Hutchinson','Where physical and mental limits really are: endurance, effort and the brain.']],
+ physical:[['Endure','Alex Hutchinson','The science of pushing further without breaking.']],
+ fuel:[['Ultra-Processed People','Chris van Tulleken','What cheap processed food does to appetite and energy, and how to eat well on a budget.']],
+ combat:[['Jiu-Jitsu University','Saulo Ribeiro','Once you’ve started BJJ: the classic guide, organised belt by belt.']],
+ observe:[['Moonwalking with Einstein','Joshua Foer','A journalist trains for the memory championships: memory palaces explained by doing.']],
+ comms:[['Storyworthy','Matthew Dicks','How to find and tell short personal stories well. Made for your story bank.'],['Writing for Busy Readers','Todd Rogers & Jessica Lasky-Fink','Evidence-based rules for emails and updates people actually read.']],
+ emotion:[['Permission to Feel','Marc Brackett','Naming and handling emotions, from Yale’s Center for Emotional Intelligence.'],['Emotional Agility','Susan David','Getting unstuck from thoughts and feelings rather than suppressing them.']],
+ mind:[['Make It Stick','Brown, Roediger & McDaniel','The science of learning: retrieval, spacing and interleaving. Explains why Anki works.'],['How the World Really Works','Vaclav Smil','Energy, materials and food in numbers: excellent background for energy risk.']],
+ decide:[['Thinking in Bets','Annie Duke','A professional poker player on deciding under uncertainty. The natural fit for you.'],['Superforecasting','Philip Tetlock & Dan Gardner','What makes some people far better at prediction, and how to train it.'],['The Scout Mindset','Julia Galef','Seeing things as they are rather than as you’d like them to be.']],
+ focus:[['Digital Minimalism','Cal Newport','A 30-day reset of your phone and apps, then adding back only what earns its place.'],['Deep Work','Cal Newport','Why focused work is rare and valuable, and how to build your days around it.']],
+ social:[['Never Split the Difference','Chris Voss','An FBI hostage negotiator’s techniques for everyday negotiation and conversations under pressure.']],
+ lead:[['The Making of a Manager','Julie Zhuo','A clear, practical guide to leading a team for the first time.'],['Turn the Ship Around!','L. David Marquet','A submarine captain’s approach to giving people ownership.'],['Extreme Ownership','Jocko Willink & Leif Babin','Owning outcomes and leading up and down, from Navy SEAL officers.']]};
 const FIELD_TESTS=Object.fromEntries(FIELD.flatMap(c=>c.tests.map(t=>[t.id,{...t,cap:c.id}])));
 const KIM=[['🔑','key'],['⌚','watch|wristwatch'],['🕶️','sunglasses|shades'],['📎','paperclip|clip|paper clip'],['✏️','pencil'],['🖊️','pen'],['📱','phone|mobile|smartphone'],['💡','lightbulb|bulb|light bulb'],['🔋','battery'],['🧲','magnet'],['🪙','coin'],['💳','bank card|credit card|card'],['🔦','torch|flashlight'],['🧭','compass'],['📷','camera'],['🎧','headphones'],['⏰','alarm clock|clock|alarm'],['🔒','padlock|lock'],['✂️','scissors'],['📏','ruler'],['🔨','hammer'],['🪛','screwdriver'],['🔧','spanner|wrench'],['🕯️','candle'],['🧸','teddy bear|teddy|bear'],['🎲','dice|die'],['♟️','chess piece|pawn|chess'],['🍎','apple'],['🍋','lemon'],['🍌','banana'],['🥕','carrot'],['🧀','cheese'],['🥚','egg'],['☕','coffee|mug|cup'],['🍷','wine glass|wine|glass'],['🥄','spoon'],['🧤','gloves|glove'],['🧣','scarf'],['🎩','top hat|hat'],['💍','ring'],['👞','shoe|shoes'],['🧦','socks|sock'],['🎈','balloon'],['📚','books|book'],['✉️','envelope|letter'],['🗺️','map'],['💊','pill|tablet|capsule'],['🩹','plaster|bandage'],['🪥','toothbrush'],['🧽','sponge'],['🪣','bucket'],['⚽','football|ball'],['🎸','guitar'],['🔔','bell'],['📌','pin|drawing pin|pushpin'],['🪞','mirror'],['🪴','plant|pot plant'],['🌂','umbrella'],['⚓','anchor'],['🧯','fire extinguisher|extinguisher']];
 let fieldShowHidden=false,fieldGame=null,fieldTick=null;
@@ -1578,7 +1639,8 @@ function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.len
   return `<details class="fold capf" data-fold="cap-${c.id}" ${fold['cap-'+c.id]?'open':''}><summary><span class="capi" aria-hidden="true">${c.icon}</span><b>${esc(c.name)}</b><span class="grow"></span><small class="muted">${tq}/${T.length} tested</small></summary>
   <div class="capbody"><p class="muted" style="margin-top:0"><small>${c.why}</small></p>
   ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
-  ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div></details>`}
+  ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}
+  ${(FIELD_READ[c.id]||[]).length?`<details data-fold="fr-${c.id}" ${fold['fr-'+c.id]?'open':''}><summary>Further reading (${FIELD_READ[c.id].length})</summary><ul class="list">${FIELD_READ[c.id].map(([t,a,w])=>{const b=state.books.find(x=>x.title.toLowerCase()===t.toLowerCase());return `<li><b>${esc(t)}</b> <small class="muted">· ${esc(a)}</small><br><small>${w}</small><br>${b?`<small class="muted">✓ On your reading list${b.status==='Finished'?' (finished)':''}</small>`:`<button class="link" data-act="fieldBook" data-t="${esc(t)}" data-a="${esc(a)}" data-c="${esc(c.name)}">+ Add to reading list</button>`}</li>`}).join('')}</ul></details>`:''}</div></details>`}
 const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
 const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
 const SKILL_TARGET_PH={'c-music':'e.g. 3 pieces from memory to play for friends; learn one new piece a quarter','c-chess':'e.g. Lichess rapid rating 1600, or a season in a club league','c-poker':'e.g. host a monthly game and track results over 20 sessions','c-dance-basic':'e.g. 8 moves I can switch between, by the next wedding','c-dele':'e.g. pass DELE A2 by the autumn'};
@@ -2104,6 +2166,8 @@ const ACT={
   skillTarget(el){const id=el.dataset.id,c=FIELD_COURSES.find(x=>x.id===id),C=state.field.courses;
     formModal({title:c.name+': next target',intro:'<p class="muted"><small>Specific and checkable, ideally with a rough date.</small></p>',values:{t:C[id]?.t||''},fields:[{k:'t',label:'Next target',ph:SKILL_TARGET_PH[id]||'e.g. what “better” looks like, and by when'}],
       onSave(v){C[id]={...(C[id]||{}),t:v.t,u:Date.now()}}})},
+  fieldBook(el){const t=el.dataset.t;if(state.books.some(b=>b.title.toLowerCase()===t.toLowerCase())) return;
+    const p=Math.max(0,...state.books.map(b=>b.priority||0))+1;state.books.push({id:uid(),title:t,author:el.dataset.a,category:el.dataset.c,status:'Planned',position:'',notes:'',recommend:'',priority:p,key:'',u:Date.now()});save();render();showToast('Added to the end of your reading list')},
   fieldAdv(el){const c=FIELD_COURSES.find(x=>x.id===el.dataset.id);if(!c) return;if(state.identity.adventures.some(a=>a.title.toLowerCase()===c.name.toLowerCase())){showToast('Already in Adventures');return}
     state.identity.adventures.push({id:uid(),title:c.name,type:'Club / class',status:'Idea',date:'',notes:c.where+' · '+c.len,u:Date.now()});save();showToast('Added to Adventures (Plan › Interests)')},
   saveGym(){const d=$('#gymD').value||today();let n=0;

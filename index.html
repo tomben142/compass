@@ -473,6 +473,28 @@ const READING_ORDER=[
  ['Influence','Robert Cialdini','Work'],['The Man Who Solved the Market','Gregory Zuckerman','Finance'],['The Charisma Myth','Olivia Fox Cabane','Communication'],
  ['The Lessons of History','Will & Ariel Durant','History'],['The Land Trap','Mike Bird','Economics'],['The Everything War','Dana Mattioli','Business / technology'],
  ['The Bank That Lived a Little','Philip Augar','Finance'],['The Innocents Abroad','Mark Twain','Travel']];
+const PRIO_DEFAULT=`Until the end of February
+1. Lock in the daily base
+- Morning: wake → coffee → breakfast → a focus session (Forest)
+- Active habits: walk & daylight, gym, meditation, wind down, reading, Anki, posture
+- 4–5 regular meals; vitamin D
+- Consistency, not more items. Don’t miss twice
+2. Social reps every week
+- Read Talk, then The Spy and the Traitor
+- One focus technique a week (Training › Conversation)
+- Log conversations and hit the weekly target; one side quest a week
+3. Arc 1 adventures
+- January: barber & clothes, martial arts trials, climbing
+- February: poker & cocktails night, speed dating, dry ski lesson
+- Book the January ones in the first week
+4. Training: two capabilities only
+- Social craft: party dancing, one move a week
+- Observation: room scan and names; Kim’s game as a bonus
+- Baseline field tests on the first weekend of January
+5. Skills: martial arts, with party dancing at home
+Leave for now
+- Other capabilities, other skills, paused habits, Spanish, piano/chess/poker targets
+- Review all of this at the end of February`;
 const KEYNOTES={
 'talk':`• TALK = Topics, Asking, Levity, Kindness: the four things to look after in any conversation.
 • Topics: prepare a few before you go. It lowers anxiety and makes it easy to move on when a topic dries up. People tend to cling to a dead topic too long. Switching is fine.
@@ -581,9 +603,19 @@ let state=load();
 function load(){
   const raw=localStorage.getItem(KEY);
   if(!raw) return defaults();
-  try{const s=JSON.parse(raw),d=defaults();for(const k in d) if(s[k]===undefined) s[k]=d[k];s.meta={...d.meta,...s.meta};return migrate(s)}
+  try{const s=JSON.parse(raw),d=defaults();for(const k in d) if(s[k]===undefined) s[k]=d[k];s.meta={...d.meta,...s.meta};return recoverAside(migrate(s))}
   catch(e){localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);alert('Saved data could not be read, so a copy has been set aside and Compass is starting fresh. Restore from your backup file on the Data tab.');return defaults()}
 }
+/* One-off recovery: an update on 26 Dec 2026 failed to upgrade saved data, so it was set aside and Compass started fresh. Offer to bring it back. */
+function recoverAside(cur){try{if(localStorage.getItem(KEY+'-recovered')) return cur;
+  const keys=Object.keys(localStorage).filter(k=>k.startsWith(KEY+'-corrupt-')&&+k.split('-').pop()>Date.UTC(2026,11,25)).sort();if(!keys.length) return cur;
+  const ck=keys[keys.length-1],old=JSON.parse(localStorage.getItem(ck));if(!old||!(old.version>=20&&old.version<23)) return cur;
+  const n=x=>Object.keys(x.checkins||{}).length+(x.convo?.log||[]).length+(x.books||[]).length;
+  localStorage.setItem(KEY+'-recovered',ck);
+  if(n(old)<=n(cur)) return cur;
+  if(!confirm('Sorry: the last update failed to load your saved data and started fresh. Your data is safe. Restore it now?')) return cur;
+  const d=defaults();for(const k in d) if(old[k]===undefined) old[k]=d[k];old.meta={...d.meta,...old.meta};
+  const r=migrate(old);localStorage.setItem(KEY,JSON.stringify(r));return r}catch(e){return cur}}
 let saveTimer=null,fileHandle=null,fileStatus='none';
 function save(){
   state.meta.savedAt=Date.now();
@@ -1587,28 +1619,6 @@ function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(d=>state.field
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}
   ${DM.length?`<details data-fold="fm-${c.id}" ${fold['fm-'+c.id]?'open':''}><summary>Mastered (${DM.length})</summary><ul class="list">${DM.map(drillLi).join('')}</ul></details>`:''}
   ${(FIELD_READ[c.id]||[]).length?`<details data-fold="fr-${c.id}" ${fold['fr-'+c.id]?'open':''}><summary>Further reading (${FIELD_READ[c.id].length})</summary><ul class="list">${FIELD_READ[c.id].map(([t,a,w])=>{const b=state.books.find(x=>x.title.toLowerCase()===t.toLowerCase());return `<li><b>${esc(t)}</b> <small class="muted">· ${esc(a)}</small><br><small>${w}</small><br>${b?`<small class="muted">✓ On your reading list${b.status==='Finished'?' (finished)':''}</small>`:`<button class="link" data-act="fieldBook" data-t="${esc(t)}" data-a="${esc(a)}" data-c="${esc(c.name)}">+ Add to reading list</button>`}</li>`}).join('')}</ul></details>`:''}</div></details>`}
-const PRIO_DEFAULT=`Until the end of February
-1. Lock in the daily base
-- Morning: wake → coffee → breakfast → a focus session (Forest)
-- Active habits: walk & daylight, gym, meditation, wind down, reading, Anki, posture
-- 4–5 regular meals; vitamin D
-- Consistency, not more items. Don’t miss twice
-2. Social reps every week
-- Read Talk, then The Spy and the Traitor
-- One focus technique a week (Training › Conversation)
-- Log conversations and hit the weekly target; one side quest a week
-3. Arc 1 adventures
-- January: barber & clothes, martial arts trials, climbing
-- February: poker & cocktails night, speed dating, dry ski lesson
-- Book the January ones in the first week
-4. Training: two capabilities only
-- Social craft: party dancing, one move a week
-- Observation: room scan and names; Kim’s game as a bonus
-- Baseline field tests on the first weekend of January
-5. Skills: martial arts, with party dancing at home
-Leave for now
-- Other capabilities, other skills, paused habits, Spanish, piano/chess/poker targets
-- Review all of this at the end of February`;
 const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
 const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
 const SKILL_TARGET_PH={'c-music':'e.g. 3 pieces from memory to play for friends; learn one new piece a quarter','c-chess':'e.g. Lichess rapid rating 1600, or a season in a club league','c-poker':'e.g. host a monthly game and track results over 20 sessions','c-dance-basic':'e.g. 12 moves including 3 partner moves, by the next wedding','c-dele':'e.g. pass DELE A2 by the autumn'};

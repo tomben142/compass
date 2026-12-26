@@ -440,6 +440,11 @@ function migrate(s){
     want.forEach((t,k)=>{const b=s.books.find(x=>x.title.toLowerCase()===t);if(b){b.priority=k+1;b.u=now}});
     rest.forEach((b,k)=>{b.priority=want.length+k+1;b.u=now});
     s.version=20}
+  if(s.version<21){const ids=new Set(s.factorDefs.map(f=>f.id)),add=F('Food & gut',[['gut','Stomach trouble'],['bloat','Bloated or uncomfortable'],['bread','Lots of bread or cereal'],['oilyfish','Oily fish'],['shake','Protein shake'],['latemeal','Big meal late'],['dairy','Lots of dairy'],['veg','Plenty of fruit & veg']]).filter(f=>!ids.has(f.id));
+    const pi=s.factorDefs.findIndex(f=>f.group==='Private');if(pi<0) s.factorDefs.push(...add);else s.factorDefs.splice(pi,0,...add);
+    s.field=s.field||{log:[],hidden:{},courses:{},kim:{n:16,t:60}};const now=Date.now();
+    ['c-music','c-chess','c-poker'].forEach(id=>{if(!s.field.courses[id]?.s) s.field.courses[id]={...(s.field.courses[id]||{}),s:'Done',u:now}});
+    s.version=21}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -556,7 +561,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:20,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:21,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -1510,6 +1515,7 @@ const FIELD=[
    {id:'t-maths',name:'Maths sprint score',u:'num',game:'maths',how:'Correct answers in 60 seconds. Logged automatically.'},
    {id:'t-anki',name:'Anki retention',u:'pct',how:'In Anki: Stats → “Answer buttons” or “True retention” for the last month. Aim for about 85–90%.'},
    {id:'t-books',name:'Books finished this quarter',u:'num',how:'Counted automatically from your reading list.',auto:()=>qSeries((a,b)=>state.books.filter(x=>x.status==='Finished'&&x.finished&&x.finished>=a&&x.finished<=b).length)},
+   {id:'t-piano',name:'Piano pieces you can play from memory',u:'num',how:'Pieces you could sit down and play for friends without the music.'},
    {id:'t-chess',name:'Puzzle rating',u:'num',how:'Optional: needs a free Lichess account. Log your puzzle rating once a quarter.'}]},
  {id:'social',icon:'🍸',name:'Social craft & presence',why:'Hosting well, dressing well, dancing and being at ease with people is the visible part of competence, and it’s all learnable.',
   drills:[
@@ -1518,9 +1524,10 @@ const FIELD=[
    {id:'d-ladder',name:'Confidence ladder challenge',freq:1,how:'One challenge from your current level (Plan › People › Confidence).',where:'Anywhere'},
    {id:'d-posture',name:'Posture',habit:'Posture: stretches & breathing',freq:5,how:'Your stretches and breathing. Posture is the first thing people read.',where:'Home or work'},
    {id:'d-style',name:'Style basics',how:'Barber every 4–6 weeks, clothes that fit (tailoring is cheap), one considered outfit for going out. Arc 1 starts this.',where:'Barber, a tailor for alterations'},
-   {id:'d-dance',name:'Dance',freq:1,how:'A weekly class (salsa or swing), plus 10 minutes at home to music: find the beat, basic step, then add a turn. Dancing trains rhythm, balance and how you carry yourself, and it’s the quickest route to being at ease on a dance floor.',where:'Local salsa or swing classes (no partner needed); your kitchen'}],
+   {id:'d-dance',name:'Party dancing',freq:2,how:'Goal: enough moves to dance for an afternoon without feeling awkward or doing one thing all night. Build a set of 6–8 moves and practise switching between them every 8 counts: (1) bounce on the beat, (2) step-touch side to side, (3) step-touch adding arms or shoulders, (4) forward-back rock step, (5) a slow turn on the spot, (6) a travelling step across the floor, (7) a level change (sink down and come up), (8) one partner move, a simple underarm turn. Learn one a week, 10 minutes to a playlist, and video yourself once a fortnight.',where:'Home with a playlist; beginner “how to dance at a party” tutorials online'}],
   tests:[
    {id:'t-hosted',name:'Events hosted this quarter',u:'num',how:'Anything where you were the organiser.'},
+   {id:'t-moves',name:'Dance moves you can switch between',u:'num',how:'Count the moves you can do on the beat and switch between without thinking. Aim for 6–8.'},
    {id:'t-dance',name:'Dance-floor ease',u:'score',how:'1 avoid it · 2 sway at the edge · 3 basic steps, can dance with a partner · 4 lead a few moves confidently · 5 enjoy it and get others up.'},
    {id:'t-cocktails',name:'Cocktails you can make from memory',u:'num',how:'Count the ones you could make for a guest without looking anything up.'},
    {id:'t-challenges',name:'Confidence challenges this quarter',u:'num',how:'Counted automatically from your Confidence log.',auto:()=>qSeries((a,b)=>(state.challengeLog||[]).filter(x=>x.date>=a&&x.date<=b).length)}]},
@@ -1574,10 +1581,10 @@ function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.len
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}</div></details>`}
 const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
 const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
+const SKILL_TARGET_PH={'c-music':'e.g. 3 pieces from memory to play for friends; learn one new piece a quarter','c-chess':'e.g. Lichess rapid rating 1600, or a season in a club league','c-poker':'e.g. host a monthly game and track results over 20 sessions','c-dance-basic':'e.g. 8 moves I can switch between, by the next wedding','c-dele':'e.g. pass DELE A2 by the autumn'};
 const FIELD_COURSES=[
- {id:'c-dance-salsa',cat:'move',name:'Salsa',what:'A partner dance with simple basics and a big, friendly social scene. You learn to lead, hold a frame and move to music, and it carries straight over to how you stand and move in a room.',where:'Local salsa nights usually start with a beginners’ lesson; you don’t need a partner',len:'Weekly'},
- {id:'c-dance-swing',cat:'move',name:'Swing / lindy hop',what:'Upbeat, playful and very welcoming to beginners. Great for rhythm and for loosening up.',where:'Local swing dance classes (search “lindy hop” + your town)',len:'Weekly, often in 4–6 week blocks'},
- {id:'c-dance-basic',cat:'move',name:'Party & wedding dancing',what:'Enough to be at ease on any dance floor: moving to the beat, a simple two-step, leading a slow dance, ceilidh basics.',where:'A couple of private lessons or a one-day workshop at a dance school',len:'1–3 sessions'},
+ {id:'c-dance-basic',cat:'move',name:'Party dancing',what:'Enough moves to dance through an afternoon or a wedding without feeling awkward or repeating yourself: 6–8 moves you can switch between, plus one simple partner turn. The Party dancing drill (Capabilities › Social craft) breaks it down.',where:'Online beginner tutorials and a playlist at home; one or two private lessons at a dance school if you want feedback',len:'10 minutes, a few times a week, for a couple of months'},
+ {id:'c-dance-partner',cat:'move',name:'Partner dancing (ballroom or salsa)',what:'For later, not needed now: ballroom lessons with a friend, or salsa. Builds on party dancing.',where:'Local dance schools; salsa nights with a beginners’ lesson',len:'Weekly, when you want it'},
  {id:'c-alexander',cat:'move',name:'Alexander Technique',what:'Lessons in how you hold and use your body: posture, unnecessary tension and ease of movement. Directly useful for presence, and for neck and back strain from desk work.',where:'Find a registered teacher through STAT (alexandertechnique.co.uk)',len:'Usually 5–10 lessons'},
  {id:'c-yoga',cat:'move',name:'Yoga or mobility',what:'Body awareness, flexibility and breathing. Pairs well with the posture habit and with martial arts.',where:'Gym classes or a local studio',len:'Weekly'},
  {id:'c-martial',cat:'move',name:'Martial arts',what:'Two trial classes at different gyms, then join the one where the people and coaching feel right (Arc 1).',where:'Local BJJ and kickboxing gyms',len:'Ongoing'},
@@ -1614,16 +1621,16 @@ const FIELD_COURSES=[
  {id:'c-money',cat:'mind',name:'Personal finance & investing',what:'Pensions, ISAs, index funds and tax basics, so money decisions are calm and quick.',where:'MoneySavingExpert guides and a good introductory book',len:'A few evenings'},
  {id:'c-poker',cat:'mind',name:'Poker strategy',what:'You’re already good: ranges, pot odds and reading tells make you better at deciding under uncertainty.',where:'Home games and a strategy book',len:'Ongoing'},
  {id:'c-chess',cat:'mind',name:'Chess',what:'Calculation and patience. Puzzles first, then a local club for over-the-board games.',where:'lichess.org; local chess clubs',len:'Ongoing'},
- {id:'c-music',cat:'mind',name:'A musical instrument',what:'Guitar or piano: a lifelong skill and very good for a busy mind.',where:'Adult lessons, or an app plus a teacher once a month',len:'Ongoing'},
+ {id:'c-music',cat:'mind',name:'Piano',what:'You already play. Give it a next target so it keeps moving rather than just being something you can do.',where:'Home; a teacher once a month speeds things up',len:'Ongoing'},
  {id:'c-photo',cat:'mind',name:'Photography',what:'Your side project, done properly: manual settings and composition.',where:'Adult education centres and camera shops',len:'1 day or a few evenings'}];
 function skillsView(){const C=state.field.courses||{},st=id=>C[id]?.s||'';
   const lab=Object.fromEntries(SKILL_STATUS);
-  return `<p class="muted" style="margin:0 0 10px"><small>Skills worth having, with where to learn each one. Mark each as Interested, Learning or Can do, hide anything that isn’t for you, and use “→ Adventures” to give one a date.</small></p>
+  return `<p class="muted" style="margin:0 0 10px"><small>Skills worth having, with where to learn each one. Mark each as Interested, Learning or Can do, and give anything you’re learning or can already do a <b>next target</b> so it keeps moving. Hide what isn’t for you; “→ Adventures” gives one a date.</small></p>
   <div class="capgrid">${SKILL_CATS.map(([k,ic,name])=>{const L=FIELD_COURSES.filter(c=>c.cat===k&&vis(c));if(!L.length) return '';
     const nl=L.filter(c=>st(c.id)==='Booked').length,nd=L.filter(c=>st(c.id)==='Done').length;
     return `<details class="fold capf" data-fold="sk-${k}" ${fold['sk-'+k]?'open':''}><summary><span class="capi" aria-hidden="true">${ic}</span><b>${name}</b><span class="grow"></span><small class="muted">${nd?nd+' can do · ':''}${nl?nl+' learning · ':''}${L.length}</small></summary><div class="capbody">
-    <ul class="list">${L.map(c=>{const s=st(c.id);return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b>${s?` <span class="pill">${lab[s]}</span>`:''}<br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>
-      <div class="chips" style="margin:6px 0 0">${SKILL_STATUS.map(([v,l])=>`<button class="chip ${s===v?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${v}" aria-pressed="${s===v}">${l}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button></div></div>
+    <ul class="list">${L.map(c=>{const s=st(c.id);return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(c.name)}</b>${s?` <span class="pill">${lab[s]}</span>`:''}<br><small>${c.what}</small><br><small class="muted">Where: ${c.where} · ${c.len}</small>${C[c.id]?.t?`<br><small><b>Next target:</b> ${esc(C[c.id].t)}</small>`:''}
+      <div class="chips" style="margin:6px 0 0">${SKILL_STATUS.map(([v,l])=>`<button class="chip ${s===v?'on':''}" data-act="fieldCourse" data-id="${c.id}" data-v="${v}" aria-pressed="${s===v}">${l}</button>`).join('')}<button class="link" data-act="fieldAdv" data-id="${c.id}">→ Adventures</button>${s?` <button class="link" data-act="skillTarget" data-id="${c.id}">${C[c.id]?.t?'Edit target':'+ Next target'}</button>`:''}</div></div>
       <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${c.id}" aria-label="${fHid(c.id)?'Show':'Hide'} ${esc(c.name)}">${fHid(c.id)?'Show':'×'}</button></div></li>`}).join('')}</ul></div></details>`}).join('')}</div>`}
 function mathQ(){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),k=r(0,4);
   if(k===0){const a=r(12,99),b=r(12,99);return {text:a+' + '+b,ans:a+b}}
@@ -2094,6 +2101,9 @@ const ACT={
   fieldHabit(el){const d=FIELD.flatMap(c=>c.drills).find(x=>x.id===el.dataset.id);if(!d||drillHabit(d)) return;
     state.habits.push({...H(d.name,'Active',d.freq||1,d.how.length>90?d.how.slice(0,88)+'…':d.how),u:Date.now()});save();render();showToast('Added to your habits: '+d.name)},
   fieldCourse(el){const C=state.field.courses,id=el.dataset.id,v=el.dataset.v;C[id]={s:C[id]?.s===v?'':v,u:Date.now()};save();render();if(C[id].s==='Done') showToast('Marked as something you can do ✓')},
+  skillTarget(el){const id=el.dataset.id,c=FIELD_COURSES.find(x=>x.id===id),C=state.field.courses;
+    formModal({title:c.name+': next target',intro:'<p class="muted"><small>Specific and checkable, ideally with a rough date.</small></p>',values:{t:C[id]?.t||''},fields:[{k:'t',label:'Next target',ph:SKILL_TARGET_PH[id]||'e.g. what “better” looks like, and by when'}],
+      onSave(v){C[id]={...(C[id]||{}),t:v.t,u:Date.now()}}})},
   fieldAdv(el){const c=FIELD_COURSES.find(x=>x.id===el.dataset.id);if(!c) return;if(state.identity.adventures.some(a=>a.title.toLowerCase()===c.name.toLowerCase())){showToast('Already in Adventures');return}
     state.identity.adventures.push({id:uid(),title:c.name,type:'Club / class',status:'Idea',date:'',notes:c.where+' · '+c.len,u:Date.now()});save();showToast('Added to Adventures (Plan › Interests)')},
   saveGym(){const d=$('#gymD').value||today();let n=0;

@@ -35,6 +35,9 @@ header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1
 .hwrap{max-width:1040px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px}
 .brand{font-weight:650;letter-spacing:.2px}
 .savestate{margin-left:auto;font-size:12px;color:var(--muted)}
+.prio-btn{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;min-height:28px}
+.prio-btn:hover,.prio-btn:focus-visible{color:var(--text);border-color:var(--accent)}
+.prio h4{margin:14px 0 4px}.prio ul{margin:0;padding-left:18px}.prio li{margin:2px 0}
 nav{max-width:1040px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
 nav a{padding:10px 10px 9px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
 nav a.on{color:var(--text);border-color:var(--accent)}
@@ -213,7 +216,7 @@ details.how .list li{padding:4px 0}
 </head>
 <body>
 <header>
-  <div class="hwrap"><span class="brand">Compass</span><span class="savestate" id="savestate"></span></div>
+  <div class="hwrap"><span class="brand">Compass</span><button class="prio-btn" data-act="showFocus" aria-label="Show my current priorities">◎ Priorities</button><span class="savestate" id="savestate"></span></div>
   <nav id="nav"></nav>
 </header>
 <main id="view"></main>
@@ -447,6 +450,8 @@ function migrate(s){
   if(s.version<22){if(!s.books.some(b=>b.title.toLowerCase()==='how the world really works')){const p=Math.max(0,...s.books.map(b=>b.priority||0))+1;
     s.books.push({id:'b-how-the-world-really-works',title:'How the World Really Works',author:'Vaclav Smil',category:'Energy / systems',status:'Planned',position:'',notes:'',recommend:'',priority:p,key:KEYNOTES['how the world really works']||'',u:Date.now()})}
     s.version=22}
+  if(s.version<23){const t='Climbing: an induction, then a regular night';if(!s.identity.adventures.some(a=>a.title.toLowerCase()===t.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(t),title:t,type:'Club / class',status:'Planned',date:'2027-01-31',notes:'Arc 1 · January. Book a bouldering induction or a belay course, then pick a fixed night and go alone. Most walls have social nights.',u:Date.now()});
+    if(s.focusList==null) s.focusList=PRIO_DEFAULT;s.version=23}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -566,7 +571,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:22,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:23,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -1523,10 +1528,10 @@ const FIELD=[
    {id:'d-ladder',name:'Confidence ladder challenge',freq:1,how:'One challenge from your current level (Plan › People › Confidence).',where:'Anywhere'},
    {id:'d-posture',name:'Posture',habit:'Posture: stretches & breathing',freq:5,how:'Your stretches and breathing. Posture is the first thing people read.',where:'Home or work'},
    {id:'d-style',name:'Style basics',how:'Barber every 4–6 weeks, clothes that fit (tailoring is cheap), one considered outfit for going out. Arc 1 starts this.',where:'Barber, a tailor for alterations'},
-   {id:'d-dance',name:'Party dancing',freq:2,how:'Goal: enough moves to dance for an afternoon without feeling awkward or doing one thing all night. Build a set of 6–8 moves and practise switching between them every 8 counts: (1) bounce on the beat, (2) step-touch side to side, (3) step-touch adding arms or shoulders, (4) forward-back rock step, (5) a slow turn on the spot, (6) a travelling step across the floor, (7) a level change (sink down and come up), (8) one partner move, a simple underarm turn. Learn one a week, 10 minutes to a playlist, and video yourself once a fortnight.',where:'Home with a playlist; beginner “how to dance at a party” tutorials online'}],
+   {id:'d-dance',name:'Party dancing',freq:2,how:'Goal: dance for an afternoon and have fun with it, not just step side to side. Base: a relaxed bounce or groove from the knees, so you’re moving with the music before any move. Then build a set in four groups, one new move a week: <b>Groove variations</b>: shoulder shimmy or bounce, body roll, hip sway into a full hip circle, chest pop on the beat. <b>Footwork</b>: two-step with a cross, kick-ball-change, heel-toe swivel, the shuffle (slide and tap), a grapevine to travel. <b>Turns & accents</b>: a clean single spin on the ball of the foot, a pivot turn, freeze or drop on a big beat, a level change down and back up. <b>With a partner</b>: underarm turn, a wrap (cuddle) and unwrap, a simple jive or swing basic, a hand-swap behind the back, a dip to finish a song. <b>Musicality</b> is what makes it fun: change move every 8 counts, go small in the verse and bigger in the chorus, hit the drops, and mirror or play off whoever you’re dancing with. 10 minutes to a playlist; video yourself once a fortnight.',where:'Home with a playlist; YouTube “basic party dance moves”, “body roll tutorial”, “jive basic step”; a beginners’ jive, lindy hop or salsa taster if you want the partner moves taught properly'}],
   tests:[
    {id:'t-hosted',name:'Events hosted this quarter',u:'num',how:'Anything where you were the organiser.'},
-   {id:'t-moves',name:'Dance moves you can switch between',u:'num',how:'Count the moves you can do on the beat and switch between without thinking. Aim for 6–8.'},
+   {id:'t-moves',name:'Dance moves you can switch between',u:'num',how:'Count the moves you can do on the beat and switch between without thinking, including at least two partner moves. Aim for 10–12.'},
    {id:'t-dance',name:'Dance-floor ease',u:'score',how:'1 avoid it · 2 sway at the edge · 3 basic steps, can dance with a partner · 4 lead a few moves confidently · 5 enjoy it and get others up.'},
    {id:'t-cocktails',name:'Cocktails you can make from memory',u:'num',how:'Count the ones you could make for a guest without looking anything up.'},
    {id:'t-challenges',name:'Confidence challenges this quarter',u:'num',how:'Counted automatically from your Confidence log.',auto:()=>qSeries((a,b)=>(state.challengeLog||[]).filter(x=>x.date>=a&&x.date<=b).length)}]},
@@ -1582,11 +1587,33 @@ function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(d=>state.field
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}
   ${DM.length?`<details data-fold="fm-${c.id}" ${fold['fm-'+c.id]?'open':''}><summary>Mastered (${DM.length})</summary><ul class="list">${DM.map(drillLi).join('')}</ul></details>`:''}
   ${(FIELD_READ[c.id]||[]).length?`<details data-fold="fr-${c.id}" ${fold['fr-'+c.id]?'open':''}><summary>Further reading (${FIELD_READ[c.id].length})</summary><ul class="list">${FIELD_READ[c.id].map(([t,a,w])=>{const b=state.books.find(x=>x.title.toLowerCase()===t.toLowerCase());return `<li><b>${esc(t)}</b> <small class="muted">· ${esc(a)}</small><br><small>${w}</small><br>${b?`<small class="muted">✓ On your reading list${b.status==='Finished'?' (finished)':''}</small>`:`<button class="link" data-act="fieldBook" data-t="${esc(t)}" data-a="${esc(a)}" data-c="${esc(c.name)}">+ Add to reading list</button>`}</li>`}).join('')}</ul></details>`:''}</div></details>`}
+const PRIO_DEFAULT=`Until the end of February
+1. Lock in the daily base
+- Morning: wake → coffee → breakfast → a focus session (Forest)
+- Active habits: walk & daylight, gym, meditation, wind down, reading, Anki, posture
+- 4–5 regular meals; vitamin D
+- Consistency, not more items. Don’t miss twice
+2. Social reps every week
+- Read Talk, then The Spy and the Traitor
+- One focus technique a week (Training › Conversation)
+- Log conversations and hit the weekly target; one side quest a week
+3. Arc 1 adventures
+- January: barber & clothes, martial arts trials, climbing
+- February: poker & cocktails night, speed dating, dry ski lesson
+- Book the January ones in the first week
+4. Training: two capabilities only
+- Social craft: party dancing, one move a week
+- Observation: room scan and names; Kim’s game as a bonus
+- Baseline field tests on the first weekend of January
+5. Skills: martial arts, with party dancing at home
+Leave for now
+- Other capabilities, other skills, paused habits, Spanish, piano/chess/poker targets
+- Review all of this at the end of February`;
 const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
 const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
-const SKILL_TARGET_PH={'c-music':'e.g. 3 pieces from memory to play for friends; learn one new piece a quarter','c-chess':'e.g. Lichess rapid rating 1600, or a season in a club league','c-poker':'e.g. host a monthly game and track results over 20 sessions','c-dance-basic':'e.g. 8 moves I can switch between, by the next wedding','c-dele':'e.g. pass DELE A2 by the autumn'};
+const SKILL_TARGET_PH={'c-music':'e.g. 3 pieces from memory to play for friends; learn one new piece a quarter','c-chess':'e.g. Lichess rapid rating 1600, or a season in a club league','c-poker':'e.g. host a monthly game and track results over 20 sessions','c-dance-basic':'e.g. 12 moves including 3 partner moves, by the next wedding','c-dele':'e.g. pass DELE A2 by the autumn'};
 const FIELD_COURSES=[
- {id:'c-dance-basic',cat:'move',name:'Party dancing',what:'Enough moves to dance through an afternoon or a wedding without feeling awkward or repeating yourself: 6–8 moves you can switch between, plus one simple partner turn. The Party dancing drill (Capabilities › Social craft) breaks it down.',where:'Online beginner tutorials and a playlist at home; one or two private lessons at a dance school if you want feedback',len:'10 minutes, a few times a week, for a couple of months'},
+ {id:'c-dance-basic',cat:'move',name:'Party dancing',what:'Enough moves to dance through an afternoon or a wedding without feeling awkward or repeating yourself: 10–12 moves across groove, footwork, turns and partner moves, plus the musicality to switch between them. The Party dancing drill (Capabilities › Social craft) breaks it down.',where:'Online beginner tutorials and a playlist at home; one or two private lessons at a dance school if you want feedback',len:'10 minutes, a few times a week, for a couple of months'},
  {id:'c-dance-partner',cat:'move',name:'Partner dancing (ballroom or salsa)',what:'For later, not needed now: ballroom lessons with a friend, or salsa. Builds on party dancing.',where:'Local dance schools; salsa nights with a beginners’ lesson',len:'Weekly, when you want it'},
  {id:'c-alexander',cat:'move',name:'Alexander Technique',what:'Lessons in how you hold and use your body: posture, unnecessary tension and ease of movement. Directly useful for presence, and for neck and back strain from desk work.',where:'Find a registered teacher through STAT (alexandertechnique.co.uk)',len:'Usually 5–10 lessons'},
  {id:'c-yoga',cat:'move',name:'Yoga or mobility',what:'Body awareness, flexibility and breathing. Pairs well with the posture habit and with martial arts.',where:'Gym classes or a local studio',len:'Weekly'},
@@ -2214,6 +2241,10 @@ const ACT={
   missionDone(){convoForm(null,{mission:state.convo.mission})},editConvo(el){convoForm(state.convo.log.find(l=>l.id===el.dataset.id))},
   addStory(){storyForm()},editStory(el){storyForm(state.convo.stories.find(s=>s.id===el.dataset.id))},
   focusPrev(){const n=techActive().length;state.convo.focus=(state.convo.focus%n+n-1)%n;save();render()},focusNext(){const n=techActive().length;state.convo.focus=(state.convo.focus%n+1)%n;save();render()},
+  showFocus(){const lines=String(state.focusList||PRIO_DEFAULT).split('\n').map(l=>l.trim()).filter(Boolean);let h='',open=false;
+    lines.forEach((l,i)=>{if(l.startsWith('- ')){if(!open){h+='<ul>';open=true}h+=`<li><small>${esc(l.slice(2))}</small></li>`}else{if(open){h+='</ul>';open=false}h+=i===0?`<p class="muted" style="margin:0"><small>${esc(l)}</small></p>`:`<h4>${esc(l)}</h4>`}});if(open) h+='</ul>';
+    const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="dialog" role="dialog" aria-label="Priorities"><h3>Priorities</h3><div class="prio">${h}</div><div class="row end" style="margin-top:14px"><button class="btn" data-act="editFocus">Edit</button><button class="btn primary" data-act="closeModal">Close</button></div></div>`;m.hidden=false},
+  editFocus(){formModal({title:'Edit priorities',intro:'<p class="muted"><small>One item per line. Start a line with “- ” for a bullet; other lines become headings. The first line is a subtitle.</small></p>',values:{p:state.focusList||PRIO_DEFAULT},fields:[{k:'p',label:'Priorities',type:'textarea',rows:16}],onSave(v){state.focusList=v.p}})},
   openTech(){secSel.training='convo';location.hash='#plan/field';render()},
   fieldMaster(el){const h=state.field.hidden,id=el.dataset.id;if(h[id]==='m') delete h[id];else h[id]='m';save();render();if(h[id]==='m') showToast('Marked as mastered')},
   setFocus(el){state.convo.focus=+el.dataset.i;save();render();scrollTo(0,0)},

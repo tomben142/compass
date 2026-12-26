@@ -986,13 +986,15 @@ function talkPrepCard(){
   <p style="margin-top:6px"><small><span class="muted">A why question to try:</span> "${esc(WHYQ[dn%WHYQ.length])}"</small></p>
   <a class="link" href="#plan/talk">Whole bank →</a></div>`;
 }
+const techActive=()=>{const a=TECH.filter(x=>!fHid(x.id));return a.length?a:TECH};
+const focusTech=()=>{const a=techActive();return a[state.convo.focus%a.length]};
 function practiceCard(){
-  const cv=state.convo,t=TECH[cv.focus%TECH.length],m=MISSIONS.find(x=>x[0]===cv.mission);
+  const cv=state.convo,t=focusTech(),m=MISSIONS.find(x=>x[0]===cv.mission);
   const lad=state.ladder.filter(x=>x.level===state.confLevel);const counts=id=>state.challengeLog.filter(c=>c.challengeId===id).length;
   const sug=lad.slice().sort((a,b)=>counts(a.id)-counts(b.id))[parse(today()).getDate()%Math.max(1,Math.min(2,lad.length))];
   return `<div class="card"><div class="row"><h3 class="grow">Practice</h3><a class="link" href="#plan/talk">Guide →</a></div>
   <p style="margin-bottom:6px"><small><span class="muted">Before you go in:</span> phone away, shoulders down, think of someone you like, eyebrow flash. <a class="link" href="#plan/presence">Presence →</a></small></p>
-  <p style="margin-bottom:6px"><small><span class="muted">This week’s focus:</span> <b>${esc(t.name)}</b>. ${t.practise}</small></p>
+  <p style="margin-bottom:6px"><small><span class="muted">This week’s focus:</span> <b>${esc(t.name)}</b>. ${t.practise} <button class="link" data-act="openTech">Techniques →</button></small></p>
   ${m?`<p style="margin-bottom:6px"><small><span class="muted">Side quest (${m[1]}):</span> ${esc(m[2])}</small></p><div class="row" style="margin-bottom:8px"><button class="btn small primary" data-act="missionDone">Done: log it</button><button class="btn small" data-act="drawMission" data-lv="${m[1]}">Swap</button><button class="link" data-act="dropMission">Drop</button></div>`
   :`<div class="row" style="margin-bottom:8px"><small class="muted">Draw a side quest:</small>${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}
   ${sug?`<p style="margin:0"><small><span class="muted">Confidence ladder:</span> ${esc(sug.text)}</small> <button class="link" data-act="logChallenge" data-id="${sug.id}">I did this</button></p>`:''}</div>`;
@@ -1002,61 +1004,17 @@ let qlOpen=false;
 function quickLogCard(){return `<div class="qlog"><button class="qlbtn" data-act="qlToggle" aria-expanded="${qlOpen}"><span class="qlplus" aria-hidden="true">${qlOpen?'×':'+'}</span>Quick log<span class="grow"></span><small class="muted">${qlOpen?'Close':'Conversation, name, walk, time…'}</small></button>
   ${qlOpen?`<div class="qlgrid">${QL.map(([a,ic,l])=>`<button class="qlitem" data-act="ql" data-a="${a}"><span aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>`:''}</div>`}
 function convoGuideView(){
-  const cv=state.convo,t=TECH[cv.focus%TECH.length];const {fresh,old,ever}=topicSplit();
-  const recs=[['Supercommunicators','Charles Duhigg','How good conversations work: matching, deep questions, looping. Start here.'],['How to Know a Person','David Brooks','Written by someone who was emotionally reserved himself. About seeing people and being seen.'],['The Like Switch','Jack Schafer & Marvin Karlins','Friend signals, the friendship formula, empathic statements. Practical and game-like.'],['Models','Mark Manson','Attraction through honesty and openness. The anti-pickup book.'],['The Charisma Myth','Olivia Fox Cabane','Charisma as presence, warmth and power: learnable, not innate.'],['Influence','Robert Cialdini','The seven principles behind why people say yes. Read it as a lens, not a bag of tricks.'],['Influence Without Authority','Allan Cohen & David Bradford','How to get things done at work without a title. Very relevant to a grad scheme.'],['Never Split the Difference','Chris Voss','Labelling and mirroring. Useful for negotiation and tense meetings.'],['How to Win Friends and Influence People','Dale Carnegie','Old but still right about interest in others.'],['Improv Wisdom','Patricia Ryan Madson','Spontaneity, saying yes, not over-preparing.']];
-  const have=new Set(state.books.map(b=>b.title.toLowerCase()));
+  const {fresh,old,ever}=topicSplit();
   return `<h2>Conversation guide</h2>
   <div class="card"><p><b>Your pattern:</b> with people you know, you’re funny and at ease. With people you don’t (strangers, or a group you don’t know), you hold back, and in a 1:1 you ask a lot but give little back. The familiar-group version of you is the real one. The goal is getting to him sooner, by <b>giving more of yourself</b>, <b>joining in early</b>, and <b>asking about the why</b> instead of the what. Log conversations from the Today page; the stats are in Insights › Progress › Conversations.</p></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><button class="btn small" data-act="focusPrev">‹</button><h3 class="grow" style="margin:0;text-align:center">This week’s focus: ${esc(t.name)}</h3><button class="btn small" data-act="focusNext">›</button></div>
-  <p class="muted" style="text-align:center"><small>Technique ${cv.focus%TECH.length+1} of ${TECH.length}. Move on weekly, or stay longer if it hasn’t clicked.</small></p>
-  <p>${t.idea}</p><p><b>Practise:</b> ${t.practise}</p><p><b>Example:</b> ${t.example}</p><p><b>At work:</b> ${t.work}</p></div>
-  <div class="grid">${missionCard()}<div class="card"><h3>Groups you don’t know</h3>
-  <ol class="steps"><li><b>Speak early.</b> The longer you stay quiet, the higher the bar for your first words feels. Make a small contribution in the first two or three minutes: a reaction, a "wait, really?", or a question to whoever’s speaking.</li>
-  <li><b>Build on, don’t start over.</b> Picking up the current topic is the lowest-risk way in: "That reminds me…", "So did you end up…?". Save new topics for later.</li>
-  <li><b>Enter through one person.</b> A group is several 1:1s. Talk to someone at the edge first, and the group opens up from there.</li>
-  <li><b>Match, then steer.</b> Duhigg: notice what kind of conversation it is (practical, emotional or social) and match its tone and energy before you change direction.</li>
-  <li><b>Bring one thing.</b> One fresh topic from your talk prep means you never arrive empty-handed.</li>
-  <li><b>Be the connector.</b> Ask the quietest person a why question. It takes the spotlight off you, and people remember who brought them in.</li></ol>
-  <p class="muted"><small>Log group conversations as "Group I don’t know" and note whether you spoke early. That’s the number to move.</small></p></div></div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">Talk bank</h3><button class="btn small" data-act="addTopic">+ Add</button></div>
+  <div class="grid g2" style="margin-top:14px">${missionCard()}<div class="card"><h3>Techniques &amp; drills</h3><p><small>This week’s focus technique, all the techniques, the stranger ladder, groups you don’t know and fallback lines are in <b>Training › Conversation</b>, where you can mark each one mastered or remove it.</small></p><button class="btn small primary" data-act="openTech">Open techniques</button></div></div>
+  <div style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">Talk bank</h3><button class="btn small" data-act="addTopic">+ Add</button></div>
   <p class="muted"><small><b>Fresh</b> topics and thought games stay at the top for two weeks, then move to the archive. Stories, opinions and questions stay permanently. Adding one takes 20 seconds, so do it whenever something interesting happens.</small></p>
   <p><small><b>Story questions</b> are the main type: a question you’re genuinely curious about, with your own story ready behind it. Ask, and let them answer first. If they run with it, follow their story. If it stalls, tell yours in under a minute and hand it back. Build them from things you’ve done and want to do.</small></p>
   <h4>Fresh (last two weeks)</h4>${fresh.length?`<ul class="list">${fresh.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing yet: something that happened, a thought game, a news story, an idea from a book.</small></p>'}
   <h4>Stories, opinions &amp; questions</h4>${ever.length?`<ul class="list">${ever.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Starter prompts: a travel mishap · your worst climbing fall · a teacher or boss who changed your mind · something you believe that most people don’t · the best tea you’ve had and where · a work moment that went wrong.</small></p>'}
   ${old.length?`<details><summary>Older fresh topics (${old.length})</summary><ul class="list">${old.map(topicLi).join('')}</ul></details>`:''}</div>
-  <div class="card"><h3>Ask about the why</h3>
-  <p><small>Generic questions ask <i>what</i> (what do you do, where are you from). Better questions ask <i>why</i> and <i>how it feels</i>, about values, beliefs and experiences. Duhigg calls these deep questions, and they take no more nerve than shallow ones. Use the what as the doorway and the why as the room. And keep Share first: give your own answer too.</small></p>
-  <ul class="list">${WHYQ.map(q=>`<li><small>${esc(q)}</small></li>`).join('')}</ul>
-  <p class="muted"><small>"I work in pharma." → not "which company?" but "What made you go into that?" → then share why you went into engineering.</small></p></div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Stranger practice ladder</h3>
-  <ol class="steps"><li><b>Micro-moments (daily):</b> eyebrow flash, smile and a "morning". One sentence beyond the transaction with a barista or cashier.</li>
-  <li><b>Small exchanges:</b> ask a stranger for a recommendation or opinion, or comment on the shared situation.</li>
-  <li><b>Real conversations:</b> keep a stranger conversation going for 5+ minutes using Share first and Answer +1.</li>
-  <li><b>Connection:</b> swap names and reintroduce yourself next time, join a group conversation, suggest a follow-up.</li></ol>
-  <p class="muted"><small><b>With someone you’re interested in:</b> it’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p>
-  <p class="muted"><small><b>After any conversation:</b> log it in 30 seconds, then stop. No replaying it. If you catch yourself going over it again, that’s a walk-rule moment.</small></p></div>
-  <div class="card"><h3>Fallback lines</h3>
-  <ul class="list">
-  <li><b>Mild hostility ("who even are you?")</b><br><small>"Ha, fair. I’m [name], I was chatting to [person] earlier." Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night."</small></li>
-  <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit."</small></li>
-  <li><b>When you got it slightly wrong</b><br><small>"Fair, that was a bad joke." Smile, move on.</small></li>
-  <li><b>"So what do you do?"</b><br><small>Your stranger line from Plan › Work, then Share first: "…what about you?"</small></li>
-  <li><b>A silence</b><br><small>Thread back ("Going back to what you said about…"), or bring up a fresh topic.</small></li>
-  <li><b>Leaving</b><br><small>"I’m going to grab a drink. Really good to meet you, [name]."</small></li>
-  <li><b>Interrupted at work</b><br><small>"Let me just finish this point, then I’d like to hear yours."</small></li>
-  <li><b>Challenged in a meeting</b><br><small>"Good question. The short answer is X. I’ll check Y and come back to you by Friday."</small></li></ul>
-  <h4>Status, without playing games</h4>
-  <p><small><b>Earn the right to tease:</b> tease the situation or yourself first. <b>Reveal before you joke:</b> humour from someone people know a little about lands as warmth. <b>Calm beats clever:</b> whoever looks least bothered wins. <b>Read the room early</b>, and <b>don’t replay it</b>.</small></p></div></div>
-  <div class="card" style="margin-top:14px"><h3>Remembering names</h3><ol class="steps">
-  <li><b>Say it back straight away:</b> "Nice to meet you, Sam." Most names are lost in the first five seconds because you’re thinking about what to say next.</li>
-  <li><b>Use it once more</b> before the conversation ends.</li>
-  <li><b>Link it to something:</b> Sam who sails, Priya from the pub quiz.</li>
-  <li><b>Log it:</b> put their name in the conversation’s “With” field, or add extra names in Plan › People › Confidence › People. Compass then quizzes you the next day, after 3 days, a week, three weeks and two months. That spacing is what makes names stick.</li>
-  <li><b>If you’ve forgotten, ask:</b> "Remind me of your name?" It’s far better than avoiding them.</li></ol></div>
-  <div class="card" style="margin-top:14px"><h3>All techniques</h3>${TECH.map((x,i)=>`<details><summary style="color:var(--text)">${i+1}. ${esc(x.name)}</summary><p style="margin-top:6px">${x.idea}</p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p><button class="link" data-act="setFocus" data-i="${i}">Make this week’s focus</button></details>`).join('')}</div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Reading</h3><ul class="list">${recs.map(([ti,au,why])=>`<li class="row"><span class="grow"><b>${esc(ti)}</b> <span class="muted">· ${esc(au)}</span><br><small>${esc(why)}</small></span>${have.has(ti.toLowerCase())?'<span class="pill">on list</span>':`<button class="btn small" data-act="addRec" data-t="${esc(ti)}" data-a="${esc(au)}">+ List</button>`}</li>`).join('')}</ul>
-  <p class="muted" style="margin-top:8px"><small><b>On The Rules of the Game:</b> putting yourself out there repeatedly does change you, because identity follows repeated action. Keep that part, and leave the scripts and status games.</small></p></div>
-  <div class="card"><h3>Faster than reading</h3><ul class="steps"><li><b>Vinh Giang</b> (YouTube, plus a paid course): voice, pace, pausing and storytelling delivery. Pair it with the "Video speaking reflection" habit.</li><li><b>An improv course.</b> The best training for joining in spontaneously, and you meet people as a bonus. Several run in Cambridge.</li><li><b>Toastmasters</b>, for presenting at work.</li><li><b>Climbing.</b> Asking for beta is the most natural stranger opener there is.</li></ul></div></div>`;
+</div>`;
 }
 function convoStatsView(){
   const cv=state.convo,t=today(),ws=weekStart(t),ms=t.slice(0,7);
@@ -1082,7 +1040,7 @@ function convoStatsView(){
   ${log.length?`<ul class="list">${log.slice(0,25).map(l=>{const ms_=MISSIONS.find(x=>x[0]===l.mission);return `<li><div class="row"><span class="grow"><b>${esc(l.with||l.who||'')}</b>${l.with?' · '+esc(l.who||''):''}${l.where?' · '+esc(l.where):''} <span class="muted">· ${[l.date?fmtShort(l.date):'',ln[l.length],l.balance&&bn[l.balance],l.early&&en[l.early],l.enjoy?'enjoyed '+l.enjoy+'/5'+(l.expect?' (expected '+l.expect+')':''):''].filter(Boolean).map(esc).join(' · ')}</span></span><button class="link" data-act="editConvo" data-id="${l.id}">edit</button></div>
   ${ms_?`<small class="muted">Side quest: ${esc(ms_[2])}</small><br>`:''}${l.tech?`<small class="muted">Tried: ${esc(tn[l.tech]||l.tech)}</small><br>`:''}${l.note?`<small>${esc(l.note)}</small>`:''}</li>`}).join('')}</ul>`:'<p class="muted">No reps yet. A "morning" to a stranger counts.</p>'}</div>`;
 }
-function convoForm(l,preset){formModal({title:l?'Edit conversation':'Log a conversation',values:l||{date:today(),who:'Stranger',length:'brief',tech:TECH[state.convo.focus%TECH.length].id,...(preset||{})},
+function convoForm(l,preset){formModal({title:l?'Edit conversation':'Log a conversation',values:l||{date:today(),who:'Stranger',length:'brief',tech:focusTech().id,...(preset||{})},
   fields:[{k:'date',label:'Date',type:'date'},{k:'who',label:'Type',type:'select',options:WHO},{k:'with',label:'With (a person, or a group’s name)',ph:'e.g. Sam, or Tuesday climbers',list:withOptions()},{k:'where',label:'Where / context',ph:'climbing, pub, work event…'},{k:'length',label:'How long',type:'select',options:LEN},{k:'balance',label:'Balance (1:1s especially)',type:'select',options:BAL},{k:'expect',label:'How much did I expect to enjoy it? (1–5)',type:'select',options:[['','–'],...[1,2,3,4,5].map(v=>[v,String(v)])],num:1},{k:'enjoy',label:'How much did I actually enjoy it? (1–5)',type:'select',options:[['','–'],...[1,2,3,4,5].map(v=>[v,String(v)])],num:1},{k:'early',label:'In a group: when did I join in?',type:'select',options:EARLY},{k:'tech',label:'Technique I tried',type:'select',options:[['','–'],...TECH.map(x=>[x.id,x.name])]},{k:'note',label:'One line: what worked, where it stalled',type:'textarea',rows:2}],
   onSave(v){if(l) Object.assign(l,v);else{state.convo.log.push({id:uid(),mission:preset?.mission||'',...v});if(preset?.mission) state.convo.mission=null}addWith(v)},onDelete:l?()=>{state.convo.log=state.convo.log.filter(x=>x.id!==l.id)}:null})}
 const NAME_INT=[1,3,7,21,60];
@@ -1264,7 +1222,7 @@ function weekFocus(){const ks=Object.keys(state.reviews).filter(k=>k.startsWith(
   const r=state.reviews[ks.pop()];return r?AREAS.filter(([a])=>String(r['f_'+a]||'').trim()).map(([a,l])=>[l,r['f_'+a]]):[]}
 function weekReviewForm(ws){const key='w:'+ws,R=state.reviews[key]||{};const w3=weekThree(ws,true);const fld=(k,l,rows)=>`<div class="qa"><label>${l}</label><textarea rows="${rows}" data-bind="reviews.${key}.${k}">${esc(R[k]||'')}</textarea></div>`;
   const ag=activeGoals();
-  return `${w3}${weekTimeLine(ws)}${ag.length?`<h4 style="margin-top:12px">Where the plan is heading</h4><p class="muted" style="margin-top:0"><small>Just check each next step. No re-planning: the list itself only changes in the monthly review.</small></p><ul class="list">${ag.map(g=>goalLi(g)).join('')}</ul><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`:''}${WQ.map(([k,l])=>fld(k,l,2)).join('')}
+  return `${w3}${weekTimeLine(ws)}${ag.length?`<h4 style="margin-top:12px">Where the plan is heading</h4><p class="muted" style="margin-top:0"><small>Just check each next step. No re-planning: the list itself only changes in the monthly review.</small></p><ul class="list">${ag.map(g=>goalLi(g)).join('')}</ul><hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`:''}${[...WQ,...WQ_OLD.filter(([k])=>String(state.reviews['w:'+ws]?.[k]||'').trim())].map(([k,l])=>fld(k,l,2)).join('')}
   <h4 style="margin-top:14px">Next week’s focus, one line per area</h4><p class="muted" style="margin-top:0"><small>Optional, but it makes the morning plan quicker: these show above today’s three all week.</small></p>
   ${AREAS.map(([a,l])=>fld('f_'+a,l,1)).join('')}
   <div class="row" style="margin-top:10px">${reviewDone(ws)?'<span class="pill">✓ Review done</span>':`<button class="btn primary" data-act="finishReview" data-w="${ws}">Finish the review</button>`}<span class="grow"></span><button class="link" data-act="shareBackup">Send a backup</button></div>
@@ -1499,6 +1457,13 @@ const FIELD=[
  {id:'comms',icon:'🗣️',name:'Communication & explanation',why:'Being able to explain complex things simply and stay articulate when it matters is the most transferable skill in any lead role.',
   drills:[
    {id:'d-explain',name:'60-second explain',freq:2,how:'Pick a work topic and explain it in 60 seconds: why it matters, the big picture, then one detail (The Art of Explanation). Record it. More drills in Plan › Work.',where:'Anywhere you can talk out loud'},
+   {id:'d-pauses',name:'Pauses, not fillers',how:'Talk for 2 minutes about your day. Replace every “um” with a silent pause. Count them on playback.',where:'Phone voice recorder'},
+   {id:'d-endings',name:'Land your endings',how:'Say five statements and finish each on a lower note. Listen back for endings that rise like questions.',where:'Phone voice recorder'},
+   {id:'d-bottom',name:'Bottom line first',how:'Give a 30-second project update that starts with the conclusion, then two supporting points.',where:'Before team meetings'},
+   {id:'d-impromptu',name:'Impromptu minute',how:'Pick a random object or topic and talk about it for 60 seconds without stopping (Toastmasters’ “table topics”).',where:'Anywhere'},
+   {id:'d-slowread',name:'Slow read & vocal variety',how:'Read a paragraph aloud slowly (about 130 words a minute), pausing at every full stop. Then read it again with exaggerated changes in pace, pitch and volume, then at half the exaggeration.',where:'Home'},
+   {id:'d-watchback',name:'Watch-back',how:'Record 2 minutes on anything. Watch once with the sound off (body language) and once with your eyes closed (voice). One note for each.',where:'Phone camera'},
+   {id:'d-volunteer',name:'Volunteer one update',freq:1,how:'Offer to give one update or summary in a team meeting each week. Real reps build confidence faster than drills.',where:'Work'},
    {id:'d-story',name:'Tell one story',freq:1,how:'Tell one story from your story bank in a real conversation this week. It gets better every telling.',where:'Social settings'},
    {id:'d-spanish',name:'Spanish speaking',habit:'Spanish',freq:3,how:'15 minutes of speaking, not just apps: talk to yourself, shadow a podcast, or use a conversation partner.',where:'Home; intercambio meetups'},
    {id:'d-toast',name:'Toastmasters',freq:1,how:'Public-speaking clubs that meet every week or fortnight. You give short prepared speeches and 1–2 minute impromptu “Table Topics” answers, and get feedback. Visitors can usually attend a couple of meetings free.',where:'Find a club at toastmasters.org (most UK cities have several)'},
@@ -1604,17 +1569,18 @@ function testLi(t){const S=testSeries(t),U=FU[t.u],qs=quarterStart(today()),last
   ${t.auto?'':t.game?`<button class="btn small primary" data-act="fgStart" data-g="${t.game}">Play</button><button class="link" style="margin-left:8px" data-act="fieldLog" data-t="${t.id}">Log</button>`:`<button class="btn small" data-act="fieldLog" data-t="${t.id}">Log</button>`}
   <button class="link" style="color:var(--muted);margin-left:6px" data-act="fieldHide" data-id="${t.id}" title="${fHid(t.id)?'Show again':'Hide: not for me'}" aria-label="${fHid(t.id)?'Show':'Hide'} ${esc(t.name)}">${fHid(t.id)?'Show':'×'}</button></div></li>`}
 const drillHabit=d=>state.habits.find(h=>h.name.toLowerCase()===(d.habit||d.name).toLowerCase());
-function drillLi(d){const h=drillHabit(d);
+function drillLi(d){const h=drillHabit(d),st=state.field.hidden?.[d.id];
   return `<li><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${esc(d.name)}</b>${d.freq?` <span class="pill">${d.freq}×/week</span>`:''}<br><small>${d.how}</small>${d.where?`<br><small class="muted">Where: ${d.where}</small>`:''}
-  <div style="margin-top:4px">${h?`<small class="muted">${h.active?'✓ In your habits':'In your habits, paused'}</small>`:`<button class="link" data-act="fieldHabit" data-id="${d.id}">+ Track as a habit</button>`}${d.game?` · <button class="link" data-act="fgStart" data-g="${d.game}">▶ Play</button>`:''}</div></div>
-  <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${d.id}" title="${fHid(d.id)?'Show again':'Hide: not for me'}" aria-label="${fHid(d.id)?'Show':'Hide'} ${esc(d.name)}">${fHid(d.id)?'Show':'×'}</button></div></li>`}
+  <div style="margin-top:4px">${h?`<small class="muted">${h.active?'✓ In your habits':'In your habits, paused'}</small>`:`<button class="link" data-act="fieldHabit" data-id="${d.id}">+ Track as a habit</button>`}${d.game?` · <button class="link" data-act="fgStart" data-g="${d.game}">▶ Play</button>`:''}${st==='m'?` · <button class="link" data-act="fieldMaster" data-id="${d.id}">Restore</button>`:st?'':` · <button class="link" data-act="fieldMaster" data-id="${d.id}">✓ Mastered</button>`}</div></div>
+  ${st==='m'?'':`<button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${d.id}" title="${st?'Show again':'Remove: not for me'}" aria-label="${st?'Show':'Remove'} ${esc(d.name)}">${st?'Show':'×'}</button>`}</div></li>`}
 const vis=x=>fieldShowHidden||!fHid(x.id);
-function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(vis);if(!T.length&&!D.length) return '';const qs=quarterStart(today());
+function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(d=>state.field.hidden?.[d.id]!=='m'&&vis(d)),DM=c.drills.filter(d=>state.field.hidden?.[d.id]==='m');if(!T.length&&!D.length) return '';const qs=quarterStart(today());
   const tq=T.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
   return `<details class="fold capf" data-fold="cap-${c.id}" ${fold['cap-'+c.id]?'open':''}><summary><span class="capi" aria-hidden="true">${c.icon}</span><b>${esc(c.name)}</b><span class="grow"></span><small class="muted">${tq}/${T.length} tested</small></summary>
   <div class="capbody"><p class="muted" style="margin-top:0"><small>${c.why}</small></p>
   ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}
+  ${DM.length?`<details data-fold="fm-${c.id}" ${fold['fm-'+c.id]?'open':''}><summary>Mastered (${DM.length})</summary><ul class="list">${DM.map(drillLi).join('')}</ul></details>`:''}
   ${(FIELD_READ[c.id]||[]).length?`<details data-fold="fr-${c.id}" ${fold['fr-'+c.id]?'open':''}><summary>Further reading (${FIELD_READ[c.id].length})</summary><ul class="list">${FIELD_READ[c.id].map(([t,a,w])=>{const b=state.books.find(x=>x.title.toLowerCase()===t.toLowerCase());return `<li><b>${esc(t)}</b> <small class="muted">· ${esc(a)}</small><br><small>${w}</small><br>${b?`<small class="muted">✓ On your reading list${b.status==='Finished'?' (finished)':''}</small>`:`<button class="link" data-act="fieldBook" data-t="${esc(t)}" data-a="${esc(a)}" data-c="${esc(c.name)}">+ Add to reading list</button>`}</li>`}).join('')}</ul></details>`:''}</div></details>`}
 const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
 const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
@@ -1711,38 +1677,62 @@ function fgMathsEnd(){const g=fieldGame;if(!g||g.phase!=='run') return;g.pb=logF
 function fieldView(){const F=state.field,qs=quarterStart(today());
   const tests=FIELD.flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
   const pbs=fieldPBs(qs);
-  const nHidden=Object.values(F.hidden||{}).filter(Boolean).length,cDone=FIELD_COURSES.filter(c=>F.courses?.[c.id]?.s==='Done').length,sec=secSel.training||'caps';
+  const nHidden=FIELD.flatMap(c=>[...c.drills,...c.tests]).filter(x=>F.hidden?.[x.id]===1).length,cDone=FIELD_COURSES.filter(c=>F.courses?.[c.id]?.s==='Done').length,sec=secSel.training||'caps';
   return `<h2>Training</h2>${fieldGame?gameCard():''}
   <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>skills you can do</span></div></div>
   ${bar(tests.length?doneQ/tests.length*100:0)}
-  <p style="margin:10px 0 8px"><small>Drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct) and watch the numbers move. Hide anything that isn’t for you with ×.</small></p>
+  <p style="margin:10px 0 8px"><small>Drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct) and watch the numbers move. Remove anything that isn’t for you with ×, and mark drills mastered once they’re automatic.</small></p>
   <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">▶ Kim’s game</button><label class="row" style="gap:4px"><small class="muted">objects</small><select data-act2="kimN" style="width:auto;padding:3px 6px">${[12,16,20,24].map(n=>`<option ${n===F.kim.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="row" style="gap:4px"><small class="muted">seconds</small><select data-act2="kimT" style="width:auto;padding:3px 6px">${[90,60,45,30].map(n=>`<option ${n===F.kim.t?'selected':''}>${n}</option>`).join('')}</select></label>
   <button class="btn small primary" data-act="fgStart" data-g="maths">▶ Maths sprint</button><span class="grow"></span>${nHidden?`<button class="link" data-act="fieldShowHidden">${fieldShowHidden?'Hide the hidden ones':'Show hidden ('+nHidden+')'}</button>`:''}</div></div>
-  <div class="seg2" role="tablist" aria-label="Training sections">${[['caps','Capabilities & tests'],['skills','Skills to learn']].map(([id,l])=>`<button class="segb ${sec===id?'on':''}" role="tab" aria-selected="${sec===id}" data-act="secSel" data-k="training" data-v="${id}">${l}</button>`).join('')}</div>
-  ${sec==='skills'?skillsView():`<div class="capgrid">${FIELD.map(capCard).join('')}</div>`}`}
+  <div class="seg2" role="tablist" aria-label="Training sections">${[['caps','Capabilities'],['convo','Conversation'],['skills','Skills']].map(([id,l])=>`<button class="segb ${sec===id?'on':''}" role="tab" aria-selected="${sec===id}" data-act="secSel" data-k="training" data-v="${id}">${l}</button>`).join('')}</div>
+  ${sec==='skills'?skillsView():sec==='convo'?trainConvoView():`<div class="capgrid">${FIELD.map(capCard).join('')}</div>`}`}
 
+function techLi(x,mode){return `<li><details><summary style="color:var(--text)"><b>${esc(x.name)}</b></summary><p style="margin-top:6px"><small>${x.idea}</small></p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p></details>
+  <div style="margin-top:4px">${mode==='active'?`<button class="link" data-act="fieldMaster" data-id="${x.id}">✓ Mastered</button> · <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${x.id}">Remove</button>`:`<button class="link" data-act="${mode==='m'?'fieldMaster':'fieldHide'}" data-id="${x.id}">Restore</button>`}</div></li>`}
+function trainConvoView(){const H=state.field.hidden||{},A=TECH.filter(x=>!H[x.id]),M=TECH.filter(x=>H[x.id]==='m'),R=TECH.filter(x=>H[x.id]&&H[x.id]!=='m'),t=focusTech(),n=A.length||TECH.length;
+  const ref=(k,title,body)=>`<details class="fold capf" data-fold="${k}" ${fold[k]?'open':''}><summary><b>${title}</b></summary><div class="capbody">${body}</div></details>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="row"><button class="btn small" data-act="focusPrev" aria-label="Previous technique">‹</button><h3 class="grow" style="margin:0;text-align:center">This week’s focus: ${esc(t.name)}</h3><button class="btn small" data-act="focusNext" aria-label="Next technique">›</button></div>
+  <p class="muted" style="text-align:center"><small>${(A.indexOf(t)+1)||1} of ${n} active techniques. Move on weekly, or stay longer if it hasn’t clicked.</small></p>
+  <p><small>${t.idea}</small></p><p><small><b>Practise:</b> ${t.practise}<br><b>Example:</b> ${t.example}<br><b>At work:</b> ${t.work}</small></p>
+  ${H[t.id]?'':`<div class="row"><button class="btn small" data-act="fieldMaster" data-id="${t.id}">✓ Mastered</button><button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${t.id}">Remove</button></div>`}</div>
+  <div class="capgrid">
+  ${ref('tc-all','Techniques ('+A.length+')',`<p class="muted" style="margin-top:0"><small>Mark a technique <b>mastered</b> once it’s automatic, or <b>remove</b> one that doesn’t suit you. Either way it leaves the weekly rotation.</small></p><ul class="list">${A.map(x=>techLi(x,'active')).join('')}</ul>
+  ${M.length?`<details data-fold="tc-m" ${fold['tc-m']?'open':''}><summary>Mastered (${M.length})</summary><ul class="list">${M.map(x=>techLi(x,'m')).join('')}</ul></details>`:''}
+  ${R.length?`<details data-fold="tc-r" ${fold['tc-r']?'open':''}><summary>Removed (${R.length})</summary><ul class="list">${R.map(x=>techLi(x,'r')).join('')}</ul></details>`:''}`)}
+  ${ref('tc-groups','Groups you don’t know',`<ol class="steps"><li><b>Speak early.</b> The longer you stay quiet, the higher the bar for your first words feels. Make a small contribution in the first two or three minutes: a reaction, a "wait, really?", or a question to whoever’s speaking.</li>
+  <li><b>Build on, don’t start over.</b> Picking up the current topic is the lowest-risk way in: "That reminds me…", "So did you end up…?". Save new topics for later.</li>
+  <li><b>Enter through one person.</b> A group is several 1:1s. Talk to someone at the edge first, and the group opens up from there.</li>
+  <li><b>Match, then steer.</b> Duhigg: notice what kind of conversation it is (practical, emotional or social) and match its tone and energy before you change direction.</li>
+  <li><b>Bring one thing.</b> One fresh topic from your talk prep means you never arrive empty-handed.</li>
+  <li><b>Be the connector.</b> Ask the quietest person a why question. It takes the spotlight off you, and people remember who brought them in.</li></ol>
+  <p class="muted"><small>Log group conversations as "Group I don’t know" and note whether you spoke early. That’s the number to move.</small></p>`)}
+  ${ref('tc-why','Ask about the why',`<p><small>Generic questions ask <i>what</i> (what do you do, where are you from). Better questions ask <i>why</i> and <i>how it feels</i>, about values, beliefs and experiences. Duhigg calls these deep questions, and they take no more nerve than shallow ones. Use the what as the doorway and the why as the room. And keep Share first: give your own answer too.</small></p>
+  <ul class="list">${WHYQ.map(q=>`<li><small>${esc(q)}</small></li>`).join('')}</ul>
+  <p class="muted"><small>"I work in pharma." → not "which company?" but "What made you go into that?" → then share why you went into engineering.</small></p><ul class="list">${WHYQ.map(q=>`<li><small>${esc(q)}</small></li>`).join('')}</ul>`)}
+  ${ref('tc-ladder','Stranger practice ladder',`<ol class="steps"><li><b>Micro-moments (daily):</b> eyebrow flash, smile and a "morning". One sentence beyond the transaction with a barista or cashier.</li>
+  <li><b>Small exchanges:</b> ask a stranger for a recommendation or opinion, or comment on the shared situation.</li>
+  <li><b>Real conversations:</b> keep a stranger conversation going for 5+ minutes using Share first and Answer +1.</li>
+  <li><b>Connection:</b> swap names and reintroduce yourself next time, join a group conversation, suggest a follow-up.</li></ol>
+  <p class="muted"><small><b>With someone you’re interested in:</b> it’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p>
+  <p class="muted"><small><b>After any conversation:</b> log it in 30 seconds, then stop. No replaying it. If you catch yourself going over it again, that’s a walk-rule moment.</small></p>`)}
+  ${ref('tc-fallback','Fallback lines',`<ul class="list">
+  <li><b>Mild hostility ("who even are you?")</b><br><small>"Ha, fair. I’m [name], I was chatting to [person] earlier." Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night."</small></li>
+  <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit."</small></li>
+  <li><b>When you got it slightly wrong</b><br><small>"Fair, that was a bad joke." Smile, move on.</small></li>
+  <li><b>"So what do you do?"</b><br><small>Your stranger line from Plan › Work, then Share first: "…what about you?"</small></li>
+  <li><b>A silence</b><br><small>Thread back ("Going back to what you said about…"), or bring up a fresh topic.</small></li>
+  <li><b>Leaving</b><br><small>"I’m going to grab a drink. Really good to meet you, [name]."</small></li>
+  <li><b>Interrupted at work</b><br><small>"Let me just finish this point, then I’d like to hear yours."</small></li>
+  <li><b>Challenged in a meeting</b><br><small>"Good question. The short answer is X. I’ll check Y and come back to you by Friday."</small></li></ul>
+  <h4>Status, without playing games</h4>
+  <p><small><b>Earn the right to tease:</b> tease the situation or yourself first. <b>Reveal before you joke:</b> humour from someone people know a little about lands as warmth. <b>Calm beats clever:</b> whoever looks least bothered wins. <b>Read the room early</b>, and <b>don’t replay it</b>.</small></p>`)}
+  </div>`}
 /* ---------- in-page sections ---------- */
 const SECTIONS={people:[['talk','Conversation',()=>convoGuideView()],['nothing','Things to say',()=>nothingView()],['presence','Presence',()=>presenceView()],['confidence','Confidence',()=>VIEWS.confidence()]],
   progress:[['overview','Consistency',()=>progressView()],['convo','Conversations',()=>convoStatsView()],['worklog','Work log',()=>workStatsView()]]};
 const secSel={people:'talk',progress:'overview',training:'caps'};
 function sectionView(key,title){const L=SECTIONS[key],cur=L.find(x=>x[0]===secSel[key])||L[0];
   return `<h2>${title}</h2><div class="seg2" role="tablist" aria-label="${title} sections">${L.map(([id,l])=>`<button class="segb ${id===cur[0]?'on':''}" role="tab" aria-selected="${id===cur[0]}" data-act="secSel" data-k="${key}" data-v="${id}">${l}</button>`).join('')}</div>${cur[2]().replace(/^\s*<h2>[\s\S]*?<\/h2>/,'')}`}
-/* ---------- speaking practice ---------- */
-const SPEAK=[['PREP minute','Pick a work topic and explain it in 60 seconds: Point, Reason, Example, Point. Record it.'],
- ['Pauses, not fillers','Talk for 2 minutes about your day. Replace every “um” with a silent pause. Count them on playback.'],
- ['Slow read','Read a paragraph aloud slowly (about 130 words a minute), pausing fully at every full stop.'],
- ['Land your endings','Say five statements and finish each on a lower note. Listen back for endings that rise like questions.'],
- ['Bottom line first','Give a 30-second project update that starts with the conclusion, then two supporting points.'],
- ['Impromptu minute','Pick a random object or topic and talk about it for 60 seconds without stopping (Toastmasters’ “table topics”).'],
- ['Vocal variety','Read a short passage with exaggerated changes in pace, pitch and volume, then do it again at half the exaggeration.'],
- ['Explain it simply','Explain an OT cyber or risk concept to an imaginary 12-year-old in 90 seconds.'],
- ['Watch-back','Record 2 minutes on anything. Watch once with the sound off (body language) and once with your eyes closed (voice). One note for each.']];
-function speakingCard(){const k=Math.floor((parse(today())-parse('2026-01-05'))/864e5)%SPEAK.length;const d=SPEAK[(k+SPEAK.length)%SPEAK.length];
-  const sp=(state.timeCats||[]).find(c=>/speak/i.test(c.name));
-  return `<div class="card" style="margin-bottom:14px"><div class="row"><h3 class="grow">Speaking practice</h3>${sp?`<button class="btn small primary" data-act="logTime" data-cat="${sp.id}">Log practice</button>`:''}</div>
-  <p style="margin-top:0"><small><span class="muted">Today’s drill (5–10 min):</span> <b>${d[0]}</b>. ${d[1]}</small></p>
-  <details><summary>All drills</summary><ol class="steps">${SPEAK.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ol></details>
-  <p class="muted" style="margin:8px 0 0"><small>Drills build the skills, and real reps build the confidence. Two ways to get reps: volunteer for one update in a team meeting each week, and try a Toastmasters club, where you practise speaking in front of a supportive group. Record yourself. It’s uncomfortable at first, and it’s the fastest feedback there is.</small></p></div>`}
 /* ---------- gym ---------- */
 const EFFORT=[['','Effort'],['easy','Easy (3+ reps left)'],['solid','Solid (1–2 left)'],['hard','Near failure']];
 const liftsOn=()=>(state.lifts||[]).filter(l=>l.active!==false);
@@ -1946,7 +1936,7 @@ VIEWS.work=()=>{
   const w=state.work,c=state.career,ms=today().slice(0,7);const mo=w.log.filter(l=>(l.date||'').startsWith(ms));const cnt=t=>mo.filter(l=>l.type===t).length;
   const tl=Object.fromEntries(WTYPES);const log=w.log.slice().sort((a,b)=>a.date<b.date?1:-1);
   const av=w.avoid.slice().sort((a,b)=>(a.status==='Done')-(b.status==='Done'));
-  return `<h2>Work</h2>${speakingCard()}
+  return `<h2>Work</h2>
   <div class="card"><p>Hiding away and being unsure of your direction feed each other: avoiding things keeps you unsure, and being unsure makes avoiding easier. The way out is <b>a stated direction plus small approach steps</b>. Becoming good at the job, and being seen to be, follows from that. Influence and confidence are mostly by-products of competence that people can see.</p>
   
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="logWork">Log something</button></div></div>
@@ -1982,7 +1972,8 @@ function avoidForm(a){formModal({title:a?'Edit':'Something I’m avoiding',value
   onSave(v){if(a) Object.assign(a,v);else state.work.avoid.push({id:uid(),...v})},onDelete:a?()=>{state.work.avoid=state.work.avoid.filter(x=>x.id!==a.id)}:null})}
 function workForm(l){formModal({title:l?'Edit entry':'Log something at work',values:l||{date:today(),type:'win'},fields:[{k:'date',label:'Date',type:'date'},{k:'type',label:'Type',type:'select',options:WTYPES},{k:'text',label:'What happened (one line)',type:'textarea',rows:2}],
   onSave(v){if(l) Object.assign(l,v);else state.work.log.push({id:uid(),...v})},onDelete:l?()=>{state.work.log=state.work.log.filter(x=>x.id!==l.id)}:null})}
-const WQ=[['best','Best moments of the week'],['confident','When did I feel most confident and comfortable?'],['hard','What made me unhappy, anxious or frustrated?'],['pleased','What did I do that I’m pleased with?'],['social','Did I make an effort socially?'],['learned','What did I learn?'],['different','What would I like to do differently next week?'],['forward','What am I looking forward to?']];
+const WQ=[['best','Best moments of the week'],['hard','What made me unhappy, anxious or frustrated?'],['pleased','What did I do that I’m pleased with?'],['different','One thing to change next week']];
+const WQ_OLD=[['confident','When did I feel most confident and comfortable?'],['social','Did I make an effort socially?'],['learned','What did I learn?'],['forward','What am I looking forward to?']];
 const MQ=[['mood','Mood: what do the trends suggest? (look at the Mood tab)'],['social','Social development: what has changed?'],['confidence','Confidence: what can I do now that felt harder a month ago?'],['physical','Physical progress'],['career','Career & learning progress'],['priorities','Do my priorities and 6-month outcomes still matter? Anything to swap? (The only place to change them.)'],['stop','What should I stop doing?'],['continue','What should I keep doing?']];
 let revWeek=isSunday(today())?weekStart(today()):weekStart(addDays(today(),-7)),revMonth=today().slice(0,7);
 function sleepSummary(a,b,pa,pb){
@@ -2222,7 +2213,9 @@ const ACT={
   dropMission(){state.convo.mission=null;save();render()},
   missionDone(){convoForm(null,{mission:state.convo.mission})},editConvo(el){convoForm(state.convo.log.find(l=>l.id===el.dataset.id))},
   addStory(){storyForm()},editStory(el){storyForm(state.convo.stories.find(s=>s.id===el.dataset.id))},
-  focusPrev(){state.convo.focus=(state.convo.focus+TECH.length-1)%TECH.length;save();render()},focusNext(){state.convo.focus=(state.convo.focus+1)%TECH.length;save();render()},
+  focusPrev(){const n=techActive().length;state.convo.focus=(state.convo.focus%n+n-1)%n;save();render()},focusNext(){const n=techActive().length;state.convo.focus=(state.convo.focus%n+1)%n;save();render()},
+  openTech(){secSel.training='convo';location.hash='#plan/field';render()},
+  fieldMaster(el){const h=state.field.hidden,id=el.dataset.id;if(h[id]==='m') delete h[id];else h[id]='m';save();render();if(h[id]==='m') showToast('Marked as mastered')},
   setFocus(el){state.convo.focus=+el.dataset.i;save();render();scrollTo(0,0)},
   convoTarget(){formModal({title:'Weekly conversation target',values:{target:state.convo.target},fields:[{k:'target',label:'Reps per week',type:'number',min:1,max:30,num:1,req:1}],onSave(v){state.convo.target=v.target}})},
   addRec(el){state.books.push({id:uid(),title:el.dataset.t,author:el.dataset.a,category:'Communication',status:'Planned',position:'',notes:'',recommend:'',key:KEYNOTES[el.dataset.t.toLowerCase()]||''});save();render()},

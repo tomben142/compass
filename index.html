@@ -35,7 +35,6 @@ header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1
 .hwrap{max-width:1040px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px}
 .brand{font-weight:650;letter-spacing:.2px}
 .savestate{margin-left:auto;font-size:12px;color:var(--muted)}
-.ctr{display:flex;align-items:baseline;gap:6px;margin:18px 2px 4px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
 .prio-btn{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;min-height:28px}
 .prio-btn:hover,.prio-btn:focus-visible{color:var(--text);border-color:var(--accent)}
 .prio h4{margin:14px 0 4px}.prio ul{margin:0;padding-left:18px}.prio li{margin:2px 0}
@@ -181,7 +180,10 @@ nav a svg{display:none}
 .segb.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .qlog{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
 .qlbtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:15px;font-weight:600;padding:11px 14px;background:none;border:0;color:var(--text);cursor:pointer;text-align:left}
-.qlbtn small{font-weight:400}
+.qlbtn small{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qltop{display:flex;gap:8px;align-items:flex-start;margin-bottom:14px}.qltop .qlog{flex:1;min-width:0;margin-bottom:0}
+.ctrchip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;height:46px;padding:0 10px;font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);color:var(--text);cursor:pointer;line-height:1.1}
+.ctrchip b{font-size:16px}.ctrchip small{font-size:10px}
 .qlplus{flex:none;width:26px;height:26px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1}
 .qlgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;padding:0 12px 12px}
 .qlitem{display:flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left}
@@ -1040,10 +1042,10 @@ function practiceCard(){
 }
 const QL=[['logConvo','💬','Conversation'],['quickName','👤','Name'],['addTopic','💡','Topic or story'],['logWalk','🚶','Walk'],['logTime','⏱','Time'],['logWork','🛠','Work win'],['logChallenge','🪜','Challenge'],['drill','🗣','Practise an answer'],['addFilm','🎬','Film or TV'],['addPlan','📅','Plan or adventure'],['openField','🎯','Field test']];
 let qlOpen=false;
-function counterLine(){const c=state.counter;
-  if(!c?.start) return `<div class="ctr"><small class="muted">Counter</small><span class="grow"></span><button class="link" data-act="ctrReset">Start</button></div>`;
-  const n=Math.max(0,Math.round((parse(today())-parse(c.start))/864e5));
-  return `<div class="ctr"><small class="muted">Counter</small><b>${n} day${n===1?'':'s'}</b>${n<30?`<small class="muted">/ 30</small>`:''}${c.best?`<small class="muted">· best ${Math.max(c.best,n)}</small>`:''}<span class="grow"></span><button class="link" style="color:var(--muted)" data-act="ctrReset">Reset</button></div>`}
+function counterChip(){const c=state.counter;
+  if(!c?.start) return `<button class="ctrchip" data-act="ctrReset" aria-label="Start the counter"><small class="muted">Counter</small><b>Start</b></button>`;
+  const n=Math.max(0,Math.round((parse(today())-parse(c.start))/864e5)),best=Math.max(c.best||0,n);
+  return `<button class="ctrchip" data-act="ctrReset" title="Best: ${best} days. Tap to reset." aria-label="Counter: ${n} days, best ${best}. Tap to reset."><small class="muted">${n<30?'of 30':'days'}</small><b>${n}</b></button>`}
 function quickLogCard(){return `<div class="qlog"><button class="qlbtn" data-act="qlToggle" aria-expanded="${qlOpen}"><span class="qlplus" aria-hidden="true">${qlOpen?'×':'+'}</span>Quick log<span class="grow"></span><small class="muted">${qlOpen?'Close':'Conversation, name, walk, time…'}</small></button>
   ${qlOpen?`<div class="qlgrid">${QL.map(([a,ic,l])=>`<button class="qlitem" data-act="ql" data-a="${a}"><span aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>`:''}</div>`}
 function convoGuideView(){
@@ -2261,7 +2263,7 @@ const ACT={
     lines.forEach((l,i)=>{if(l.startsWith('- ')){if(!open){h+='<ul>';open=true}h+=`<li><small>${esc(l.slice(2))}</small></li>`}else{if(open){h+='</ul>';open=false}h+=i===0?`<p class="muted" style="margin:0"><small>${esc(l)}</small></p>`:`<h4>${esc(l)}</h4>`}});if(open) h+='</ul>';
     const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="dialog" role="dialog" aria-label="Priorities"><h3>Priorities</h3><div class="prio">${h}</div><div class="row end" style="margin-top:14px"><button class="btn" data-act="editFocus">Edit</button><button class="btn primary" data-act="closeModal">Close</button></div></div>`;m.hidden=false},
   editFocus(){formModal({title:'Edit priorities',intro:'<p class="muted"><small>One item per line. Start a line with “- ” for a bullet; other lines become headings. The first line is a subtitle.</small></p>',values:{p:state.focusList||PRIO_DEFAULT},fields:[{k:'p',label:'Priorities',type:'textarea',rows:16}],onSave(v){state.focusList=v.p}})},
-  ctrReset(){const c=state.counter;if(c?.start){if(!confirm('Reset the counter to 0?')) return;const n=Math.round((parse(today())-parse(c.start))/864e5);state.counter={start:today(),best:Math.max(c.best||0,n),u:Date.now()}}else state.counter={start:today(),best:0,u:Date.now()};save();render()},
+  ctrReset(){const c=state.counter;if(c?.start){const n0=Math.round((parse(today())-parse(c.start))/864e5);if(!confirm(`Counter: ${n0} day${n0===1?'':'s'} (best ${Math.max(c.best||0,n0)}). Reset to 0?`)) return;const n=Math.round((parse(today())-parse(c.start))/864e5);state.counter={start:today(),best:Math.max(c.best||0,n),u:Date.now()}}else state.counter={start:today(),best:0,u:Date.now()};save();render()},
   openTech(){secSel.training='convo';location.hash='#plan/field';render()},
   fieldMaster(el){const h=state.field.hidden,id=el.dataset.id;if(h[id]==='m') delete h[id];else h[id]='m';save();render();if(h[id]==='m') showToast('Marked as mastered')},
   setFocus(el){state.convo.focus=+el.dataset.i;save();render();scrollTo(0,0)},
@@ -2363,7 +2365,7 @@ function render(){
   const top=tab.split('/')[0];
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===top));
   const sub=SUB[top]?`<div class="subnav">${SUB[top].map(([id,l])=>`<a href="#${top}/${id}" class="${tab===top+'/'+id?'on':''}">${l}</a>`).join('')}</div>`:'';
-  $('#view').innerHTML=quickLogCard()+sub+ROUTES[tab]()+(tab==='today'?counterLine():'');drawLine();drawHeat();drawSleep();
+  $('#view').innerHTML=(tab==='today'?`<div class="qltop">${quickLogCard()}${counterChip()}</div>`:'')+sub+ROUTES[tab]();drawLine();drawHeat();drawSleep();
   if(fieldGame&&$('#fgClock')){if(!fieldTick) fieldTick=setInterval(fgTickFn,250);fgTickFn()}
   if(fieldGame?.phase==='run') $('#fgAns')?.focus();else if(fieldGame?.phase==='recall') $('#fgRecall')?.focus();
   const p=$('#persist');if(p&&navigator.storage?.persisted) navigator.storage.persisted().then(ok=>p.textContent=ok?'Browser storage marked persistent.':'Browser storage not marked persistent, so the browser could evict it under storage pressure. Keep backups.');

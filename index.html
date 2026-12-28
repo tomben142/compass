@@ -35,6 +35,7 @@ header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1
 .hwrap{max-width:1040px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px}
 .brand{font-weight:650;letter-spacing:.2px}
 .savestate{margin-left:auto;font-size:12px;color:var(--muted)}
+.bookc{border-color:var(--accent-soft,var(--line))}
 .prio-btn{font:inherit;font-size:12px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;min-height:28px}
 .prio-btn:hover,.prio-btn:focus-visible{color:var(--text);border-color:var(--accent)}
 .prio h4{margin:14px 0 4px}.prio ul{margin:0;padding-left:18px}.prio li{margin:2px 0}
@@ -463,6 +464,12 @@ function migrate(s){
   if(s.version<23){const t='Climbing: an induction, then a regular night';if(!s.identity.adventures.some(a=>a.title.toLowerCase()===t.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(t),title:t,type:'Club / class',status:'Planned',date:'2027-01-31',notes:'Arc 1 · January. Book a bouldering induction or a belay course, then pick a fixed night and go alone. Most walls have social nights.',u:Date.now()});
     if(s.focusList==null) s.focusList=PRIO_DEFAULT;s.version=23}
   if(s.version<24){s.field=s.field||{log:[],hidden:{},courses:{},kim:{n:16,t:60}};if(!s.field.courses['c-drawing']) s.field.courses['c-drawing']={s:'Booked',t:'A recognisable portrait of a friend by spring',u:Date.now()};s.version=24}
+  if(s.version<25){[['Amsterdam weekend: scout the city','Trip','2027-04-30','Spring. A scouting trip as much as a holiday: walk the neighbourhoods, a Saturday night out, and a look at what the trading firms are like.'],
+     ['Spanish-speaking trip (Andalusia: Seville, Granada, Ronda)','Trip','2027-05-31','Spring, a week. Use the Spanish, tapas evenings, the Alhambra, the Caminito del Rey.'],
+     ['Ski trip','Trip','2027-03-31','Late season, after the February dry-slope lessons. A chalet or ski-club week gives you company built in.']]
+    .forEach(([t,ty,d,n])=>{if(!s.identity.adventures.some(a=>a.title.toLowerCase()===t.toLowerCase())) s.identity.adventures.push({id:'a-'+slug(t),title:t,type:ty,status:'Planned',date:d,notes:n,u:Date.now()})});
+    s.field=s.field||{log:[],hidden:{},courses:{},kim:{n:16,t:60}};if(!s.field.focus) s.field.focus={physical:1,observe:1,social:1};
+    s.version=25}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -604,7 +611,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:24,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:25,field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -1062,7 +1069,7 @@ function convoGuideView(){
   const {fresh,old,ever}=topicSplit();
   return `<h2>Conversation guide</h2>
   <div class="card"><p><b>Your pattern:</b> with people you know, you’re funny and at ease. With people you don’t (strangers, or a group you don’t know), you hold back, and in a 1:1 you ask a lot but give little back. The familiar-group version of you is the real one. The goal is getting to him sooner, by <b>giving more of yourself</b>, <b>joining in early</b>, and <b>asking about the why</b> instead of the what. Log conversations from the Today page; the stats are in Insights › Progress › Conversations.</p></div>
-  <div class="grid g2" style="margin-top:14px">${missionCard()}<div class="card"><h3>Techniques &amp; drills</h3><p><small>This week’s focus technique, all the techniques, the stranger ladder, groups you don’t know and fallback lines are in <b>Training › Conversation</b>, where you can mark each one mastered or remove it.</small></p><button class="btn small primary" data-act="openTech">Open techniques</button></div></div>
+  <div class="grid g2" style="margin-top:14px">${missionCard()}<div class="card"><h3>Techniques &amp; drills</h3><p><small>This week’s focus technique, all the techniques, the stranger ladder, groups you don’t know, fallback lines, things to say and presence are in <b>Training › Conversation</b>, where you can mark each one mastered or remove it.</small></p><button class="btn small primary" data-act="openTech">Open techniques</button></div></div>
   <div style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">Talk bank</h3><button class="btn small" data-act="addTopic">+ Add</button></div>
   <p class="muted"><small><b>Fresh</b> topics and thought games stay at the top for two weeks, then move to the archive. Stories, opinions and questions stay permanently. Adding one takes 20 seconds, so do it whenever something interesting happens.</small></p>
   <p><small><b>Story questions</b> are the main type: a question you’re genuinely curious about, with your own story ready behind it. Ask, and let them answer first. If they run with it, follow their story. If it stalls, tell yours in under a minute and hand it back. Build them from things you’ve done and want to do.</small></p>
@@ -1247,7 +1254,7 @@ function presenceView(){
   <p><small>It will show. That’s normal, and you don’t need to hide it completely. Two levers: <b>deal with the cause</b> (the <a class="link" href="#plan/work">Work</a> page: a stated direction, plus the smallest first step on whatever you’re avoiding), and <b>contain it socially</b>: one honest line, then move to threads where you have energy. Do the 30-second reset before meetings, because that’s where foe signals cost you most. If low mood at work persists for weeks, that’s worth raising with your manager or the grad scheme lead. It’s useful information, not a weakness.</small></p></div>`;
 }
 function prioritiesView(){
-  return `<h2>Where the plan is heading</h2>${goalsCard()}<div class="card"><div class="row"><h3 class="grow">Current priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
+  return `<h2>Where the plan is heading</h2><div class="card" style="margin-bottom:14px"><div class="row"><h3 class="grow">This season’s focus</h3><button class="btn small" data-act="editFocus">Edit</button></div><div class="prio">${focusHTML()}</div><p class="muted" style="margin:10px 0 0"><small>Also behind the ◎ Priorities button at the top of every page. Rewrite it at each monthly review.</small></p></div>${goalsCard()}<div class="card"><div class="row"><h3 class="grow">Long-term priorities (${state.priorities.length}/5)</h3><button class="btn small" data-act="addPrio" ${state.priorities.length>=5?'disabled title="Five is the limit. Drop one first."':''}>+ Add</button></div>
   ${state.priorities.map(p=>`<details class="prio" open><summary style="color:var(--text)"><b>${esc(p.title)}</b> <span class="pill">${esc(p.type)}</span></summary>
   <p style="margin-top:8px"><span class="muted">Why it matters:</span> ${esc(p.why)}</p><p><span class="muted">Progress looks like:</span> ${esc(p.progress)}</p><p><span class="muted">Next 3 months:</span> ${esc(p.focus)}</p><button class="link" data-act="editPrio" data-id="${p.id}">Edit</button></details>`).join('')}
   <p class="muted" style="margin-top:10px"><small><b>Maintain, not develop:</b> ${esc(state.maintain)}<br><b>Optional / for enjoyment:</b> ${esc(state.optional)}</small> <button class="link" data-act="editMaint">Edit</button></p></div>`;
@@ -1462,7 +1469,7 @@ const FIELD=[
    {id:'d-improv',name:'Improv class',freq:1,how:'Beginners’ improv trains thinking on your feet when you don’t know what comes next, with people who are all equally exposed. Most courses are 6–8 weekly sessions.',where:'A local improv school or theatre (search “improv beginners course” + your town)'},
    {id:'d-sparcomp',name:'Calm sparring',how:'Once you’ve started a martial art: in each round, focus on slow breathing out and loose shoulders rather than winning. Composure under physical pressure carries over to everything else.',where:'Your martial arts gym'}],
   tests:[
-   {id:'t-talk3',name:'Unscripted 3-minute talk',u:'score',how:'Pick a random topic (Talk bank, or People › Things to say), start a phone recording with no prep, talk for 3 minutes. On playback rate composure 1–5: steady pace, few fillers, kept the thread, recovered from stumbles.'},
+   {id:'t-talk3',name:'Unscripted 3-minute talk',u:'score',how:'Pick a random topic (Talk bank, or Training › Conversation › Things to say), start a phone recording with no prep, talk for 3 minutes. On playback rate composure 1–5: steady pace, few fillers, kept the thread, recovered from stumbles.'},
    {id:'t-fillers',name:'Filler words in that talk',u:'numlow',how:'Count every “um”, “er”, “like” and “you know” in the same 3-minute recording. Fewer is better.'},
    {id:'t-static',name:'Dry static breath-hold',u:'secs',how:'On land only, lying down, after 2 minutes of calm normal breathing (no hyperventilating). One relaxed breath in, hold, stop at the first strong urge or at any discomfort. Most untrained people manage 45–90 seconds; with CO2 tables it often rises past 2–3 minutes within months.'},
    {id:'t-cold',name:'Full-cold shower, held calmly',u:'secs',how:'Seconds on full cold while keeping your breathing slow and controlled. Stop when the breathing goes ragged; that’s the score. Skip it if you have a heart condition.'}]},
@@ -1638,14 +1645,21 @@ function drillLi(d){const h=drillHabit(d),st=state.field.hidden?.[d.id];
   <div style="margin-top:4px">${h?`<small class="muted">${h.active?'✓ In your habits':'In your habits, paused'}</small>`:`<button class="link" data-act="fieldHabit" data-id="${d.id}">+ Track as a habit</button>`}${d.game?` · <button class="link" data-act="fgStart" data-g="${d.game}">▶ Play</button>`:''}${st==='m'?` · <button class="link" data-act="fieldMaster" data-id="${d.id}">Restore</button>`:st?'':` · <button class="link" data-act="fieldMaster" data-id="${d.id}">✓ Mastered</button>`}</div></div>
   ${st==='m'?'':`<button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${d.id}" title="${st?'Show again':'Remove: not for me'}" aria-label="${st?'Show':'Remove'} ${esc(d.name)}">${st?'Show':'×'}</button>`}</div></li>`}
 const vis=x=>fieldShowHidden||!fHid(x.id);
+function capsView(){const fo=state.field.focus||{},A=FIELD.filter(c=>fo[c.id]),B=FIELD.filter(c=>!fo[c.id]);
+  if(!A.length) return `<p class="muted" style="margin:0 0 10px"><small>Star two or three capabilities as this quarter’s focus (★ inside each one) and the rest fold away.</small></p><div class="capgrid">${FIELD.map(capCard).join('')}</div>`;
+  return `<div class="ghead" style="margin:0 2px 8px">This quarter’s focus</div><div class="capgrid">${A.map(capCard).join('')}</div>
+  <details class="fold" data-fold="cap-other" ${fold['cap-other']?'open':''} style="margin-top:14px"><summary><b>Other capabilities (${B.length})</b> <span class="muted">· take the field tests, train later</span></summary><div class="capgrid" style="margin-top:10px">${B.map(capCard).join('')}</div></details>`}
 function capCard(c){const T=c.tests.filter(vis),D=c.drills.filter(d=>state.field.hidden?.[d.id]!=='m'&&vis(d)),DM=c.drills.filter(d=>state.field.hidden?.[d.id]==='m');if(!T.length&&!D.length) return '';const qs=quarterStart(today());
   const tq=T.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
   return `<details class="fold capf" data-fold="cap-${c.id}" ${fold['cap-'+c.id]?'open':''}><summary><span class="capi" aria-hidden="true">${c.icon}</span><b>${esc(c.name)}</b><span class="grow"></span><small class="muted">${tq}/${T.length} tested</small></summary>
-  <div class="capbody"><p class="muted" style="margin-top:0"><small>${c.why}</small></p>
+  <div class="capbody"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><p class="muted grow" style="margin-top:0"><small>${c.why}</small></p><button class="btn small" data-act="capFocus" data-id="${c.id}" aria-pressed="${!!state.field.focus?.[c.id]}">${state.field.focus?.[c.id]?'★ Focus':'☆ Focus'}</button></div>
   ${T.length?`<div class="ghead">Field tests</div><ul class="list">${T.map(testLi).join('')}</ul>`:''}
   ${D.length?`<details data-fold="fd-${c.id}" ${fold['fd-'+c.id]?'open':''}><summary>Training drills (${D.length})</summary><ul class="list">${D.map(drillLi).join('')}</ul></details>`:''}
   ${DM.length?`<details data-fold="fm-${c.id}" ${fold['fm-'+c.id]?'open':''}><summary>Mastered (${DM.length})</summary><ul class="list">${DM.map(drillLi).join('')}</ul></details>`:''}
   ${(FIELD_READ[c.id]||[]).length?`<details data-fold="fr-${c.id}" ${fold['fr-'+c.id]?'open':''}><summary>Further reading (${FIELD_READ[c.id].length})</summary><ul class="list">${FIELD_READ[c.id].map(([t,a,w])=>{const b=state.books.find(x=>x.title.toLowerCase()===t.toLowerCase());return `<li><b>${esc(t)}</b> <small class="muted">· ${esc(a)}</small><br><small>${w}</small><br>${b?`<small class="muted">✓ On your reading list${b.status==='Finished'?' (finished)':''}</small>`:`<button class="link" data-act="fieldBook" data-t="${esc(t)}" data-a="${esc(a)}" data-c="${esc(c.name)}">+ Add to reading list</button>`}</li>`}).join('')}</ul></details>`:''}</div></details>`}
+const spOn=()=>state.habits.some(h=>/^spanish/i.test(h.name)&&h.active);
+function focusHTML(){const lines=String(state.focusList||PRIO_DEFAULT).split('\n').map(l=>l.trim()).filter(Boolean);let h='',open=false;
+  lines.forEach((l,i)=>{if(l.startsWith('- ')){if(!open){h+='<ul>';open=true}h+=`<li><small>${esc(l.slice(2))}</small></li>`}else{if(open){h+='</ul>';open=false}h+=i===0?`<p class="muted" style="margin:0"><small>${esc(l)}</small></p>`:`<h4>${esc(l)}</h4>`}});if(open) h+='</ul>';return h}
 const SKILL_CATS=[['move','🕺','Movement, dance & sport'],['out','⛰️','Outdoors & adventure'],['prac','🛠️','Practical & everyday'],['social','🥂','Social & presence'],['mind','📚','Mind, money & culture']];
 const SKILL_STATUS=[['Idea','Interested'],['Booked','Learning'],['Done','Can do']];
 const SKILL_TARGET_PH={'c-drawing':'e.g. a recognisable portrait of a friend by spring','c-music':'e.g. 3 pieces from memory to play for friends; learn one new piece a quarter','c-chess':'e.g. Lichess rapid rating 1600, or a season in a club league','c-poker':'e.g. host a monthly game and track results over 20 sessions','c-dance-basic':'e.g. 12 moves including 3 partner moves, by the next wedding','c-dele':'e.g. pass DELE A2 by the autumn'};
@@ -1740,20 +1754,21 @@ function fgTickFn(){const g=fieldGame,el=$('#fgClock');if(!g||!el||(g.phase!=='s
   if(left<=0){clearInterval(fieldTick);fieldTick=null;if(g.kind==='kim'){g.phase='recall';render()}else fgMathsEnd()}}
 function fgMathsEnd(){const g=fieldGame;if(!g||g.phase!=='run') return;g.pb=logField('t-maths',g.score,g.skipped+' skipped');g.phase='result';save();render()}
 function fieldView(){const F=state.field,qs=quarterStart(today());
-  const tests=FIELD.flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
+  const fo=F.focus||{},fc=FIELD.filter(c=>fo[c.id]),tests=(fc.length?fc:FIELD).flatMap(c=>c.tests).filter(t=>!fHid(t.id)),doneQ=tests.filter(t=>testSeries(t).some(e=>e.d>=qs&&(!t.auto||e.v))).length;
   const pbs=fieldPBs(qs);
   const nHidden=FIELD.flatMap(c=>[...c.drills,...c.tests]).filter(x=>F.hidden?.[x.id]===1).length,cDone=FIELD_COURSES.filter(c=>F.courses?.[c.id]?.s==='Done').length,sec=secSel.training||'caps';
   return `<h2>Training</h2>${fieldGame?gameCard():''}
-  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>field tests this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>skills you can do</span></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="kpis"><div class="kpi"><b>${doneQ}/${tests.length}</b><span>${fc.length?'focus tests':'field tests'} this quarter</span></div><div class="kpi"><b>${pbs}</b><span>personal bests this quarter</span></div><div class="kpi"><b>${cDone}</b><span>skills you can do</span></div></div>
   ${bar(tests.length?doneQ/tests.length*100:0)}
-  <p style="margin:10px 0 8px"><small>Drills are the training; field tests measure it. Test each capability <b>once a quarter</b> (the first weekend of Jan, Apr, Jul and Oct) and watch the numbers move. Remove anything that isn’t for you with ×, and mark drills mastered once they’re automatic.</small></p>
+  <p style="margin:10px 0 8px"><small>Train your focus capabilities; take the field tests <b>once a quarter</b> (first weekend of Jan, Apr, Jul, Oct). × removes what isn’t for you; ✓ marks a drill mastered.</small></p>
   <div class="row"><button class="btn small primary" data-act="fgStart" data-g="kim">▶ Kim’s game</button><label class="row" style="gap:4px"><small class="muted">objects</small><select data-act2="kimN" style="width:auto;padding:3px 6px">${[12,16,20,24].map(n=>`<option ${n===F.kim.n?'selected':''}>${n}</option>`).join('')}</select></label><label class="row" style="gap:4px"><small class="muted">seconds</small><select data-act2="kimT" style="width:auto;padding:3px 6px">${[90,60,45,30].map(n=>`<option ${n===F.kim.t?'selected':''}>${n}</option>`).join('')}</select></label>
   <button class="btn small primary" data-act="fgStart" data-g="maths">▶ Maths sprint</button><span class="grow"></span>${nHidden?`<button class="link" data-act="fieldShowHidden">${fieldShowHidden?'Hide the hidden ones':'Show hidden ('+nHidden+')'}</button>`:''}</div></div>
   <div class="seg2" role="tablist" aria-label="Training sections">${[['caps','Capabilities'],['convo','Conversation'],['skills','Skills']].map(([id,l])=>`<button class="segb ${sec===id?'on':''}" role="tab" aria-selected="${sec===id}" data-act="secSel" data-k="training" data-v="${id}">${l}</button>`).join('')}</div>
-  ${sec==='skills'?skillsView():sec==='convo'?trainConvoView():`<div class="capgrid">${FIELD.map(capCard).join('')}</div>`}`}
+  ${sec==='skills'?skillsView():sec==='convo'?trainConvoView():capsView()}`}
 
 function techLi(x,mode){return `<li><details><summary style="color:var(--text)"><b>${esc(x.name)}</b></summary><p style="margin-top:6px"><small>${x.idea}</small></p><p><small><b>Practise:</b> ${x.practise}<br><b>Example:</b> ${x.example}<br><b>At work:</b> ${x.work}</small></p></details>
   <div style="margin-top:4px">${mode==='active'?`<button class="link" data-act="fieldMaster" data-id="${x.id}">✓ Mastered</button> · <button class="link" style="color:var(--muted)" data-act="fieldHide" data-id="${x.id}">Remove</button>`:`<button class="link" data-act="${mode==='m'?'fieldMaster':'fieldHide'}" data-id="${x.id}">Restore</button>`}</div></li>`}
+const noH2=h=>h.replace(/^\s*<h2>[\s\S]*?<\/h2>/,'');
 function trainConvoView(){const H=state.field.hidden||{},A=TECH.filter(x=>!H[x.id]),M=TECH.filter(x=>H[x.id]==='m'),R=TECH.filter(x=>H[x.id]&&H[x.id]!=='m'),t=focusTech(),n=A.length||TECH.length;
   const ref=(k,title,body)=>`<details class="fold capf" data-fold="${k}" ${fold[k]?'open':''}><summary><b>${title}</b></summary><div class="capbody">${body}</div></details>`;
   return `<div class="card" style="margin-bottom:14px"><div class="row"><button class="btn small" data-act="focusPrev" aria-label="Previous technique">‹</button><h3 class="grow" style="margin:0;text-align:center">This week’s focus: ${esc(t.name)}</h3><button class="btn small" data-act="focusNext" aria-label="Next technique">›</button></div>
@@ -1791,9 +1806,11 @@ function trainConvoView(){const H=state.field.hidden||{},A=TECH.filter(x=>!H[x.i
   <li><b>Challenged in a meeting</b><br><small>"Good question. The short answer is X. I’ll check Y and come back to you by Friday."</small></li></ul>
   <h4>Status, without playing games</h4>
   <p><small><b>Earn the right to tease:</b> tease the situation or yourself first. <b>Reveal before you joke:</b> humour from someone people know a little about lands as warmth. <b>Calm beats clever:</b> whoever looks least bothered wins. <b>Read the room early</b>, and <b>don’t replay it</b>.</small></p>`)}
+  ${ref('tc-say','Things to say',noH2(nothingView()))}
+  ${ref('tc-presence','Presence & body language',noH2(presenceView()))}
   </div>`}
 /* ---------- in-page sections ---------- */
-const SECTIONS={people:[['talk','Conversation',()=>convoGuideView()],['nothing','Things to say',()=>nothingView()],['presence','Presence',()=>presenceView()],['confidence','Confidence',()=>VIEWS.confidence()]],
+const SECTIONS={people:[['talk','Conversation',()=>convoGuideView()],['confidence','Confidence',()=>VIEWS.confidence()]],
   progress:[['overview','Consistency',()=>progressView()],['convo','Conversations',()=>convoStatsView()],['worklog','Work log',()=>workStatsView()]]};
 const secSel={people:'talk',progress:'overview',training:'caps'};
 function sectionView(key,title){const L=SECTIONS[key],cur=L.find(x=>x[0]===secSel[key])||L[0];
@@ -1838,6 +1855,11 @@ function gymForm(e){formModal({title:'Edit lift entry',values:e,fields:[{k:'d',l
 function liftForm(l){formModal({title:l?l.name:'New lift',values:l||{lo:6,hi:10,active:'1'},fields:[{k:'name',label:'Lift',req:1,ph:'e.g. Incline dumbbell press'},
   {k:'lo',label:'Bottom of rep range',type:'number',num:1,min:1},{k:'hi',label:'Top of rep range',type:'number',num:1,min:1},{k:'active',label:'Show it',type:'select',options:[['1','Yes'],['0','No, hide it']]}],
   onSave(v){v.active=v.active!=='0'&&v.active!==false;if(l) Object.assign(l,v);else state.lifts.push({id:uid(),...v})},onDelete:l?()=>{state.lifts=state.lifts.filter(x=>x.id!==l.id)}:null})}
+function bookCard(){const t=today(),lim=addDays(t,75);
+  const a=state.identity.adventures.filter(x=>(x.status==='Planned'||x.status==='Idea')&&x.date&&x.date>=t&&x.date<=lim&&!(x.snooze&&x.snooze>t)).sort((x,y)=>x.date.localeCompare(y.date))[0];if(!a) return '';
+  const n=state.identity.adventures.filter(x=>(x.status==='Planned'||x.status==='Idea')&&x.date&&x.date>=t&&x.date<=lim).length;
+  return `<div class="card bookc"><div class="row" style="flex-wrap:nowrap"><span class="grow"><small class="muted">Next to book${n>1?` · ${n} due soon`:''}</small><br><b>${esc(a.title)}</b> <small class="muted">· by ${fmtShort(a.date)}</small></span>
+  <button class="btn small primary" data-act="advBooked" data-id="${a.id}">Booked ✓</button><button class="link" style="color:var(--muted)" data-act="advSnooze" data-id="${a.id}">Later</button></div></div>`}
 function sideCards(up,reading,obs){return `  <div class="card"><div class="row"><h3 class="grow">Coming up</h3><button class="btn small" data-act="addPlan">+ Add</button></div>
   ${up.length?`<ul class="list">${up.slice(0,6).map(x=>`<li class="row"><span class="grow"><button class="link" style="color:var(--text)" data-act="editAdv" data-id="${x.id}">${esc(x.title)}</button> <span class="muted">· ${fmtShort(x.date)}</span></span><span class="pill">${esc(x.status)}</span></li>`).join('')}</ul>`:'<p class="muted">Nothing dated yet. Having one thing to look forward to each week is worth more than it sounds.</p>'}
   <p class="muted" style="margin-top:6px"><small>Dated plans and adventures. Undated ideas live in <a class="link" href="#plan/interests">Plan › Interests</a>.</small></p></div>
@@ -1852,7 +1874,7 @@ VIEWS.today=()=>{
   const obs=observations(addDays(t,-60));const mode=todayMode();
   const side=sideCards(up,reading,obs);
   return `  ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
-  ${mode==='morning'?morningView():mode==='day'?`<div class="grid g32"><div class="grid">${loopCard(false)}${threeCard(false)}${habitsCard()}${sleepSlot()}${todoCard()}</div>
+  ${mode==='morning'?morningView():mode==='day'?`<div class="grid g32"><div class="grid">${loopCard(false)}${threeCard(false)}${habitsCard()}${bookCard()}${sleepSlot()}${todoCard()}</div>
   <div class="grid">${timeCard()}${WALK_MINI}</div></div>${folds(side)}`
   :`<div class="grid g32"><div class="grid">${ciDate===t?loopCard(true)+threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${sleepSlot()}</div>
   <div class="grid">${habitsCard()}${todoCard()}${timeCard()}${WALK_MINI}</div></div>${folds(side)}`}`;
@@ -1973,13 +1995,13 @@ VIEWS.development=()=>{
   <div class="card"><div class="row"><h3 class="grow">Adventures &amp; things to try</h3><button class="btn small" data-act="addAdv">+ Add</button></div>
   <p class="muted"><small>Move ideas to Planned, then Booked. Booking is the step that matters. When something’s done, turn it into a story for your conversation bank.</small></p>
   <ul class="list">${adv.map(a=>`<li class="row"><span class="grow"><button class="link" data-act="editAdv" data-id="${a.id}"><b>${esc(a.title)}</b></button> <span class="pill">${esc(a.status)}</span><br><small class="muted">${esc(a.type)}${a.date?' · '+fmtShort(a.date):''}${a.notes?' · '+esc(a.notes.slice(0,80)):''}</small></span>${a.status==='Done'&&!a.storied?`<button class="btn small" data-act="advStory" data-id="${a.id}">→ Story</button>`:''}</li>`).join('')}</ul></div></div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Spanish</h3>
+  <div class="grid g2" style="margin-top:14px"><div class="card">${spOn()?'<h3>Spanish</h3>':`<details data-fold="spanish" ${fold.spanish?'open':''}><summary><b>Spanish</b> <span class="muted">· paused</span></summary>`}
   ${bindField('spanish.level','Current level / stage',1,'e.g. A2 — can handle simple conversations')}
   ${bindField('spanish.resources','Resources',2,'e.g. app for daily minimum; podcast for listening; one tutor session a fortnight later on')}
   ${bindField('spanish.topics','Topics studied',2)}
   ${bindField('spanish.progress','Progress',2)}
   ${bindField('spanish.next','Next learning activity',1)}
-  <p class="muted"><small>Once past beginner level, try a conversation exchange in Cambridge. It’s Spanish, a social activity and a thread all at once.</small></p></div>
+  <p class="muted"><small>Once past beginner level, try a conversation exchange in Cambridge. It’s Spanish, a social activity and a thread all at once.</small></p>${spOn()?'':'</details>'}</div>
   <div>${filmsCard().replace('style="margin-top:14px"','')}</div></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Reading</h3><button class="btn small" data-act="addBook">+ Book</button></div>
   <table><thead><tr><th>Book</th><th>Status</th><th>Where I am</th><th>Notes</th></tr></thead><tbody>
@@ -2279,11 +2301,13 @@ const ACT={
   missionDone(){convoForm(null,{mission:state.convo.mission})},editConvo(el){convoForm(state.convo.log.find(l=>l.id===el.dataset.id))},
   addStory(){storyForm()},editStory(el){storyForm(state.convo.stories.find(s=>s.id===el.dataset.id))},
   focusPrev(){const n=techActive().length;state.convo.focus=(state.convo.focus%n+n-1)%n;save();render()},focusNext(){const n=techActive().length;state.convo.focus=(state.convo.focus%n+1)%n;save();render()},
-  showFocus(){const lines=String(state.focusList||PRIO_DEFAULT).split('\n').map(l=>l.trim()).filter(Boolean);let h='',open=false;
-    lines.forEach((l,i)=>{if(l.startsWith('- ')){if(!open){h+='<ul>';open=true}h+=`<li><small>${esc(l.slice(2))}</small></li>`}else{if(open){h+='</ul>';open=false}h+=i===0?`<p class="muted" style="margin:0"><small>${esc(l)}</small></p>`:`<h4>${esc(l)}</h4>`}});if(open) h+='</ul>';
+  showFocus(){const h=focusHTML();
     const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="dialog" role="dialog" aria-label="Priorities"><h3>Priorities</h3><div class="prio">${h}</div><div class="row end" style="margin-top:14px"><button class="btn" data-act="editFocus">Edit</button><button class="btn primary" data-act="closeModal">Close</button></div></div>`;m.hidden=false},
   editFocus(){formModal({title:'Edit priorities',intro:'<p class="muted"><small>One item per line. Start a line with “- ” for a bullet; other lines become headings. The first line is a subtitle.</small></p>',values:{p:state.focusList||PRIO_DEFAULT},fields:[{k:'p',label:'Priorities',type:'textarea',rows:16}],onSave(v){state.focusList=v.p}})},
   ctrReset(){const c=state.counter;if(c?.start){const n0=Math.round((parse(today())-parse(c.start))/864e5);if(!confirm(`Counter: ${n0} day${n0===1?'':'s'} (best ${Math.max(c.best||0,n0)}). Reset to 0?`)) return;const n=Math.round((parse(today())-parse(c.start))/864e5);state.counter={start:today(),best:Math.max(c.best||0,n),u:Date.now()}}else state.counter={start:today(),best:0,u:Date.now()};save();render()},
+  capFocus(el){const f=state.field.focus||(state.field.focus={}),id=el.dataset.id;if(f[id]) delete f[id];else f[id]=1;fold['cap-'+id]=true;save();render()},
+  advBooked(el){const a=state.identity.adventures.find(x=>x.id===el.dataset.id);if(!a) return;a.status='Booked';a.u=Date.now();save();render();showToast('Booked. Something to look forward to.')},
+  advSnooze(el){const a=state.identity.adventures.find(x=>x.id===el.dataset.id);if(!a) return;a.snooze=addDays(today(),7);a.u=Date.now();save();render();showToast('Hidden for a week')},
   openTech(){secSel.training='convo';location.hash='#plan/field';render()},
   fieldMaster(el){const h=state.field.hidden,id=el.dataset.id;if(h[id]==='m') delete h[id];else h[id]='m';save();render();if(h[id]==='m') showToast('Marked as mastered')},
   setFocus(el){state.convo.focus=+el.dataset.i;save();render();scrollTo(0,0)},
@@ -2372,7 +2396,7 @@ const SUB={insights:[['mood','Mood'],['sleep','Sleep'],['habits','Habits'],['pro
 const ROUTES={today:()=>VIEWS.today(),gym:gymView,'insights/mood':()=>VIEWS.mood(),'insights/sleep':sleepView,'insights/habits':()=>VIEWS.habits(),'insights/conversations':convoStatsView,'insights/work':workStatsView,'insights/progress':()=>sectionView('progress','Progress'),'plan/people':()=>sectionView('people','People'),
   review:()=>VIEWS.reviews(),'plan/priorities':prioritiesView,'plan/field':fieldView,'plan/talk':convoGuideView,'plan/nothing':nothingView,'plan/presence':presenceView,'plan/confidence':()=>VIEWS.confidence(),'plan/work':()=>VIEWS.work(),'plan/interests':()=>VIEWS.development(),data:()=>VIEWS.data()};
 const ALIASES={field:'plan/field',dashboard:'today',mood:'insights/mood',sleep:'insights/sleep',habits:'insights/habits',conversation:'plan/talk',work:'plan/work',development:'plan/interests',confidence:'plan/confidence',reviews:'review',insights:'insights/mood',plan:'plan/priorities'};
-const MOVED={'plan/talk':['plan/people','people','talk'],'plan/nothing':['plan/people','people','nothing'],'plan/presence':['plan/people','people','presence'],'plan/confidence':['plan/people','people','confidence'],
+const MOVED={'plan/talk':['plan/people','people','talk'],'plan/nothing':['plan/field','training','convo'],'plan/presence':['plan/field','training','convo'],'plan/confidence':['plan/people','people','confidence'],
   'insights/conversations':['insights/progress','progress','convo'],'insights/work':['insights/progress','progress','worklog']};
 const resolveTab=h=>{h=ALIASES[h]||h;const m=MOVED[h];if(m){secSel[m[1]]=m[2];h=m[0]}return ROUTES[h]?h:'today'};
 let tab=resolveTab(location.hash.slice(1));

@@ -1059,7 +1059,7 @@ function practiceCard(){
   :`<div class="row" style="margin-bottom:8px"><small class="muted">Draw a side quest:</small>${['Easy','Medium','Bold'].map(l=>`<button class="btn small" data-act="drawMission" data-lv="${l}">${l}</button>`).join('')}</div>`}
   ${sug?`<p style="margin:0"><small><span class="muted">Confidence ladder:</span> ${esc(sug.text)}</small> <button class="link" data-act="logChallenge" data-id="${sug.id}">I did this</button></p>`:''}</div>`;
 }
-const QL=[['logConvo','💬','Conversation'],['quickName','👤','Name'],['addTopic','💡','Topic or story'],['logWalk','🚶','Walk'],['logTime','⏱','Time'],['logWork','🛠','Work win'],['logChallenge','🪜','Challenge'],['drill','🗣','Practise an answer'],['addFilm','🎬','Film or TV'],['addPlan','📅','Plan or adventure'],['openField','🎯','Field test'],['shopAdd','🛒','Shopping item']];
+const QL=[['quickName','👤','Name'],['wwcd','🧭','What would Chad do?'],['addTopic','💡','Topic or story'],['logTime','⏱','Time'],['shopAdd','🛒','Shopping item'],['addPlan','📅','Plan or adventure'],['addFilm','🎬','Film or TV'],['logChallenge','🪜','Challenge'],['drill','🗣','Practise an answer'],['logConvo','💬','Conversation']];
 let qlOpen=false;
 function counterChip(){const c=state.counter;
   if(!c?.start) return `<button class="ctrchip" data-act="ctrReset" aria-label="Start the counter"><span class="ctrn" style="font-size:12px;font-weight:500">Start</span></button>`;
@@ -1067,7 +1067,7 @@ function counterChip(){const c=state.counter;
   return `<button class="ctrchip${n>=30?' done':''}" data-act="ctrReset" title="Best: ${best} days. Tap to reset." aria-label="Counter: ${n} days, best ${best}. Tap to reset.">
   <svg class="ctrring" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" class="trk"/><circle cx="13" cy="13" r="10" class="val" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 13 13)"/></svg>
   <span class="ctrn">${n}<small>${n<30?'/30':'d'}</small></span></button>`}
-function quickLogCard(right=''){return `<div class="qlog${qlOpen?' open':''}"><div class="qlhead"><button class="qlbtn" data-act="qlToggle" aria-expanded="${qlOpen}"><span class="qlplus" aria-hidden="true">${qlOpen?'×':'+'}</span><span class="qllab">Quick log</span><small class="qlhint">${qlOpen?'Close':'Conversation, name, walk, time…'}</small></button>${right}</div>
+function quickLogCard(right=''){return `<div class="qlog${qlOpen?' open':''}"><div class="qlhead"><button class="qlbtn" data-act="qlToggle" aria-expanded="${qlOpen}"><span class="qlplus" aria-hidden="true">${qlOpen?'×':'+'}</span><span class="qllab">Quick log</span><small class="qlhint">${qlOpen?'Close':'Name, Chad, topic, time…'}</small></button>${right}</div>
   ${qlOpen?`<div class="qlgrid">${QL.map(([a,ic,l])=>`<button class="qlitem" data-act="ql" data-a="${a}"><span class="qlic" aria-hidden="true">${ic}</span><span>${l}</span></button>`).join('')}</div>`:''}</div>`}
 function convoGuideView(){
   const {fresh,old,ever}=topicSplit();
@@ -2216,6 +2216,8 @@ const ACT={
   qlToggle(){qlOpen=!qlOpen;render()},
   ql(el){qlOpen=false;render();ACT[el.dataset.a](el)},
   openField(){location.hash='#plan/field'},
+  wwcd(){const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><form class="dialog" id="wform"><h3>What would Chad do?</h3><p>Step outside it for a second. If you watched someone else in exactly your spot, what would you tell him to do?</p><ul><li><b>Push for what you want:</b> the message, the ask, the session, the thing you’re putting off.</li><li><b>Or do something you enjoy,</b> properly and without guilt.</li></ul><p class="muted"><small>Sitting and stewing is the only option that doesn’t count. Nothing here is saved.</small></p><label class="field" for="f_w"><span>Right now, I’m going to…</span><input id="f_w" name="w" autocomplete="off"></label><div class="row end"><button type="button" class="btn ghost" data-act="closeModal">Cancel</button><button class="btn primary">Go</button></div></form>`;m.hidden=false;
+    $('#wform').onsubmit=e=>{e.preventDefault();closeModal();showToast('Go and do it.')};setTimeout(()=>$('#f_w').focus(),0)},
   fgStart(el){const k=el.dataset.g;clearInterval(fieldTick);fieldTick=null;
     if(k==='kim'){const n=state.field.kim.n,t=state.field.kim.t,idx=[...KIM.keys()].sort(()=>Math.random()-.5).slice(0,n);fieldGame={kind:'kim',phase:'study',items:idx,n,t,end:Date.now()+t*1000}}
     else fieldGame={kind:'maths',phase:'run',end:Date.now()+60000,q:mathQ(),score:0,skipped:0};

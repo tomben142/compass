@@ -15,7 +15,7 @@
   color-scheme: light;
   --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5; --line:#dde3ea;
   --text:#1a2230; --muted:#5b6676; --accent:#2a5fa8; --accent-soft:#e6edf7; --accent-2:#2e7a71;
-  --pos:#257de0; --neg:#ec4647; --warm:#fbf6ec; --warm-line:#e6d4ad; --shadow:0 1px 2px rgba(16,24,40,.05);
+  --pos:#257de0; --neg:#ec4647; --warn:#a8650a; --warm:#fbf6ec; --warm-line:#e6d4ad; --shadow:0 1px 2px rgba(16,24,40,.05);
   --avg:#257de0; --dot:#9c9c9c;
   --heat-0:#ecece8; --h1:#cce3fd; --h2:#9dc8f7; --h3:#519ced; --h4:#2370cd; --h5:#0f4a96;
 }
@@ -24,7 +24,7 @@
     color-scheme: dark;
     --bg:#0f141a; --surface:#161c24; --surface-2:#1e2630; --line:#2a3441;
     --text:#e6ebf1; --muted:#93a0b0; --accent:#5b9be0; --accent-soft:#1a2a3e; --accent-2:#62b3a7;
-    --pos:#338ced; --neg:#eb6263; --warm:#211d15; --warm-line:#4a3e25; --shadow:none;
+    --pos:#338ced; --neg:#eb6263; --warn:#e3a857; --warm:#211d15; --warm-line:#4a3e25; --shadow:none;
     --avg:#338ced; --dot:#777777;
     --heat-0:#262626; --h1:#0e3d7e; --h2:#1757ac; --h3:#2370cd; --h4:#519ced; --h5:#9dc8f7;
   }
@@ -154,6 +154,26 @@ header{padding-top:env(safe-area-inset-top)}
 .lsteps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .lstep{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .lstep.ok{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chead{all:unset;display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;min-width:0}
+.chead:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.chev{color:var(--muted);font-size:12px;width:14px;text-align:center}
+.pbar{position:relative;height:8px;background:var(--surface-2);border-radius:4px;margin-top:6px}
+.pbar i{display:block;height:8px;border-radius:4px;transition:width .3s}
+.pbar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--text);opacity:.6;border-radius:1px;transform:translateX(-1px)}
+.tsum{display:flex;align-items:center;gap:12px;margin-top:10px}
+.tsum>b{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.tsum>span{font-size:13px;color:var(--muted);line-height:1.35}
+.t-ok{color:var(--accent-2)}.t-behind{color:var(--warn)}
+.cichips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+details.expl{margin-top:8px}
+details.expl>summary{font-size:13px;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.expl>summary::-webkit-details-marker{display:none}
+details.expl>summary::before{content:"i";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line);font-size:11px;font-style:italic;font-weight:700;font-family:Georgia,serif}
+details.expl[open]>summary{margin-bottom:4px}
+.lifts .spark{width:96px;height:30px;flex:none}
+.lifts .e1{display:flex;flex-direction:column;align-items:flex-end;min-width:64px;font-variant-numeric:tabular-nums}
+.lifts .e1 small{font-size:12px}.lifts .e1 .up{color:var(--accent-2)}
+.walkcard{margin-top:14px}
 .lbar{height:4px;border-radius:2px;background:var(--surface-2);margin-top:10px;overflow:hidden}
 .lbar i{display:block;height:4px;background:var(--accent);border-radius:2px;transition:width .3s}
 .wdots{display:flex;gap:5px;flex:none}
@@ -474,6 +494,10 @@ function migrate(s){
   if(s.version<27){if(!Array.isArray(s.shopping)) s.shopping=[];const now=Date.now();
     [{t:'Daypack (20–30 L, comfortable, water-resistant)',cat:'Other',when:'Soon',note:'Hikes, the gym, scouting weekends and trips.'},{t:'Wide-toe-box shoes',cat:'Clothes',when:'Later',note:'For the house and walks; supports the feet routine.'},{t:'Large ice cube moulds',cat:'Kitchen',when:'Soon',note:''}]
     .forEach((x,k)=>{if(!s.shopping.some(y=>y.t.toLowerCase()===x.t.toLowerCase())) s.shopping.push({id:'sh27-'+k+'-'+now.toString(36),...x,done:false,u:now})});s.version=27}
+  if(s.version<28){if(!Array.isArray(s.lifts)) s.lifts=[];const L=s.lifts,f=id=>L.find(x=>x.id===id);
+    const swap=(oldId,id,name)=>{const o=f(oldId);if(o) o.active=false;if(!f(id)){const n={id,name,lo:6,hi:10,active:true};const i=o?L.indexOf(o)+1:L.length;L.splice(i,0,n)}};
+    swap('l-bench-press','l-dumbbell-bench-press','Dumbbell bench press');swap('l-overhead-press','l-seated-dumbbell-shoulder-press','Seated dumbbell shoulder press');
+    const r=f('l-seated-cable-row');if(r&&r.name==='Seated cable row') r.name='Row (T-bar or seated cable)';s.version=28}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -486,7 +510,7 @@ const DEFAULT_GOALS=()=>{const t=today();const G=(title,area,months,next,extra={
    G('Finish the quant risk course','next',0,'Set a finish date and a weekly time target'),
    G('A successful OT cyber rotation','job',0,'Agree with my manager what success looks like')]};
 const DEFAULT_TIME=()=>[['Job hunting',120,'limit'],['Quant risk course',180,'target'],['Reading',150,'target'],['Speaking practice',60,'target']].map(([name,target,kind])=>({id:'tc-'+slug(name),name,target,kind,active:true}));
-const DEFAULT_LIFTS=()=>[['Bench press',6,10],['Squat',6,10],['Lat pulldown',8,12],['Overhead press',6,10],['Seated cable row',8,12],['Romanian deadlift',6,10]].map(([name,lo,hi])=>({id:'l-'+slug(name),name,lo,hi,active:true}));
+const DEFAULT_LIFTS=()=>[['Dumbbell bench press',6,10],['Squat',6,10],['Lat pulldown',8,12],['Seated dumbbell shoulder press',6,10],['Row (T-bar or seated cable)',8,12,'l-seated-cable-row'],['Romanian deadlift',6,10]].map(([name,lo,hi,id])=>({id:id||'l-'+slug(name),name,lo,hi,active:true}));
 const DEFAULT_WORK=()=>({direction:'',line:'',quarter:'',avoid:[],log:[]});
 const READING_ORDER=[
  ['Supercommunicators','Charles Duhigg','Communication'],['The Places in Between','Rory Stewart','Travel'],['Talk','Alison Wood Brooks','Communication'],['How to Know a Person','David Brooks','Communication'],
@@ -615,7 +639,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:27,shopping:[],wwcd:[],field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:28,shopping:[],wwcd:[],field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
@@ -833,8 +857,10 @@ const PROTOCOL=`<ol class="steps">
 function scaleRow(m,c){return `<div class="scale"><div class="scale-h"><span>${S[m].label}</span><span class="muted sdesc" id="sd-${m}">${c[m]?esc(S[m].desc[c[m]-1]):''}</span></div>
 <div class="seg" role="group" aria-label="${S[m].label}">${[1,2,3,4,5].map(v=>`<button data-act="setScale" data-m="${m}" data-v="${v}" class="${c[m]===v?'on':''}" title="${v}: ${esc(S[m].desc[v-1])}" aria-pressed="${c[m]===v}">${v}</button>`).join('')}</div></div>`}
 function needsProtocol(c){return !c.protoHidden&&((c.mood&&c.mood<=2)||(c.stress&&c.stress>=4))}
+let ciOpen=null;
+function ciMini(d,c){return `<div class="card"><div class="row" style="flex-wrap:nowrap"><span class="grow"><b>✓ Check-in</b> <small class="muted">· ${d===today()?'today':fmtDate(d)}</small><span class="cichips">${METRICS.filter(k=>c[k]!=null).map(k=>`<span class="pill">${esc(S[k].label.split(' ')[0])} ${c[k]}</span>`).join('')}</span></span><button class="btn small" data-act="ciExpand">Edit</button></div></div>`}
 function checkinCard(){
-  const d=ciDate,c=state.checkins[d]||{};const groups=[...new Set(state.factorDefs.map(f=>f.group))];
+  const d=ciDate,c=state.checkins[d]||{};if(c.mood!=null&&ciOpen!==d) return ciMini(d,c);if(c.mood==null) ciOpen=d;const groups=[...new Set(state.factorDefs.map(f=>f.group))];
   const hasText=TEXTQ.some(q=>c[q[0]]);
   return `<div class="card"><div class="ci-date"><button class="btn small" data-act="ciPrev" aria-label="Previous day">‹</button><strong>${d===today()?'Today · ':''}${fmtDate(d)}</strong><button class="btn small" data-act="ciNext" ${d>=today()?'disabled':''} aria-label="Next day">›</button></div>
   ${METRICS.map(m=>scaleRow(m,c)).join('')}
@@ -847,7 +873,7 @@ function checkinCard(){
   </details>
   <details ${hasText?'open':''}><summary>A few words (optional)</summary>
   ${TEXTQ.map(([k,l])=>`<label class="field"><span>${l}</span><textarea rows="2" data-ci="${k}">${esc(c[k]||'')}</textarea></label>`).join('')}
-  </details></div>`;
+  </details><div class="row end" style="margin-top:10px"><button class="btn small" data-act="ciCollapse">Done · minimise</button></div></div>`;
 }
 function sleepWarn(s){const b=tmin(s?.bed),w=tmin(s?.wake);const odd=(b!=null&&b>=600&&b<1080)||(w!=null&&w>=780);
   return odd?'Check the times: that looks like daytime. Times use the 24-hour clock, so 12:40 am is 00:40 and 7:30 am is 07:30.':''}
@@ -912,7 +938,7 @@ function sleepView(){
   <div class="legend"><span>Bar = lights out → woke · colour = quality:</span>${[1,2,3,4,5].map(v=>`<span><i style="width:11px;height:11px;border-radius:3px;background:var(--h${v})"></i>${v}</span>`).join('')}<span><i style="width:11px;height:11px;border-radius:3px;background:var(--dot)"></i>not rated</span></div>
   <div class="chartbox" id="sleepchart"></div></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>What tends to come with better or worse sleep</h3>
-  <p class="muted"><small>Compares nights with and without each factor: tags from that night, plus your check-in tags and habits from the day before. These are co-occurrences, not causes. The right-hand column shows how often you woke with your mind racing or stressed.</small></p>
+  <details class="expl"><summary>How this is worked out</summary><p class="muted"><small>Compares nights with and without each factor: tags from that night, plus your check-in tags and habits from the day before. These are co-occurrences, not causes. The right-hand column shows how often you woke with your mind racing or stressed.</small></p></details>
   ${as.length?`<div class="assoc">${as.slice(0,14).map(a=>{const w=Math.abs(a.diff)/maxA*50;return `<span>${esc(a.label)}</span><div class="track" title="${esc(a.label)}: quality ${r1(a.mW)} on ${a.nW} nights with, ${r1(a.mWo)} on ${a.nWo} without"><div class="bar" style="background:${a.diff>0?'var(--pos)':'var(--neg)'};${a.diff>=0?'left:50%':'right:50%'};width:${w}%"></div></div>
   <span class="muted"><small>${a.diff>=0?'+':''}${r1(a.diff)} quality${a.rW!=null&&a.rWo!=null?` · racing ${Math.round(a.rW*100)}% vs ${Math.round(a.rWo*100)}%`:''}</small></span>`}).join('')}</div>
   <div class="legend" style="margin-top:8px"><span><i style="width:12px;height:10px;border-radius:3px;background:var(--pos)"></i>Better nights</span><span><i style="width:12px;height:10px;border-radius:3px;background:var(--neg)"></i>Worse nights</span></div>`
@@ -920,7 +946,7 @@ function sleepView(){
   ${carryoverHTML()}${napHTML()}
   ${nd?`<p style="margin-top:10px"><small>Next-day mood averaged <b>${r1(nd.g)}</b> after good nights (${nd.ng}) and <b>${r1(nd.p)}</b> after poor ones (${nd.np}).</small></p>`:''}</div>
   <div class="card"><h3>What helps most when you wake up thinking</h3>${SLEEP_TIPS}
-  <p class="muted"><small><b>See your GP</b> if snoring, mouth breathing or a blocked nose carry on despite the basics, or if you often wake unrefreshed after enough hours. Sleep apnoea and rhinitis are common, treatable, and happen to fit people too. A few nights of a snore-recording app makes a useful thing to show them. If sleep is still a struggle after 4–6 weeks of the basics, CBT for insomnia is the recommended treatment. A digital version (Sleepio) is available free on the NHS in many areas.</small></p></div></div>
+  <details class="expl"><summary>When to see your GP</summary><p class="muted"><small><b>See your GP</b> if snoring, mouth breathing or a blocked nose carry on despite the basics, or if you often wake unrefreshed after enough hours. Sleep apnoea and rhinitis are common, treatable, and happen to fit people too. A few nights of a snore-recording app makes a useful thing to show them. If sleep is still a struggle after 4–6 weeks of the basics, CBT for insomnia is the recommended treatment. A digital version (Sleepio) is available free on the NHS in many areas.</small></p></details></div></div>
   <div class="card" style="margin-top:14px"><h3>Recent nights</h3>${hist.length?`<table><thead><tr><th>Morning</th><th>Window</th><th>Sleep</th><th>Quality</th><th>Woke</th><th>Details</th></tr></thead><tbody>
   ${hist.map(d=>{const s=state.sleep[d];return `<tr><td><button class="link" data-act="editDay" data-d="${d}">${fmtDate(d)}</button></td><td><small>${esc(s.bed||'?')}–${esc(s.wake||'?')}</small></td><td><small>${fmtDur(sleepDur(s))}</small></td><td>${s.q||''}</td><td><small>${esc(fl[s.feel]||'')}</small></td><td><small class="muted">${esc([...(nappedBefore(d)?['Nap the day before']:[]),...(s.tags||[]).map(x=>tl[x]).filter(Boolean)].join(', '))}</small></td></tr>`}).join('')}</tbody></table>`:'<p class="muted">No nights logged yet.</p>'}</div>`;
 };
@@ -956,7 +982,7 @@ function expCompare(e){
 function experimentsCard(){
   const ex=state.experiments.slice().sort((a,b)=>a.start<b.start?1:-1);
   return `<div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Experiments</h3><button class="btn small" data-act="addExp">+ Experiment</button></div>
-  <p class="muted"><small>For changes you make <i>every</i> day, such as starting creatine, keeping the phone out of the bedroom, or an earlier caffeine cutoff. Daily tags can’t test these, because there are no "without" days to compare against. This compares up to 4 weeks before the start with the period since. Change one thing at a time and give it 3–4 weeks. Before-and-after comparisons are easily skewed by season, workload and expectation.</small></p>
+  <details class="expl"><summary>How to test a daily change</summary><p class="muted"><small>For changes you make <i>every</i> day, such as starting creatine, keeping the phone out of the bedroom, or an earlier caffeine cutoff. Daily tags can’t test these, because there are no "without" days to compare against. This compares up to 4 weeks before the start with the period since. Change one thing at a time and give it 3–4 weeks. Before-and-after comparisons are easily skewed by season, workload and expectation.</small></p></details>
   ${ex.length?ex.map(e=>{const c=expCompare(e);return `<div class="prio"><div class="row"><b class="grow">${esc(e.name)}</b><span class="muted"><small>${fmtShort(e.start)} → ${e.end?fmtShort(e.end):'ongoing'}</small></span><button class="link" data-act="editExp" data-id="${e.id}">edit</button></div>
   ${e.notes?`<small class="muted">${esc(e.notes)}</small>`:''}
   ${c?`<table style="margin-top:6px"><thead><tr><th></th><th>Before</th><th>During</th></tr></thead><tbody>${c.map(r=>`<tr><td><small>${r.l}</small></td><td><small>${r.b==null?'–':r.l.endsWith('%')?Math.round(r.b)+'%':r1(r.b)} <span class="muted">(${r.nb})</span></small></td><td><small>${r.w==null?'–':r.l.endsWith('%')?Math.round(r.w)+'%':r1(r.w)} <span class="muted">(${r.nw})</span></small></td></tr>`).join('')}</tbody></table>`:'<p class="muted"><small>Starts in the future.</small></p>'}</div>`}).join(''):''}</div>`;
@@ -1036,11 +1062,13 @@ const EARLY=[['','–'],['yes','Spoke in the first few minutes'],['late','Took a
 const isGroup=w=>/^Group/.test(w||'');
 function topicSplit(){const st=state.convo.stories,cut=addDays(today(),-14);
   return {fresh:st.filter(s=>FRESH(s.kind)&&(s.d||'')>=cut).sort((a,b)=>(b.d||'')>(a.d||'')?1:-1),old:st.filter(s=>FRESH(s.kind)&&(s.d||'')<cut),ever:st.filter(s=>!FRESH(s.kind))}}
+function diaryHTML(L){const by={};L.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).forEach(x=>{const k=(x.d||'????-??').slice(0,7);(by[k]=by[k]||[]).push(x)});
+  return Object.keys(by).map(k=>`<h4>${/^\d{4}-\d{2}$/.test(k)?new Date(k+'-15T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'Undated'}</h4><ul class="list">${by[k].map(x=>topicLi(x).replace('<li>',`<li><small class="muted">${x.d?fmtShort(x.d)+' · ':''}</small>`)).join('')}</ul>`).join('')}
 const topicLi=s=>{const q=s.kind==='Story question'||s.kind==='Funny line';return `<li><button class="link" data-act="editStory" data-id="${s.id}"><b>${q?'“'+esc(s.title)+'”':esc(s.title)}</b></button> <span class="pill">${esc(s.kind||'Story')}</span>${s.body?`<br><small class="muted">${q?'Your story: ':''}${esc(s.body.slice(0,140))}</small>`:''}</li>`};
 function talkPrepCard(){
   const {fresh,ever}=topicSplit();const dn=parse(today()).getDate();const sq=ever.filter(x=>x.kind==='Story question'),pool=sq.length?sq:ever;const pick=pool.length?pool[dn%pool.length]:null;
   return `<div class="card"><div class="row"><h3 class="grow">Talk prep</h3><button class="btn small" data-act="addTopic">+ Topic</button></div>
-  <p class="muted"><small>Before you go out, glance at this for 30 seconds. Duhigg cites research showing that people who jot down a few topics in advance have noticeably better conversations, and they rarely end up needing the list.</small></p>
+  <details class="expl"><summary>Why prep works</summary><p class="muted"><small>Before you go out, glance at this for 30 seconds. Duhigg cites research showing that people who jot down a few topics in advance have noticeably better conversations, and they rarely end up needing the list.</small></p></details>
   ${fresh.length?`<ul class="list">${fresh.slice(0,4).map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing fresh this fortnight. Add anything interesting that happened, a thought game someone tried on you, or something from your book.</small></p>'}
   ${pick?`<p style="margin-top:6px"><small><span class="muted">${pick.kind==='Story question'?'Question to try':'From your bank'}:</span> <b>${pick.kind==='Story question'?'“'+esc(pick.title)+'”':esc(pick.title)}</b>${pick.kind==='Story question'&&pick.body?`<br><span class="muted">Your story if it stalls:</span> ${esc(pick.body.slice(0,120))}`:''}</small></p>`:''}
   <p style="margin-top:6px"><small><span class="muted">A why question to try:</span> "${esc(WHYQ[dn%WHYQ.length])}"</small></p>
@@ -1078,11 +1106,11 @@ function convoGuideView(){
   <div class="card"><p><b>Your pattern:</b> with people you know, you’re funny and at ease. With people you don’t (strangers, or a group you don’t know), you hold back, and in a 1:1 you ask a lot but give little back. The familiar-group version of you is the real one. The goal is getting to him sooner, by <b>giving more of yourself</b>, <b>joining in early</b>, and <b>asking about the why</b> instead of the what. Log conversations from the Today page; the stats are in Insights › Progress › Conversations.</p></div>
   <div class="grid g2" style="margin-top:14px">${missionCard()}<div class="card"><h3>Techniques &amp; drills</h3><p><small>This week’s focus technique, all the techniques, the stranger ladder, groups you don’t know, fallback lines, things to say and presence are in <b>Training › Conversation</b>, where you can mark each one mastered or remove it.</small></p><button class="btn small primary" data-act="openTech">Open techniques</button></div></div>
   <div style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">Talk bank</h3><button class="btn small" data-act="addTopic">+ Add</button></div>
-  <p class="muted"><small><b>Fresh</b> topics and thought games stay at the top for two weeks, then move to the archive. Stories, opinions and questions stay permanently. Adding one takes 20 seconds, so do it whenever something interesting happens.</small></p>
-  <p><small><b>Story questions</b> are the main type: a question you’re genuinely curious about, with your own story ready behind it. Ask, and let them answer first. If they run with it, follow their story. If it stalls, tell yours in under a minute and hand it back. Build them from things you’ve done and want to do.</small></p>
+  <details class="expl"><summary>How the talk bank works</summary><p class="muted"><small><b>Fresh</b> topics and thought games stay at the top for two weeks, then move to your diary below, where they’re kept for good. Stories, opinions and questions stay permanently. Adding one takes 20 seconds, so do it whenever something interesting happens.</small></p></details>
+  <details class="expl"><summary>Using story questions</summary><p class="muted"><small><b>Story questions</b> are the main type: a question you’re genuinely curious about, with your own story ready behind it. Ask, and let them answer first. If they run with it, follow their story. If it stalls, tell yours in under a minute and hand it back. Build them from things you’ve done and want to do.</small></p></details>
   <h4>Fresh (last two weeks)</h4>${fresh.length?`<ul class="list">${fresh.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Nothing yet: something that happened, a thought game, a news story, an idea from a book.</small></p>'}
   <h4>Stories, opinions &amp; questions</h4>${ever.length?`<ul class="list">${ever.map(topicLi).join('')}</ul>`:'<p class="muted"><small>Starter prompts: a travel mishap · your worst climbing fall · a teacher or boss who changed your mind · something you believe that most people don’t · the best tea you’ve had and where · a work moment that went wrong.</small></p>'}
-  ${old.length?`<details><summary>Older fresh topics (${old.length})</summary><ul class="list">${old.map(topicLi).join('')}</ul></details>`:''}</div>
+  ${old.length?`<details data-fold="diary" ${fold.diary?'open':''}><summary>Diary: older topics (${old.length})</summary>${diaryHTML(old)}</details>`:''}</div>
 </div>`;
 }
 function convoStatsView(){
@@ -1154,7 +1182,7 @@ function progressView(){
   ${done.length?`<ul class="list">${done.map(b=>`<li>✓ ${esc(b[1])}</li>`).join('')}</ul>`:'<p class="muted"><small>None yet.</small></p>'}
   ${todo.length?`<details><summary>Still ahead (${todo.length})</summary><ul class="list">${todo.map(b=>`<li class="muted"><small>${esc(b[1])}</small></li>`).join('')}</ul></details>`:''}</div></div>`;
 }
-function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Story question',...(preset||{})},fields:[{k:'title',label:'The question you’d ask (or the funny line itself, or a short title)',req:1,ph:'e.g. Do you like roller coasters?  /  “Mad as a fish”'},{k:'kind',label:'Type',type:'select',options:KINDS},{k:'body',label:'Your answer: the story behind it in under a minute, then a hand-back (for a funny line: who said it, and when)',type:'textarea',rows:3,ph:'e.g. Stealth at Thorpe Park, screamed the whole 2 seconds, then queued again. So: yes, or a firm no?'}],
+function storyForm(s,preset){formModal({title:s?s.title:'Add to talk bank',values:s||{kind:'Story question',...(preset||{})},fields:[{k:'title',label:'The question you’d ask (or the funny line itself, or a short title)',req:1,ph:'e.g. Do you like roller coasters?  /  “Mad as a fish”'},{k:'kind',label:'Type',type:'select',options:KINDS,help:'Fresh topic: news, or something you did. It sits at the top for two weeks, then moves to your diary. Everything else stays at the top for good.'},{k:'body',label:'Your answer: the story behind it in under a minute, then a hand-back (for a funny line: who said it, and when)',type:'textarea',rows:3,ph:'e.g. Stealth at Thorpe Park, screamed the whole 2 seconds, then queued again. So: yes, or a firm no?'}],
   onSave(v){if(s) Object.assign(s,v);else state.convo.stories.push({id:uid(),d:today(),...v})},onDelete:s?()=>{state.convo.stories=state.convo.stories.filter(x=>x.id!==s.id)}:null})}
 const DRILLQ=['How’s your day been?','How was your weekend?','What have you been up to?','How’s work going?','Anything exciting coming up?','So what do you do?','How’s the new house?','What did you get up to last night?','How are you finding Cambridge?','Busy week?','What are you reading at the moment?','Done anything fun recently?'];
 function dayMaterial(){
@@ -1335,12 +1363,10 @@ function weekThree(ws=weekStart(today()),review=false){let n=0,dn=0,f=0,fd=0;con
   const tip=(wc.putoff||0)>=2?`<br>Put off ${wc.putoff} times${review?'':' this week'}. Next time, make it the first thing and shrink the start to 10 minutes, so all you have to do is begin.`:(wc.priority||0)>=3?'<br>Priorities changed often. Worth checking whether the morning plan is choosing the right things.':'';
   return `<p class="muted" style="margin:8px 0 0"><small>${st?st+' · ':''}${review?'Today’s three that week':'This week'}: ${dn} of ${n} done · first thing done on ${fd} of ${f} days · done by area: ${AREAS.map(([a,l])=>l+' '+(ac[a]||0)).join(', ')}${wn.length?' · not done: '+wn.join(', '):''}${tip}</small></p>`}
 function threeCard(evening){const r=state.days[today()]||{},g=r.goals||[];
-  if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():eveningTeaser()}</div>`;
+  if(!g.some(x=>x.t)) return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Plan now</button></div><p class="muted" style="margin:6px 0 0"><small>No plan today. That’s fine.</small></p>${evening?weekThree():''}</div>`;
   return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Today’s three</h3><button class="link" data-act="editPlan">Edit</button></div>
-  ${evening?'<p class="muted" style="margin:4px 0 0"><small>Tick what got done. For anything left, pick why. It’s for spotting patterns, not for blame, and you can carry it over tomorrow.</small></p>':''}
   <ul class="list" style="margin-top:8px">${g.map((x,i)=>x.t?`<li class="row"><button class="cell ${x.done?'done':''}" data-act="goalDone" data-i="${i}" aria-label="${esc(x.t)}: ${x.done?'done':'not done'}">${x.done?'✓':''}</button><span class="grow">${i===0?'<b>First:</b> ':''}${esc(x.t)}</span>${x.a?`<span class="pill">${esc(areaL[x.a]||'')}</span>`:''}${evening&&!x.done?`<div class="chips" style="flex-basis:100%;margin:6px 0 0 44px"><small class="muted" style="align-self:center">Why not?</small>${WHYNOT.map(([k,l])=>`<button class="chip ${x.why===k?'on':''}" data-act="setWhy" data-i="${i}" data-v="${k}" aria-pressed="${x.why===k}">${l}</button>`).join('')}</div>`:''}</li>`:'').join('')}</ul>
-  ${!evening&&g[0]?.t&&!g[0].done?'<p class="muted" style="margin:6px 0 0"><small>Start with the first one, before job sites or messages.</small></p>':''}
-  ${evening?weekThree():eveningTeaser()}</div>`}
+  ${evening?weekThree():''}</div>`}
 function eveningTeaser(){return `<p class="muted" style="margin:10px 0 0"><small>Mood, habits and the day’s wrap-up open at <select data-act2="evhour" style="width:auto;padding:2px 6px" aria-label="Evening check-in time">${[16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${h===state.eveningHour?'selected':''}>${h}:00</option>`).join('')}</select>. <button class="link" data-act="eveningNow">Open it now</button></small></p>`}
 function tomorrowCard(){const r=state.days[today()]||{};return `<div class="card"><h3>Before you switch off</h3>
   <p class="muted" style="margin-top:0"><small>Write tomorrow’s first thing so you don’t take it to bed. It’ll be waiting in tomorrow’s plan. Anything else goes in “On my mind” above. Then you’re done for the day.</small></p>
@@ -1363,7 +1389,7 @@ const loopDone=()=>loopSteps().steps.filter(x=>x[2]).length;
 function loopCard(evening){const t=today(),ws=weekStart(t),L=loopSteps(),n=L.steps.filter(x=>x[2]).length,nx=L.steps.find(x=>!x[2]);
   const closed=[0,1,2,3,4,5,6].map(k=>addDays(ws,k)).filter(d=>d<=t&&dayClosed(d)).length;
   const dots=[0,1,2,3,4,5,6].map(k=>{const d=addDays(ws,k);return `<span><i class="${dayClosed(d)?'on':''} ${d===t?'now':''} ${d>t?'future':''}"></i>${'MTWTFSS'[k]}</span>`}).join('');
-  return `<div class="card loop"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${n===5?'Day complete ✓':n+' of 5 done today'}</b><br><small class="muted">${n===5?'Everything’s done. The rest of the day is yours.':'Next: '+esc(nx[3])}</small></div>
+  return `<div class="card loop"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b>${n===5?'Day complete ✓':n+' of 5 done today'}</b><br><small class="muted">${n===5?'Everything’s done. The rest of the day is yours.':'Next: '+esc(nx[3])+(nx[0]==='checkin'&&!evening?' · <button class="link" data-act="eveningNow">Open now</button>':'')}</small></div>
   <div class="wdots" role="img" aria-label="${closed} days closed this week" title="Days closed this week: sleep, plan and check-in all done">${dots}</div></div>
   <div class="lbar"><i style="width:${n*20}%"></i></div>
   <div class="lsteps">${L.steps.map(x=>`<span class="lstep ${x[2]?'ok':''}">${x[2]?'✓ ':''}${esc(x[1])}</span>`).join('')}</div>
@@ -1373,15 +1399,21 @@ function habitsCard(){const t=today(),P=habitPlan(t);if(!P.length) return '';
   const done=P.filter(x=>x.st==='done'),skip=P.filter(x=>x.st==='skip'),met=P.filter(x=>x.met&&!x.st);
   const note=x=>x.twice?'<span class="hnote warn">Missed yesterday. Don’t miss twice.</span>':x.st?'':x.h.minimum?`<span class="hnote">Minimum: ${esc(x.h.minimum.length>70?x.h.minimum.slice(0,68)+'…':x.h.minimum)}</span>`:'';
   const chip=x=>`<button class="hchip ${x.st}" data-act="cycle" data-d="${t}" data-h="${x.h.id}" title="Tap once for done, twice to skip on purpose, a third time to clear" aria-label="${esc(x.h.name)}: ${x.st||'not done'}, ${x.n} of ${x.h.target} this week"><span class="hbox">${x.st==='done'?'✓':x.st==='skip'?'–':''}</span><span class="grow"><span class="hname">${esc(x.h.name)}</span>${note(x)}</span><span class="hcount">${x.n}/${x.h.target}</span></button>`;
-  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Habits</h3><small class="muted">${done.length} done today</small><a class="link" href="#insights/habits" style="margin-left:10px">Week →</a></div>
+  const hh=`<div class="row" style="flex-wrap:nowrap">${chead('habits','<h3 style="margin:0">Habits</h3>',`<small class="muted">${done.length} done · ${todo.length} to go</small>`)}<a class="link" href="#insights/habits" style="margin-left:12px">Week →</a></div>`;
+  if(isMin('habits')) return `<div class="card">${hh}</div>`;
+  return `<div class="card">${hh}
   <div class="hlist">${todo.slice(0,4).map(chip).join('')||'<p class="muted" style="margin:4px 0 0"><small>Nothing left that needs doing today.</small></p>'}</div>
   ${todo.length>4?`<details data-fold="hmore" ${fold.hmore?'open':''}><summary>${todo.length-4} more for this week</summary><div class="hlist">${todo.slice(4).map(chip).join('')}</div></details>`:''}
   ${done.length||skip.length?`<div class="hlist">${[...done,...skip].map(chip).join('')}</div>`:''}
   ${met.length?`<details data-fold="hmet" ${fold.hmet?"open":""}><summary>Already hit this week’s target (${met.length})</summary><div class="hlist">${met.map(chip).join('')}</div></details>`:''}
-  <p class="muted" style="margin:8px 0 0"><small>Most urgent first. Tap once for done, twice to skip on purpose. The minimum still counts.</small></p></div>`}
+  </div>`}
 function showToast(msg){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
   el.textContent=msg;el.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.remove('show'),2400);try{navigator.vibrate?.(15)}catch(e){}}
 let fold={prac:false,more:false,hmore:false};
+const UIK='compass-ui-v1';let ui={};try{ui=JSON.parse(localStorage.getItem(UIK)||'{}')||{}}catch(e){ui={}}
+const uiSave=()=>{try{localStorage.setItem(UIK,JSON.stringify(ui))}catch(e){}};
+const isMin=k=>!!ui['min_'+k];
+const chead=(k,title,meta)=>`<button class="chead" data-act="cmin" data-k="${k}" aria-expanded="${!isMin(k)}">${title}<span class="grow"></span>${meta}<span class="chev" aria-hidden="true">${isMin(k)?'▸':'▾'}</span></button>`;
 const WALK_MINI=`<div class="card warm walkcard"><p style="margin:0"><b>Sad, anxious, frustrated or stuck in your head?</b> Go for a 10–20 minute walk before you analyse it any further.</p><div class="row" style="margin-top:8px"><button class="btn small primary" data-act="logWalk">I went for a walk</button><button class="btn small ghost" data-act="protocol">Difficult-moment steps</button></div></div>`;
 const postureHabit=()=>state.habits.find(h=>h.active&&/posture/i.test(h.name));
 function postureLine(){const h=postureHabit();if(!h) return '';const t=today();
@@ -1390,9 +1422,12 @@ function postureLine(){const h=postureHabit();if(!h) return '';const t=today();
 const openTodos=()=>(state.todos||[]).filter(x=>!x.done).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
 function todoCard(){const t=today(),open=openTodos(),doneToday=(state.todos||[]).filter(x=>x.done&&x.doneOn===t);
   const inThree=new Set((state.days[t]?.goals||[]).map(g=>g.todo).filter(Boolean));
-  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">To do</h3><small class="muted">${open.length} open</small></div>
+  const th=`<div class="row" style="flex-wrap:nowrap">${chead('todo','<h3 style="margin:0">To do</h3>',`<small class="muted">${open.length} open</small>`)}</div>`;
+  if(isMin('todo')) return `<div class="card">${th}</div>`;
+  const li=x=>`<li class="row" style="flex-wrap:nowrap"><button class="cell" data-act="todoDone" data-id="${x.id}" aria-label="${esc(x.t)}: not done"></button><span class="grow">${esc(x.t)}${inThree.has(x.id)?' <span class="pill">today’s three</span>':''}</span><button class="link" style="color:var(--muted)" data-act="todoDel" data-id="${x.id}" aria-label="Delete ${esc(x.t)}">×</button></li>`;
+  return `<div class="card">${th}
   <form class="row" data-form="todo" style="margin-top:8px;flex-wrap:nowrap"><input name="t" placeholder="Add something, e.g. book the dentist" maxlength="120" autocomplete="off" aria-label="New to-do"><button class="btn small" type="submit">Add</button></form>
-  ${open.length||doneToday.length?`<ul class="list" style="margin-top:8px">${open.map(x=>`<li class="row" style="flex-wrap:nowrap"><button class="cell" data-act="todoDone" data-id="${x.id}" aria-label="${esc(x.t)}: not done"></button><span class="grow">${esc(x.t)}${inThree.has(x.id)?' <span class="pill">today’s three</span>':''}</span><button class="link" style="color:var(--muted)" data-act="todoDel" data-id="${x.id}" aria-label="Delete ${esc(x.t)}">×</button></li>`).join('')}${doneToday.map(x=>`<li class="row" style="flex-wrap:nowrap"><button class="cell done" data-act="todoDone" data-id="${x.id}" aria-label="${esc(x.t)}: done">✓</button><span class="grow muted" style="text-decoration:line-through">${esc(x.t)}</span></li>`).join('')}</ul>`
+  ${open.length||doneToday.length?`<ul class="list" style="margin-top:8px">${open.slice(0,6).map(li).join('')}${doneToday.map(x=>`<li class="row" style="flex-wrap:nowrap"><button class="cell done" data-act="todoDone" data-id="${x.id}" aria-label="${esc(x.t)}: done">✓</button><span class="grow muted" style="text-decoration:line-through">${esc(x.t)}</span></li>`).join('')}</ul>${open.length>6?`<details data-fold="tmore" ${fold.tmore?'open':''}><summary>${open.length-6} more</summary><ul class="list">${open.slice(6).map(li).join('')}</ul></details>`:''}`
   :'<p class="muted" style="margin:8px 0 0"><small>Smaller jobs and notes for tomorrow. Everything here is offered as a suggestion when you plan the day.</small></p>'}</div>`}
 function folds(side){const due=state.people.filter(p=>p.due&&p.due<=today()).length;
   const f=(k,title,note,body)=>body.trim()?`<details class="fold" data-fold="${k}" ${fold[k]?'open':''}><summary><b>${title}</b>${note?` <span class="muted">· ${note}</span>`:''}</summary><div class="grid g2" style="margin-top:10px">${body}</div></details>`:'';
@@ -1420,7 +1455,7 @@ function goalLi(g,compact){const pr=goalProg(g);const left=g.due?Math.round((par
   ${g.next?`<br><small><span class="muted">Next step:</span> ${esc(g.next)}</small>`:'<br><small class="muted">No next step. Add one.</small>'}</li>`}
 function goalsCard(){const a=activeGoals(),done=(state.goals||[]).filter(g=>g.status!=='Active');
   return `<div class="card" style="margin-bottom:14px"><div class="row"><h3 class="grow">In 6 months, if I stick to the plan</h3><button class="btn small" data-act="addGoal">+ Add</button></div>
-  <p style="margin-top:0"><small>This isn’t something to keep re-planning. It’s what the plan gets you if you keep doing the habits, the daily three and the time. <b>The plan is decided.</b> When you catch yourself planning in circles, read this, trust it, and get on with today’s three. Change this list only in the monthly review.</small></p>
+  <details class="expl" style="margin:0 0 8px"><summary>Why this list stays fixed</summary><p class="muted"><small>This isn’t something to keep re-planning. It’s what the plan gets you if you keep doing the habits, the daily three and the time. <b>The plan is decided.</b> When you catch yourself planning in circles, read this, trust it, and get on with today’s three. Change this list only in the monthly review.</small></p></details>
   ${a.length?`<ul class="list">${a.map(g=>goalLi(g)).join('')}</ul>`:'<p class="muted">Nothing here yet.</p>'}
   ${done.length?`<details><summary>Done or dropped (${done.length})</summary><ul class="list">${done.map(g=>`<li><button class="link" data-act="editGoal" data-id="${g.id}">${esc(g.title)}</button> <span class="pill">${esc(g.status)}</span></li>`).join('')}</ul></details>`:''}</div>`}
 function goalForm(g){formModal({title:g?g.title:'What will be better',values:g||{status:'Active',measure:'none',due:plusMonths(today(),3)},fields:[{k:'title',label:'What will be better in 6 months (an outcome you could show someone)',req:1,ph:'e.g. Have a 5-minute conversation in Spanish'},
@@ -1437,13 +1472,20 @@ function timeRows(ws){return timeCatsOn().map(c=>{const m=weekMins(ws,c.id),pct=
   const col=lim?(pct>100?'var(--neg)':'var(--accent-2)'):'var(--accent)';
   return {c,m,pct,lim,html:`<li><div class="row" style="flex-wrap:nowrap"><button class="link grow" style="color:var(--text);text-align:left" data-act="logTime" data-cat="${c.id}">${esc(c.name)}</button><small class="muted">${fmtMin(m)} of ${fmtMin(c.target||0)}${lim?' limit':''} · <b style="color:${lim&&pct>100?'var(--neg)':'var(--text)'}">${pct}%</b></small></div>${bar(pct,col)}</li>`}})}
 function timeSummary(ws){const rows=timeRows(ws).filter(r=>!r.lim&&r.c.target);if(!rows.length) return null;return Math.round(mean(rows.map(r=>Math.min(100,r.pct))))}
-function timeCard(){const ws=weekStart(today()),rows=timeRows(ws),ov=timeSummary(ws);
+const pbar=(pct,pace,col)=>`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,pct))}%;background:${col}"></i>${pace!=null?`<b style="left:${pace}%"></b>`:''}</div>`;
+function weekFrac(){const t=today(),i=Math.round((parse(t)-parse(weekStart(t)))/864e5);return {i,f:(i+1)/7}}
+function timeCard(){const ws=weekStart(today()),rows=timeRows(ws),{i,f}=weekFrac(),pace=Math.round(f*100);
+  const tg=rows.filter(r=>!r.lim&&r.c.target),tot=tg.reduce((a,r)=>a+Math.min(r.m,r.c.target),0),tt=tg.reduce((a,r)=>a+r.c.target,0);
+  const ov=tt?Math.round(tot/tt*100):null,gap=tt?Math.round(tot-tt*f):0;
   const recent=(state.timeLog||[]).filter(e=>e.d>=ws).sort((a,b)=>b.d.localeCompare(a.d));const nm=Object.fromEntries((state.timeCats||[]).map(c=>[c.id,c.name]));
-  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">Time this week</h3>${ov!=null?`<small class="muted">${ov}% of targets</small>`:''}</div>
-  ${rows.length?`<ul class="list" style="margin-top:8px">${rows.map(r=>r.html).join('')}</ul>`:'<p class="muted"><small>No activities yet.</small></p>'}
-  <div class="row" style="margin-top:8px"><button class="btn small primary" data-act="logTime">+ Log time</button><span class="grow"></span><button class="link" data-act="addTimeCat">+ Activity</button></div>
-  ${recent.length?`<details><summary>This week’s entries (${recent.length})</summary><ul class="list">${recent.map(e=>`<li class="row"><button class="link grow" style="text-align:left" data-act="editTime" data-id="${e.id}">${fmtShort(e.d)} · ${esc(nm[e.cat]||'?')} · ${fmtMin(+e.min||0)}${e.note?' · '+esc(e.note.slice(0,40)):''}</button></li>`).join('')}</ul></details>`:''}
-  <p class="muted" style="margin:6px 0 0"><small>Tap an activity to log time for it, or <button class="link" data-act="editTimeCats">change targets</button>. Limits (like job hunting) turn red past 100%.</small></p></div>`}
+  const st=r=>{if(r.lim) return r.pct>100?' · <span class="t-behind">over</span>':'';if(!r.c.target) return '';if(r.m>=r.c.target) return ' · <span class="t-ok">✓ done</span>';
+    const d=Math.round(r.m-r.c.target*f);return d>=0?' · <span class="t-ok">on pace</span>':` · <span class="t-behind">${fmtMin(-d)} behind</span>`};
+  const col=r=>r.lim?(r.pct>100?'var(--neg)':'var(--accent-2)'):(r.c.target&&r.m>=r.c.target?'var(--accent-2)':'var(--accent)');
+  return `<div class="card"><div class="row" style="flex-wrap:nowrap"><h3 class="grow" style="margin:0">Time this week</h3><small class="muted">Day ${i+1} of 7</small></div>
+  ${tt?`<div class="tsum"><b>${ov}%</b><span>of this week’s targets<br>${gap>=0?`<span class="t-ok">${gap>=15?fmtMin(gap)+' ahead of pace':'On pace'}</span>`:`<span class="t-behind">${fmtMin(-gap)} behind pace</span>`}</span></div>${pbar(ov,pace,'var(--accent)')}`:''}
+  ${rows.length?`<ul class="list" style="margin-top:10px">${rows.map(r=>`<li><div class="row" style="flex-wrap:nowrap"><button class="link grow" style="color:var(--text);text-align:left" data-act="logTime" data-cat="${r.c.id}">${esc(r.c.name)}</button><small class="muted" style="white-space:nowrap">${fmtMin(r.m)} / ${fmtMin(r.c.target||0)}${r.lim?' limit':''}${st(r)}</small></div>${pbar(r.pct,r.lim||!r.c.target?null:pace,col(r))}</li>`).join('')}</ul>`:'<p class="muted"><small>No activities yet. Add them in Data › Settings.</small></p>'}
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn small primary" data-act="logTime">+ Log time</button><span class="grow"></span><small class="muted"><b style="display:inline-block;width:2px;height:11px;background:var(--text);opacity:.6;vertical-align:-1px;margin-right:5px"></b>even pace by tonight</small></div>
+  ${recent.length?`<details><summary>This week’s entries (${recent.length})</summary><ul class="list">${recent.map(e=>`<li class="row"><button class="link grow" style="text-align:left" data-act="editTime" data-id="${e.id}">${fmtShort(e.d)} · ${esc(nm[e.cat]||'?')} · ${fmtMin(+e.min||0)}${e.note?' · '+esc(e.note.slice(0,40)):''}</button></li>`).join('')}</ul></details>`:''}</div>`}
 function timeForm(e,cat){const cats=timeCatsOn();if(!cats.length){addTimeCatForm();return}
   formModal({title:e?'Edit time':'Log time',values:e||{cat:cat||cats[0].id,d:today()},fields:[{k:'cat',label:'Activity',type:'select',options:(state.timeCats||[]).map(c=>[c.id,c.name])},
   {k:'min',label:'Minutes',type:'number',min:1,req:1,num:1,ph:'e.g. 30'},{k:'d',label:'Date',type:'date'},{k:'note',label:'Note (optional)',ph:'e.g. chapter 4, two applications'}],
@@ -1459,7 +1501,7 @@ const FU={time:{f:v=>{v=Math.round(v);const h=Math.floor(v/3600),m=Math.floor(v%
   secs:{f:v=>v+' s',b:1,ph:'seconds'},num:{f:v=>String(v),b:1,ph:'number'},numlow:{f:v=>String(v),b:-1,ph:'number'},
   kg:{f:v=>(Math.round(v*2)/2)+' kg',b:1,ph:'kg'},pct:{f:v=>Math.round(v)+'%',b:1,ph:'%'},score:{f:v=>v+'/5',b:1,ph:''},
   bpm:{f:v=>v+' bpm',b:-1,ph:'beats per minute'},cm:{f:v=>v+' cm',b:1,ph:'centimetres'},minslow:{f:v=>v+' min',b:-1,ph:'minutes'},hrs:{f:v=>v+' h',b:1,ph:'hours'},brier:{f:v=>(+v).toFixed(2),b:-1,ph:'e.g. 0.18'},wpm:{f:v=>v+' wpm',b:1,ph:'words per minute'},mins:{f:v=>v+' min',b:1,ph:'minutes'}};
-function e1rmSeries(re){const l=(state.lifts||[]).find(x=>re.test(x.name));if(!l) return [];const by={};
+function e1rmSeries(re){const LL=state.lifts||[],l=LL.find(x=>x.active!==false&&re.test(x.name))||LL.find(x=>re.test(x.name));if(!l) return [];const by={};
   (state.gymLog||[]).filter(e=>e.lift===l.id&&e.w&&e.reps).forEach(e=>{const v=Math.round(e.w*(1+e.reps/30)*2)/2;if(!by[e.d]||v>by[e.d]) by[e.d]=v});
   return Object.keys(by).sort().map(d=>({d,v:by[d]}))}
 function qSeries(count){const out=[];let q=quarterStart(today());for(let i=0;i<4;i++){const qe=addDays(plusMonths(q,3),-1);out.unshift({d:q,v:count(q,qe)});q=plusMonths(q,-3)}return out.filter((x,i)=>x.v||i===out.length-1)}
@@ -1504,7 +1546,7 @@ const FIELD=[
    {id:'t-ski',name:'Ski level',u:'score',how:'1 snowplough to a stop · 2 snowplough turns both ways · 3 linked turns on a gentle slope · 4 parallel turns · 5 confident on red runs.'},
    {id:'t-boulder',name:'Hardest boulder (V grade)',u:'num',how:'The hardest problem you’ve sent this quarter, as a V grade (V0, V1…). If your wall uses Font grades, roughly 4 ≈ V0, 5 ≈ V1, 6A ≈ V3.'},
    {id:'t-rhr',name:'Resting heart rate',u:'bpm',how:'On waking, before getting up: count your pulse for 60 seconds (or use a watch). Take the average of three mornings.'},
-   {id:'t-bench',name:'Bench press (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30). No max-out needed.',auto:()=>e1rmSeries(/bench/i)},
+   {id:'t-bench',name:'Bench (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30). No max-out needed. For dumbbell bench it’s per dumbbell.',auto:()=>e1rmSeries(/bench/i)},
    {id:'t-squat',name:'Squat (estimated 1-rep max)',u:'kg',how:'Calculated from your Gym log: weight × (1 + reps ÷ 30).',auto:()=>e1rmSeries(/squat/i)}]},
  {id:'combat',icon:'🥋',name:'Combat & self-defence',why:'Martial arts are controlled pressure with immediate feedback. They build composure, fitness and a calm confidence that shows in how you carry yourself.',
   drills:[
@@ -1726,7 +1768,7 @@ const FIELD_COURSES=[
  {id:'c-photo',cat:'mind',name:'Photography',what:'Your side project, done properly: manual settings and composition.',where:'Adult education centres and camera shops',len:'1 day or a few evenings'}];
 function skillsView(){const C=state.field.courses||{},st=id=>C[id]?.s||'';
   const lab=Object.fromEntries(SKILL_STATUS);
-  return `<p class="muted" style="margin:0 0 10px"><small>Skills worth having, with where to learn each one. Mark each as Interested, Learning or Can do, and give anything you’re learning or can already do a <b>next target</b> so it keeps moving. Hide what isn’t for you; “→ Adventures” gives one a date.</small></p>
+  return `<details class="expl"><summary>How this works</summary><p class="muted"><small>Skills worth having, with where to learn each one. Mark each as Interested, Learning or Can do, and give anything you’re learning or can already do a <b>next target</b> so it keeps moving. Hide what isn’t for you; “→ Adventures” gives one a date.</small></p></details>
   <div class="capgrid">${SKILL_CATS.map(([k,ic,name])=>{const L=FIELD_COURSES.filter(c=>c.cat===k&&vis(c));if(!L.length) return '';
     const nl=L.filter(c=>st(c.id)==='Booked').length,nd=L.filter(c=>st(c.id)==='Done').length;
     return `<details class="fold capf" data-fold="sk-${k}" ${fold['sk-'+k]?'open':''}><summary><span class="capi" aria-hidden="true">${ic}</span><b>${name}</b><span class="grow"></span><small class="muted">${nd?nd+' can do · ':''}${nl?nl+' learning · ':''}${L.length}</small></summary><div class="capbody">
@@ -1812,8 +1854,8 @@ function trainConvoView(){const H=state.field.hidden||{},A=TECH.filter(x=>!H[x.i
   <li><b>Small exchanges:</b> ask a stranger for a recommendation or opinion, or comment on the shared situation.</li>
   <li><b>Real conversations:</b> keep a stranger conversation going for 5+ minutes using Share first and Answer +1.</li>
   <li><b>Connection:</b> swap names and reintroduce yourself next time, join a group conversation, suggest a follow-up.</li></ol>
-  <p class="muted"><small><b>With someone you’re interested in:</b> it’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p>
-  <p class="muted"><small><b>After any conversation:</b> log it in 30 seconds, then stop. No replaying it. If you catch yourself going over it again, that’s a walk-rule moment.</small></p>`)}
+  <details class="expl"><summary>With someone you’re interested in</summary><p class="muted"><small>It’s the same skills, no script. Be curious, open, and clear about your interest sooner rather than later. Short answers or a turned-away body mean "not now". Leave warmly. That still counts as a good rep, and it isn’t a verdict on you.</small></p></details>
+  <details class="expl"><summary>After any conversation</summary><p class="muted"><small>Log it in 30 seconds, then stop. No replaying it. If you catch yourself going over it again, that’s a walk-rule moment.</small></p></details>`)}
   ${ref('tc-fallback','Fallback lines',`<ul class="list">
   <li><b>Mild hostility ("who even are you?")</b><br><small>"Ha, fair. I’m [name], I was chatting to [person] earlier." Or agree and exaggerate, with a smile: "Guilty, professional bullshitter. Enjoy your night."</small></li>
   <li><b>Being teased</b><br><small>Laugh, don’t defend. "Fair hit."</small></li>
@@ -1842,7 +1884,7 @@ const lastLift=(id,before)=>{const L=liftLog(id).filter(e=>!before||e.d<before);
 const setStr=e=>`${e.sets||'?'}×${e.reps||'?'} @ ${e.w??'?'} kg`;
 function liftHint(l,e){if(!e) return `First session: choose a weight you could lift about ${l.hi+2} times, and do ${l.lo}–${l.hi} reps.`;
   if(e.effort==='hard') return `Last time was close to failure. Repeat ${e.w} kg and leave 1–2 reps in the tank.`;
-  if(+e.reps>=l.hi) return `You hit ${l.hi} reps: go up to ${+e.w+2.5} kg and start again at ${l.lo} reps.`;
+  if(+e.reps>=l.hi) return /dumbbell/i.test(l.name)?`You hit ${l.hi} reps: go up to the next dumbbell and start again at ${l.lo} reps.`:`You hit ${l.hi} reps: go up to ${+e.w+2.5} kg and start again at ${l.lo} reps.`;
   if(+e.reps<l.lo) return `Under ${l.lo} reps: stay at ${e.w} kg (or drop 2.5 kg) until ${l.lo} feels solid.`;
   return `Stay at ${e.w} kg and aim for ${Math.min(l.hi,+e.reps+1)} reps per set.`}
 function liftChart(L){if(L.length<2) return '';const W=300,H=64,p=6;const ws=L.map(e=>+e.w||0),lo=Math.min(...ws),hi=Math.max(...ws),rg=hi-lo||1;
@@ -1850,24 +1892,35 @@ function liftChart(L){if(L.length<2) return '';const W=300,H=64,p=6;const ws=L.m
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px;display:block;margin-top:6px" role="img" aria-label="Working weight over ${L.length} sessions, from ${ws[0]} to ${ws[ws.length-1]} kg">
   <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${L.map((e,i)=>x(i)+','+y(+e.w||0)).join(' ')}"/>
   ${L.map((e,i)=>`<circle cx="${x(i)}" cy="${y(+e.w||0)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"><title>${fmtShort(e.d)}: ${setStr(e)}</title></circle>`).join('')}</svg>`}
-function gymView(){const t=today(),on=liftsOn();
+const e1=e=>e&&+e.w&&+e.reps?Math.round(e.w*(1+e.reps/30)*2)/2:null;
+function liftBest(id){const by={};liftLog(id).forEach(e=>{const v=e1(e);if(v!=null&&(!by[e.d]||v>by[e.d].v)) by[e.d]={d:e.d,v}});return Object.keys(by).sort().map(d=>by[d])}
+function spark(P,label){if(P.length<2) return '<span class="spark"></span>';const W=96,H=30,p=4,vs=P.map(q=>q.v),lo=Math.min(...vs),hi=Math.max(...vs),rg=hi-lo||1;
+  const x=k=>p+k*(W-2*p)/(P.length-1),y=v=>H-p-(v-lo)/rg*(H-2*p);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${P.map((q,k)=>x(k).toFixed(1)+','+y(q.v).toFixed(1)).join(' ')}"/><circle cx="${x(P.length-1).toFixed(1)}" cy="${y(vs[vs.length-1]).toFixed(1)}" r="3.5" fill="var(--accent)"/></svg>`}
+function gymView(){const t=today(),on=liftsOn(),off=(state.lifts||[]).filter(l=>l.active===false);
   const sessions=[...new Set((state.gymLog||[]).map(e=>e.d))].sort().reverse();const nm=Object.fromEntries((state.lifts||[]).map(l=>[l.id,l.name]));
   const wk=sessions.filter(d=>d>=weekStart(t)).length,m30=sessions.filter(d=>d>=addDays(t,-29)).length;
   return `<h2>Gym</h2>
   <div class="card"><div class="row"><h3 class="grow" style="margin:0">Log a session</h3><input type="date" id="gymD" value="${t}" style="width:auto"></div>
-  <p class="muted" style="margin:4px 0 10px"><small>Fill in the lifts you did. Leave a lift blank to skip it. Any box you leave empty uses last time’s number (shown faintly), so you only type what changed.</small></p>
   ${on.map(l=>{const e=lastLift(l.id);return `<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row"><b class="grow">${esc(l.name)}</b><small class="muted">${e?'Last: '+setStr(e):'Not logged yet'}</small></div>
   <div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:6px"><input type="number" inputmode="decimal" step="0.5" min="0" data-gl="w" data-id="${l.id}" placeholder="${e?.w??'kg'}" aria-label="${esc(l.name)} weight in kg"><input type="number" inputmode="numeric" min="1" data-gl="sets" data-id="${l.id}" placeholder="${e?.sets??'sets'}" aria-label="${esc(l.name)} sets"><input type="number" inputmode="numeric" min="1" data-gl="reps" data-id="${l.id}" placeholder="${e?.reps??'reps'}" aria-label="${esc(l.name)} reps per set">
   <select data-gl="effort" data-id="${l.id}" aria-label="${esc(l.name)} effort">${EFFORT.map(([v,lb])=>`<option value="${v}">${lb}</option>`).join('')}</select></div></div>`}).join('')}
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="saveGym">Save session</button><span class="grow"></span><small class="muted">kg · sets · reps · effort</small></div><p id="gymMsg" style="margin:6px 0 0"><small></small></p></div>
   <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${wk}</b><span>sessions this week</span></div><div class="kpi"><b>${m30}</b><span>in the last 30 days</span></div></div>
-  <div class="grid g2" style="margin-top:14px">${on.map(l=>{const L=liftLog(l.id),e=L[L.length-1],f=L[0];const ch=e&&f&&L.length>1?(+e.w)-(+f.w):null;
-    return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">${esc(l.name)}</h3><button class="link" data-act="editLift" data-id="${l.id}">Edit</button></div>
-    ${e?`<p style="margin:6px 0 0"><b>${setStr(e)}</b> <small class="muted">· ${fmtShort(e.d)}${ch!=null?` · ${ch>=0?'+':''}${ch} kg since ${fmtShort(f.d)}`:''}</small></p>${liftChart(L.slice(-12))}`:'<p class="muted" style="margin:6px 0 0"><small>No sessions yet.</small></p>'}
-    <p style="margin:6px 0 0"><small><span class="muted">Next time:</span> ${esc(liftHint(l,e))}</small></p></div>`}).join('')}</div>
-  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">History</h3><button class="link" data-act="addLift">+ Lift</button></div>
-  ${sessions.length?`<ul class="list">${sessions.slice(0,20).map(d=>`<li><small><b>${fmtDate(d)}</b></small><br>${(state.gymLog||[]).filter(e=>e.d===d).map(e=>`<button class="link" data-act="editGym" data-id="${e.id}"><small>${esc(nm[e.lift]||'?')} ${setStr(e)}</small></button>`).join(' · ')}</li>`).join('')}</ul>`:'<p class="muted"><small>No sessions yet.</small></p>'}
-  <p class="muted" style="margin-top:8px"><small><b>How progress works here (double progression):</b> stay at a weight until you reach the top of the rep range on every set with 1–2 reps left, then add 2.5 kg and drop back to the bottom of the range. Stopping short of failure fits your plan and still builds strength. Rep ranges are set per lift (Edit).</small></p></div>`}
+  <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow" style="margin:0">Lifts</h3><small class="muted">estimated 1-rep max</small></div>
+  <ul class="list lifts" style="margin-top:6px">${on.map(l=>{const B=liftBest(l.id),e=lastLift(l.id),cur=B.length?B[B.length-1].v:null,ch=B.length>1?Math.round((cur-B[0].v)*2)/2:null;
+    return `<li><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="grow" style="min-width:0"><button class="link" style="color:var(--text);font-weight:600;text-align:left" data-act="editLift" data-id="${l.id}">${esc(l.name)}</button><br><small class="muted">${e?setStr(e)+' · '+fmtShort(e.d):'Not logged yet'}</small></span>${spark(B.slice(-12),l.name+': estimated 1-rep max over the last '+Math.min(12,B.length)+' sessions')}<span class="e1"><b>${cur!=null?cur+' kg':'–'}</b>${ch?`<small class="${ch>0?'up':'muted'}">${ch>0?'+':''}${ch} kg</small>`:''}</span></div>
+    <small><span class="muted">Next:</span> ${esc(liftHint(l,e))}</small></li>`}).join('')}</ul>
+  <div class="row" style="margin-top:6px"><span class="grow"></span><button class="link" data-act="addLift">+ Lift</button></div>
+  <details data-fold="gymHist" ${fold.gymHist?'open':''}><summary>History (${sessions.length} session${sessions.length===1?'':'s'})</summary>
+  ${sessions.length?`<ul class="list">${sessions.slice(0,20).map(d=>`<li><small><b>${fmtDate(d)}</b></small><br>${(state.gymLog||[]).filter(e=>e.d===d).map(e=>`<button class="link" data-act="editGym" data-id="${e.id}"><small>${esc(nm[e.lift]||'?')} ${setStr(e)}</small></button>`).join(' · ')}</li>`).join('')}</ul>`:'<p class="muted"><small>No sessions yet.</small></p>'}</details>
+  ${off.length?`<details data-fold="gymOff" ${fold.gymOff?'open':''}><summary>Retired lifts (${off.length})</summary><ul class="list">${off.map(l=>{const B=liftBest(l.id);return `<li class="row"><button class="link grow" style="text-align:left" data-act="editLift" data-id="${l.id}">${esc(l.name)}</button><small class="muted">${B.length?'best '+Math.max(...B.map(q=>q.v))+' kg e1RM':'no sessions'}</small></li>`}).join('')}</ul><p class="muted"><small>History is kept. Edit a lift and choose “Show it” to bring it back.</small></p></details>`:''}
+  <details class="expl"><summary>How this works</summary><ul class="steps muted" style="font-size:13px">
+  <li><b>Log your working sets:</b> the same weight on every set. Any box you leave empty uses last time’s number (shown faintly), so you only type what changed. Leave a lift blank to skip it.</li>
+  <li><b>Double progression:</b> stay at a weight until you reach the top of the rep range on every set with 1–2 reps left. Then go up (2.5 kg on a bar, or the next dumbbell) and drop back to the bottom of the range.</li>
+  <li><b>Estimated 1-rep max:</b> weight × (1 + reps ÷ 30), from your best set that day. It tracks strength without maxing out, so there’s no need for heavy singles or doubles.</li>
+  <li><b>Dumbbells:</b> log the weight of one dumbbell.</li>
+  <li><b>Romanian deadlift:</b> pull the first rep from the floor like a deadlift, then do the rest as RDLs from the top.</li></ul></details></div>`}
 function gymForm(e){formModal({title:'Edit lift entry',values:e,fields:[{k:'d',label:'Date',type:'date'},{k:'lift',label:'Lift',type:'select',options:(state.lifts||[]).map(l=>[l.id,l.name])},
   {k:'w',label:'Weight (kg)',type:'number',num:1,min:0},{k:'sets',label:'Sets',type:'number',num:1,min:1},{k:'reps',label:'Reps per set',type:'number',num:1,min:1},{k:'effort',label:'Effort',type:'select',options:EFFORT}],
   onSave(v){Object.assign(e,v)},onDelete:()=>{state.gymLog=state.gymLog.filter(x=>x.id!==e.id)}})}
@@ -1893,10 +1946,10 @@ VIEWS.today=()=>{
   const obs=observations(addDays(t,-60));const mode=todayMode();
   const side=sideCards(up,reading,obs);
   return `  ${mode!=='morning'&&!isSunday(t)&&parse(t).getDay()<=3&&!reviewDone(weekStart(addDays(t,-7)))?`<div class="banner">Last week’s review isn’t done yet. <a class="link" href="#review">Do it now →</a></div>`:''}
-  ${mode==='morning'?morningView():mode==='day'?`<div class="grid g32"><div class="grid">${loopCard(false)}${threeCard(false)}${habitsCard()}${bookCard()}${sleepSlot()}${todoCard()}</div>
-  <div class="grid">${timeCard()}${WALK_MINI}</div></div>${folds(side)}`
+  ${mode==='morning'?morningView():mode==='day'?`<div class="grid g32"><div class="grid">${loopCard(false)}${threeCard(false)}${timeCard()}${bookCard()}${sleepSlot()}</div>
+  <div class="grid">${habitsCard()}${todoCard()}</div></div>${folds(side)}${WALK_MINI}`
   :`<div class="grid g32"><div class="grid">${ciDate===t?loopCard(true)+threeCard(true):''}${checkinCard()}${ciDate===t?tomorrowCard():''}${sleepSlot()}</div>
-  <div class="grid">${habitsCard()}${todoCard()}${timeCard()}${WALK_MINI}</div></div>${folds(side)}`}`;
+  <div class="grid">${timeCard()}${habitsCard()}${todoCard()}</div></div>${folds(side)}${WALK_MINI}`}`;
 };
 
 let moodMetric='mood',moodRange=30,moodLag=0;
@@ -1917,8 +1970,8 @@ VIEWS.mood=()=>{
   <div class="grid g2" style="margin-top:14px">
   <div class="card"><h3>What tends to come with higher or lower ${S[moodMetric].label.toLowerCase()}</h3>
   <div class="row" style="margin-bottom:6px"><span class="muted"><small>Compare the tag with ${S[moodMetric].label.toLowerCase()} on:</small></span><select style="width:auto" data-act2="lag">${[[-1,'the day before'],[0,'the same day'],[1,'the next day']].map(([v,l])=>`<option value="${v}" ${v===moodLag?'selected':''}>${l}</option>`).join('')}</select></div>
-  <p class="muted"><small><b>Cause or response?</b> If a tag goes with a low score <i>the day before</i> but not <i>the next day</i>, it is more likely a response to a bad day than the cause of one. If it goes with a lower score the next day, it may be carrying over.</small></p>
-  <p class="muted"><small>Each row compares days tagged with a factor against days without it. These are <b>co-occurrences, not causes</b>: you may go climbing <i>because</i> you feel good. Untagged days count as "without". Rows appear once a factor has at least 4 days on each side. Treat anything under about 10 days lightly.</small></p>
+  <details class="expl"><summary>Cause or response?</summary><p class="muted"><small>If a tag goes with a low score <i>the day before</i> but not <i>the next day</i>, it is more likely a response to a bad day than the cause of one. If it goes with a lower score the next day, it may be carrying over.</small></p></details>
+  <details class="expl"><summary>How to read this</summary><p class="muted"><small>Each row compares days tagged with a factor against days without it. These are <b>co-occurrences, not causes</b>: you may go climbing <i>because</i> you feel good. Untagged days count as "without". Rows appear once a factor has at least 4 days on each side. Treat anything under about 10 days lightly.</small></p></details>
   ${as.length?`<div class="assoc">${as.slice(0,14).map(a=>{const better=inv?a.diff<0:a.diff>0;const w=Math.abs(a.diff)/maxA*50;
     return `<span>${esc(a.label)}</span><div class="track" title="${esc(a.label)}: ${r1(a.mW)} on ${a.nW} days with, ${r1(a.mWo)} on ${a.nWo} days without"><div class="bar" style="background:${better?'var(--pos)':'var(--neg)'};${a.diff>=0?'left:50%':'right:50%'};width:${w}%"></div></div>
     <span class="muted"><small>${a.diff>=0?'+':''}${r1(a.diff)} ${a.diff>=0?'higher':'lower'} · ${a.nW} vs ${a.nWo} days</small></span>`}).join('')}</div>
@@ -1980,13 +2033,13 @@ VIEWS.confidence=()=>{
   <div class="card"><p>Confidence comes from <b>evidence</b>, not pep talks. Before each challenge, guess how uncomfortable it will be. Afterwards, note how it actually felt. Over time you build a record of your predictions against what really happened.</p>
   <div class="kpis"><div class="kpi"><b>${log.length}</b><span>challenges logged</span></div><div class="kpi"><b>${scored.length?Math.round(easier/scored.length*100)+'%':'–'}</b><span>easier than predicted</span></div><div class="kpi"><b>${scored.length?Math.round(same/scored.length*100)+'%':'–'}</b><span>about as predicted</span></div><div class="kpi"><b>${state.confLevel}</b><span>current level</span></div></div></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">The ladder</h3><button class="btn small" data-act="addChallenge">+ Custom</button><button class="btn small primary" data-act="logChallenge">Log something</button></div>
-  <p class="muted"><small>Move up a level when the current one feels mostly ordinary, usually after doing a few of its items a few times each. Going back down on a hard week is fine. The aim is to take part naturally, not to perform.</small></p>
+  <details class="expl"><summary>When to move up a level</summary><p class="muted"><small>Move up a level when the current one feels mostly ordinary, usually after doing a few of its items a few times each. Going back down on a hard week is fine. The aim is to take part naturally, not to perform.</small></p></details>
   ${[1,2,3,4,5].map(lv=>`<div class="ladder-level"><div class="row"><b class="grow">Level ${lv}: ${LEVELNAMES[lv]}</b>${lv===state.confLevel?'<span class="pill">current</span>':`<button class="link" data-act="setLevel" data-lv="${lv}">make current</button>`}</div>
   ${state.ladder.filter(x=>x.level===lv).map(x=>`<div class="challenge"><span class="pill">${CATS[x.cat]||x.cat}</span><span class="grow">${esc(x.text)}${cnt(x.id)?` <span class="muted">· done ${cnt(x.id)}×</span>`:''}</span><button class="btn small" data-act="logChallenge" data-id="${x.id}">Did it</button></div>`).join('')}</div>`).join('')}</div>
   <div class="grid"><div class="card"><h3>Recent attempts</h3>${log.length?`<ul class="list">${log.slice(0,12).map(l=>`<li><div class="row"><span class="grow"><b>${esc(l.text)}</b> <span class="muted">· ${fmtShort(l.date)}</span></span><button class="link" data-act="editLog" data-id="${l.id}">edit</button></div>
   ${l.pred?`<small class="muted">Expected discomfort ${l.pred}/5, actual ${l.actual||'?'}/5</small>`:''}${l.note?`<br><small>${esc(l.note)}</small>`:''}${l.learned?`<br><small><b>Learned:</b> ${esc(l.learned)}</small>`:''}</li>`).join('')}</ul>`:'<p class="muted">Nothing logged yet. Start with level 1. These are small on purpose.</p>'}</div>
   <div class="card"><div class="row"><h3 class="grow">People</h3><button class="btn small" data-act="addPerson">+ Person</button></div>
-  <p class="muted"><small>A private memory aid. Jot down a name and one or two details after meeting someone, then glance at it before you see them again. Remembering details is a skill, and notes make it easier.</small></p>
+  <details class="expl"><summary>How this works</summary><p class="muted"><small>A private memory aid. Jot down a name and one or two details after meeting someone, then glance at it before you see them again. Remembering details is a skill, and notes make it easier.</small></p></details>
   ${people.length?`<ul class="list">${people.map(p=>`<li><button class="link" data-act="editPerson" data-id="${p.id}"><b>${esc(p.name)}</b></button> <span class="muted">· ${esc(p.where||'')}${(()=>{const n=state.convo.log.filter(l=>(l.with||'').toLowerCase().split(',').map(x=>x.trim()).includes(p.name.toLowerCase())).length;return n?' · '+n+' conversation'+(n>1?'s':''):''})()}</span><br><small>${esc(p.details||'')}</small></li>`).join('')}</ul>`:''}</div></div></div>`;
 };
 
@@ -2007,7 +2060,7 @@ VIEWS.development=()=>{
   return `<h2>Interests &amp; identity</h2>
   <div class="card"><p>Your friend has three or four <b>threads</b> she always talks about. They’re about things she <i>does</i>, each has a direction, and each opens a door for the other person. That’s why she comes across as open and accomplished. You don’t need impressive parents or a finished career for this. You need threads with something <b>happening</b> in them. "I’m learning to surf, badly" is a better thread than any job title. A clear identity follows from doing things, so this page is about doing, not describing.</p>
   <div class="kpis"><div class="kpi"><b>${doneQ.length}</b><span>adventures done this quarter</span></div><div class="kpi"><b>${id.adventures.filter(a=>a.status==='Booked').length}</b><span>booked</span></div><div class="kpi"><b>${newM.length}</b><span>new clubs / things tried this month</span></div></div>
-  <p class="muted" style="margin-top:8px"><small>A rhythm that’s enough: one new club, class or activity tried each month, and one bigger adventure each quarter. Choose things you’d enjoy even if you never told anyone. The stories come as a by-product.</small></p></div>
+  <details class="expl"><summary>A rhythm that’s enough</summary><p class="muted"><small>A rhythm that’s enough: one new club, class or activity tried each month, and one bigger adventure each quarter. Choose things you’d enjoy even if you never told anyone. The stories come as a by-product.</small></p></details></div>
   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><h3 class="grow">My threads</h3><button class="btn small" data-act="addThread">+ Thread</button></div>
   <p class="muted"><small>What you’d want someone to know about you after ten minutes. For each one: what’s happening now, and what’s next. If "now" is empty, that’s the thread to act on.</small></p>
   <ul class="list">${id.threads.map(th=>`<li><button class="link" data-act="editThread" data-id="${th.id}"><b>${esc(th.name)}</b></button><br><small><span class="muted">Now:</span> ${th.now?esc(th.now):'<span class="muted">—</span>'}<br><span class="muted">Next:</span> ${th.next?esc(th.next):'<span class="muted">—</span>'}</small></li>`).join('')}</ul></div>
@@ -2025,7 +2078,7 @@ VIEWS.development=()=>{
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Reading</h3><button class="btn small" data-act="addBook">+ Book</button></div>
   <table><thead><tr><th>Book</th><th>Status</th><th>Where I am</th><th>Notes</th></tr></thead><tbody>
   ${top.map(bookRow).join('')}</tbody></table>${later.length?`<details data-fold="bk-later" ${fold['bk-later']?'open':''}><summary>Later (${later.length})</summary><table><tbody>${later.map(bookRow).join('')}</tbody></table></details>`:''}${fin.length?`<details data-fold="bk-fin" ${fold['bk-fin']?'open':''}><summary>Finished (${fin.length})</summary><table><tbody>${fin.map(bookRow).join('')}</tbody></table></details>`:''}
-  <p class="muted" style="margin-top:8px"><small><b>Two at a time:</b> one for growth and one purely for enjoyment, taking the next of each kind from the top of the list. Drop a book that drags; that’s allowed. No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></div>${shopCard()}`;
+  <details class="expl"><summary>Two at a time</summary><p class="muted"><small>One for growth and one purely for enjoyment, taking the next of each kind from the top of the list. Drop a book that drags; that’s allowed. No page counting. Note roughly where you are and one or two ideas worth remembering. An idea you can explain to a friend makes a good opinion for your bank.</small></p></details></div>${shopCard()}`;
 };
 const WTYPES=[['win','Win / did something well'],['spoke','Spoke up with a view'],['advice','Asked for advice / had a coffee'],['update','Sent my weekly update'],['feedback','Asked for feedback'],['helped','Helped someone / shared something useful'],['owned','Took ownership of something'],['avoided','Noticed I was avoiding something']];
 function workStatsView(){
@@ -2050,9 +2103,9 @@ VIEWS.work=()=>{
   ${bindField('work.direction','Where I’m heading (one line, provisional is fine)',2,'e.g. Into OT / industrial cyber security, starting with the Automation & OT Cyber rotation')}
   ${bindField('work.line','How I’d say it to a stranger',2,'e.g. I’m an engineer at a chemical plant, moving into industrial cyber security. Basically stopping hackers switching off factories.')}
   ${bindField('work.quarter','This quarter at work: three things',3,'1. … 2. … 3. …')}
-  <p class="muted"><small>The stranger line is your conversation thread. It replaces "I’m not really sure what I’m doing" with something true that has direction. Say the provisional version until it isn’t provisional.</small></p></div>
+  <details class="expl"><summary>Why a stranger line</summary><p class="muted"><small>The stranger line is your conversation thread. It replaces "I’m not really sure what I’m doing" with something true that has direction. Say the provisional version until it isn’t provisional.</small></p></details></div>
   <div class="card"><div class="row"><h3 class="grow">Approach, don’t avoid</h3><button class="btn small" data-act="addAvoid">+ Add</button></div>
-  <p class="muted"><small>Avoidance gives short-term relief and long-term stuckness. For each thing you’re putting off, write the <b>smallest first step</b>, small enough to do today in under 15 minutes. Noticing avoidance is the skill. It isn’t a failure.</small></p>
+  <details class="expl"><summary>Why this matters</summary><p class="muted"><small>Avoidance gives short-term relief and long-term stuckness. For each thing you’re putting off, write the <b>smallest first step</b>, small enough to do today in under 15 minutes. Noticing avoidance is the skill. It isn’t a failure.</small></p></details>
   ${av.length?`<ul class="list">${av.map(a=>`<li class="row"><span class="grow"><button class="link" data-act="editAvoid" data-id="${a.id}"><b>${esc(a.text)}</b></button> <span class="pill">${esc(a.status||'Avoiding')}</span><br><small><span class="muted">First step:</span> ${esc(a.step||'—')}</small></span></li>`).join('')}</ul>`:'<p class="muted"><small>Examples: asking for the rotation conversation · the NCR you’ve been sitting on · booking time with a senior engineer · volunteering to present.</small></p>'}</div></div>
   <div style="margin-top:14px"><div class="card"><h3>Influence at work</h3>
   <ol class="steps">
@@ -2063,7 +2116,7 @@ VIEWS.work=()=>{
   <li><b>Lead with the point.</b> Recommendation → reason → risk. Then stop talking.</li>
   <li><b>Become "the person who knows X".</b> OT networking and cyber on site is a gap you could own.</li>
   <li><b>Close loops in writing.</b> Summarise agreements after meetings.</li></ol>
-  <p class="muted"><small>Cialdini’s seven principles (reciprocity, commitment & consistency, social proof, authority, liking, scarcity, unity) explain why people say yes. Use them as a lens for being clearer and more generous, not as tricks. Relevant Conversation techniques: <i>Having a point of view</i>, <i>Empathic statements</i>, <i>Say the thought</i>.</small></p></div>
+  <details class="expl"><summary>The seven principles</summary><p class="muted"><small>Cialdini’s seven principles (reciprocity, commitment & consistency, social proof, authority, liking, scarcity, unity) explain why people say yes. Use them as a lens for being clearer and more generous, not as tricks. Relevant Conversation techniques: <i>Having a point of view</i>, <i>Empathic statements</i>, <i>Say the thought</i>.</small></p></details></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Career (lightweight, since your full plan lives elsewhere)</h3>
   <div class="grid g2"><div>${bindField('career.objectives','Current professional objectives',3,'e.g. Secure the Automation & OT Cyber rotation; lead one risk review end to end')}${bindField('career.skills','Skills I’m developing',2,'e.g. industrial networking, IEC 62443, SQL, presenting to seniors')}</div>
@@ -2122,7 +2175,11 @@ VIEWS.reviews=()=>{
 VIEWS.data=()=>{
   const n=Object.keys(state.checkins).length;
   return `<h2>Data &amp; backup</h2>
-  <div class="card"><h3>Where your data lives</h3>
+  <div class="card"><h3>Settings</h3>
+  <label class="field" style="max-width:340px"><span>Evening check-in opens at</span><select data-act2="evhour" aria-label="Evening check-in time">${[16,17,18,19,20,21,22].map(h=>`<option value="${h}" ${h===state.eveningHour?'selected':''}>${h}:00</option>`).join('')}</select><small class="muted">When mood, habits and the day’s wrap-up appear on Today. You can always open it early from Today.</small></label>
+  <h4>Weekly time targets</h4><ul class="list">${(state.timeCats||[]).map(c=>`<li class="row"><button class="link grow" style="text-align:left" data-act="editTimeCat" data-id="${c.id}">${esc(c.name)}</button><small class="muted">${fmtMin(c.target||0)} a week · ${c.kind==='limit'?'limit, turns red past 100%':'target'}${c.active===false?' · hidden':''}</small></li>`).join('')}</ul>
+  <button class="btn small" data-act="addTimeCat">+ Activity</button></div>
+  <div class="card" style="margin-top:14px"><h3>Where your data lives</h3>
   <p>Everything is stored <b>only in this browser on this device</b>, in its local storage. Nothing is sent anywhere: no accounts, no servers, no analytics. That keeps your journal private, but it also means:</p>
   <ul class="steps"><li>Clearing browsing data or site data for this browser <b>deletes it</b>.</li><li>Another browser or your phone will <b>not</b> see it. Each one keeps its own separate copy.</li><li>Moving or renaming this HTML file can make some browsers treat it as a new, empty tracker. Your data isn’t lost, and moving the file back brings it back.</li></ul>
   <p>So keep a backup file. ${FS_OK?'The most reliable option is <b>auto-backup</b>: pick a file (for example in your OneDrive folder) and Compass rewrites it every time you change something.':'This browser can’t write files directly, so download a backup each week (the Today tab reminds you).'}</p>
@@ -2130,7 +2187,7 @@ VIEWS.data=()=>{
   <button class="btn" data-act="exportJSON">Download backup (JSON)</button><button class="btn" data-act="exportCSV">Export daily data (CSV)</button>
   <label class="btn" style="display:inline-block">Restore from backup…<input type="file" accept=".json,application/json" data-act2="import" hidden></label></div>
   <h4>Phone ⇄ laptop</h4>
-  <p><small>No cable needed. On the device you logged on, tap <b>Send backup</b> and choose OneDrive, Google Drive, iCloud Drive or email. On the other device, tap <b>Merge in a backup</b> and pick that file. Merging <b>combines</b> the two: new days are added, and where both devices edited the same day, the newer edit wins. Nothing is overwritten wholesale, and a snapshot is taken first so a merge can be undone. Do it in both directions if you want both devices complete. The easiest habit is to log on the phone and merge into the laptop at your weekly review.</small></p>
+  <details class="expl"><summary>How syncing works</summary><p class="muted"><small>No cable needed. On the device you logged on, tap <b>Send backup</b> and choose OneDrive, Google Drive, iCloud Drive or email. On the other device, tap <b>Merge in a backup</b> and pick that file. Merging <b>combines</b> the two: new days are added, and where both devices edited the same day, the newer edit wins. Nothing is overwritten wholesale, and a snapshot is taken first so a merge can be undone. Do it in both directions if you want both devices complete. The easiest habit is to log on the phone and merge into the laptop at your weekly review.</small></p></details>
   <div class="row"><button class="btn primary" data-act="shareBackup">Send backup</button><label class="btn" style="display:inline-block">Merge in a backup…<input type="file" accept=".json,application/json" data-act2="merge" hidden></label></div>
   <p class="muted" style="margin-top:10px"><small>${n} check-ins stored. Last saved ${state.meta.savedAt?new Date(state.meta.savedAt).toLocaleString('en-GB'):'never'}. Last download ${state.meta.lastExport?new Date(state.meta.lastExport).toLocaleString('en-GB'):'never'}.${state.meta.lastFileWrite?' Last auto-backup '+new Date(state.meta.lastFileWrite).toLocaleString('en-GB')+'.':''} <span id="persist"></span></small></p></div>
   <div class="card" style="margin-top:14px"><h3>Reminders</h3>
@@ -2139,7 +2196,7 @@ VIEWS.data=()=>{
   <label class="row" style="margin-bottom:10px;gap:8px"><input type="checkbox" id="remDon" style="width:auto"> <small>Also a daily "How’s your day?" practice prompt at</small> <input type="time" id="remD" value="12:30" style="width:auto"></label>
   <button class="btn" data-act="downloadICS">Download calendar reminders</button>
   <div class="row" style="margin-top:12px;align-items:flex-end;flex-wrap:nowrap"><label class="field grow" style="margin:0"><span>Daily posture stretches &amp; breathing</span><input type="time" id="remP" value="11:00"></label><button class="btn" data-act="downloadPostureICS">Download this reminder</button></div>
-  <p class="muted" style="margin-top:8px"><small>iPhone: after downloading, tap the file and choose "Add All". Android: import it into Google Calendar (calendar.google.com → Settings → Import), or set two repeating alarms in the Clock app instead. On iPhone you can also use Shortcuts → Automation → Time of Day → Open URL to open Compass automatically.</small></p></div>
+  <details class="expl"><summary>How to add them to your calendar</summary><p class="muted"><small>iPhone: after downloading, tap the file and choose "Add All". Android: import it into Google Calendar (calendar.google.com → Settings → Import), or set two repeating alarms in the Clock app instead. On iPhone you can also use Shortcuts → Automation → Time of Day → Open URL to open Compass automatically.</small></p></details></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">Context tags</h3><button class="btn small" data-act="addFactor">+ Add tag</button></div>
   <p class="muted"><small>Add tags for anything you want to test, including specific people, e.g. "Time with ___". Removing a tag hides it but keeps its history in the data.</small></p>
   ${[...new Set(state.factorDefs.map(f=>f.group))].map(g=>`<div class="ghead">${esc(g)}</div><div class="chips">${state.factorDefs.filter(f=>f.group===g).map(f=>`<span class="chip">${esc(f.label)} <button class="link" data-act="delFactor" data-id="${f.id}" aria-label="Remove ${esc(f.label)}">✕</button></span>`).join('')}</div>`).join('')}</div>
@@ -2280,7 +2337,9 @@ const ACT={
     $('#sd-'+m).textContent=c[m]?S[m].desc[c[m]-1]:'';$('#protoBox').innerHTML=needsProtocol(c)?protoCard():'';cleanDay(ciDate);save()},
   toggleFactor(el){const c=cur();c.factors=c.factors||[];const f=el.dataset.f;const i=c.factors.indexOf(f);i>=0?c.factors.splice(i,1):c.factors.push(f);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);cleanDay(ciDate);save()},
   hideProto(){cur().protoHidden=true;$('#protoBox').innerHTML='';save()},
-  ciPrev(){ciDate=addDays(ciDate,-1);render()},ciNext(){if(ciDate<today()){ciDate=addDays(ciDate,1);render()}},
+  ciPrev(){ciDate=addDays(ciDate,-1);ciOpen=ciDate;render()},ciNext(){if(ciDate<today()){ciDate=addDays(ciDate,1);ciOpen=ciDate;render()}},
+  ciExpand(){ciOpen=ciDate;render()},ciCollapse(){if((state.checkins[ciDate]||{}).mood==null){showToast('Add a mood score first');return}ciOpen=null;render();scrollTo(0,0)},
+  cmin(el){const k='min_'+el.dataset.k;ui[k]=!ui[k];uiSave();render()},
   editDay(el){ciDate=el.dataset.d;if(tab==='today') render();else location.hash='today'},
   protocol(){const m=$('#modal');m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="dialog"><h3>When things feel hard</h3>${PROTOCOL}<div class="row end"><button class="btn" data-act="logWalk">Log a walk</button><button class="btn primary" data-act="closeModal">Close</button></div></div>`;m.hidden=false},
   logWalk(){const c=state.checkins[today()]||{};formModal({title:'Walk',intro:'<p class="muted"><small>Optional: rate your mood before and after. Over time this shows whether walks actually help <i>you</i>.</small></p>',

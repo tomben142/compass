@@ -127,7 +127,7 @@ th{font-weight:600;color:var(--muted);font-size:12.5px}
 #gradechip{margin-left:8px;color:var(--text)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--accent);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:30;transition:all .3s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:560px){.assoc{grid-template-columns:1fr 90px}.assoc .track{grid-column:1/3;order:3}
+@media(max-width:560px){.assoc{grid-template-columns:1fr auto;grid-auto-flow:row dense;gap:2px 10px}.assoc>span:nth-child(3n+1){grid-column:1}.assoc>span:nth-child(3n){grid-column:2;text-align:right}.assoc .track{grid-column:1/3;margin-bottom:8px}
   main{padding:12px 10px 60px}.card{padding:12px}
   .cell{width:30px;height:30px}.hgrid td.c,.hgrid th.c{width:32px;padding:3px 1px}
   .hgrid .min{display:none}.savestate{max-width:55%;text-align:right}}

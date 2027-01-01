@@ -512,6 +512,13 @@ function migrate(s){
     const dt=new Date(now),d=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
     ['Suggest an OT tabletop exercise once the incident response framework is drafted','Find an OT security event to attend (IET, ISA UK, CYBERUK, SANS ICS)','Ask about funding for ISA/IEC 62443 Fundamentals Specialist or Open FAIR'].forEach((t,i)=>{if(!s.todos.some(x=>x.t===t)) s.todos.push({id:'td30-'+now.toString(36)+i,t,d,done:false,u:now})});
     s.version=30}
+  if(s.version<31){const now=Date.now();if(!Array.isArray(s.shopping)) s.shopping=[];
+    if(!s.shopping.some(y=>/presage/i.test(y.t||''))) s.shopping.push({id:'sh31-'+now.toString(36),t:'Seiko Presage Cocktail Time "Crushed Ice"',cat:'Clothes',when:'Later',note:'Milestone reward: end of the OT rotation or a certificate. About £350–450; check the exact reference and price before buying.',u:now});
+    if(Array.isArray(s.timeCats)){const q=s.timeCats.find(c=>/^quant risk course$/i.test(c.name||''));if(q&&!s.timeCats.some(c=>/^career learning$/i.test(c.name||''))){q.name='Career learning';q.u=now}
+      const j=s.timeCats.find(c=>/^job hunting$/i.test(c.name||''));if(j&&j.active!==false){j.active=false;j.u=now}}
+    if(!Array.isArray(s.todos)) s.todos=[];const dt=new Date(now),d=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    ['Sort wardrobe: try everything on, keep what fits, list the gaps','Find a good barber and book every 4–6 weeks'].forEach((t,i)=>{if(!s.todos.some(x=>x.t===t)) s.todos.push({id:'td31-'+now.toString(36)+i,t,d,done:false,u:now})});
+    s.version=31}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -653,7 +660,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:30,shopping:[],wwcd:[],field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:31,shopping:[],wwcd:[],field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}

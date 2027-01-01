@@ -506,6 +506,12 @@ function migrate(s){
     c.u=now;if(!Array.isArray(s.shopping)) s.shopping=[];
     if(!s.shopping.some(y=>/home bar/i.test(y.t||''))) s.shopping.push({id:'sh29-'+now.toString(36),t:'Home bar starter kit',cat:'Kitchen',when:'Later',note:'Gin, bourbon, white rum, sweet & dry vermouth, Campari, Lillet Blanc or Cocchi Americano, Angostura bitters; shaker, jigger, bar spoon, strainer. Recipes in Cocktails.txt on the laptop.',done:false,u:now});
     s.version=29}
+  if(s.version<30){const now=Date.now();if(!Array.isArray(s.books)) s.books=[];if(!Array.isArray(s.todos)) s.todos=[];
+    if(!s.books.some(b=>/how to measure anything in cyber/i.test(b.title||''))){const p=Math.max(0,...s.books.map(b=>b.priority||0))+1;
+      s.books.push({id:'b-how-to-measure-anything-in-cybersecurity-risk',title:'How to Measure Anything in Cybersecurity Risk',author:'Douglas Hubbard & Richard Seiersen',category:'Career / cyber risk',status:'Planned',position:'',notes:'2nd edition. Redo the spreadsheet models in Python. Reference later: Measuring and Managing Information Risk (FAIR).',recommend:'',priority:p,key:'',u:now})}
+    const dt=new Date(now),d=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    ['Suggest an OT tabletop exercise once the incident response framework is drafted','Find an OT security event to attend (IET, ISA UK, CYBERUK, SANS ICS)','Ask about funding for ISA/IEC 62443 Fundamentals Specialist or Open FAIR'].forEach((t,i)=>{if(!s.todos.some(x=>x.t===t)) s.todos.push({id:'td30-'+now.toString(36)+i,t,d,done:false,u:now})});
+    s.version=30}
   return s;
 }
 const DEFAULT_IDENTITY=()=>({threads:['Climbing','Engineering → OT cyber','Tea','Travel, walking & photography','Spanish','Reading: finance, history & geopolitics'].map(n=>({id:'t-'+slug(n),name:n,now:'',next:''})),
@@ -647,7 +653,7 @@ function applyReadingOrder(s){
     if(b.priority==null) b.priority=i+1;const k=KEYNOTES[t.toLowerCase()];if(k&&!b.key) b.key=k});
 }
 function defaults(){const d=defaults0();applyReadingOrder(d);return d}
-function defaults0(){return{version:29,shopping:[],wwcd:[],field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
+function defaults0(){return{version:30,shopping:[],wwcd:[],field:{log:[],hidden:{},courses:{},kim:{n:16,t:60}},lifts:DEFAULT_LIFTS(),gymLog:[],todos:[],goals:DEFAULT_GOALS(),timeCats:DEFAULT_TIME(),timeLog:[],days:{},eveningHour:18,drills:[],identity:DEFAULT_IDENTITY(),work:DEFAULT_WORK(),stamps:{},deleted:{},sleep:{},films:[],experiments:[],convo:{focus:0,target:3,log:[],stories:[],mission:null},meta:{created:Date.now(),savedAt:0,lastExport:0,lastFileWrite:0},
  priorities:DEFAULT_PRIORITIES(),maintain:'Appearance basics (skin, teeth, hair, clothes), finances, base running fitness.',optional:'Tea, painting, travel, tennis (look again in March, when club season starts).',
  factorDefs:FACTORS_V9.map(f=>({...f})),habits:DEFAULT_HABITS(),habitLog:{},checkins:{},walks:[],ladder:DEFAULT_LADDER(),confLevel:1,challengeLog:[],people:[],lookingForward:[],
  career:{objectives:'',skills:'',items:[]},spanish:{level:'',resources:'',topics:'',progress:'',next:'',log:[]},books:DEFAULT_BOOKS(),reviews:{}}}
